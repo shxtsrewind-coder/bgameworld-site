@@ -439,12 +439,19 @@ def main():
     pins()
 
 def pins():
-    """Two Pins a day: design A of sheet i in the morning, design B of sheet i+7 in the evening (UTC)."""
+    """Launch day: one Pin in each of the three feeds (Pinterest may not accept an empty feed). Then two a day,
+    08:00 and 20:00 UTC, alternating design A of each sheet with design B of the sheet 7 places on."""
+    from itertools import zip_longest
     out = []
     n = len(P)
-    for i in range(n):
-        day = START + dt.timedelta(days=i)
-        for v, p, hour in (("a", P[i], 8), ("b", P[(i + 7) % n], 20)):
+    A = [("a", p) for p in P]; B = [("b", P[(i + 7) % n]) for i in range(n)]
+    first = [next(x for x in A if x[1]["board"] == b_) for b_ in ("word-searches", "word-puzzles", "kids")]
+    queue = first + [x for pair in zip_longest([x for x in A if x not in first], B) for x in pair if x]
+    times = [f"{START.isoformat()}T08:00:00Z", f"{START.isoformat()}T14:00:00Z", f"{START.isoformat()}T14:00:00Z"]
+    for k in range(len(queue) - 3):
+        times.append(f"{(START + dt.timedelta(days=1 + k // 2)).isoformat()}T{(8, 20)[k % 2]:02d}:00:00Z")
+    for (v, p), at in zip(queue, times):
+        if True:
             img = OUT / "pins" / f'{p["slug"]}-{v}.jpg'
             lvl = {"kids": " for Kids", "large": "", "adult": ""}[p["level"]]
             if v == "a":
@@ -461,7 +468,7 @@ def pins():
                     + (" Easy puzzle for kids, classroom activity." if p["level"] == "kids" else "")
                     + (" Large print, easy to read." if p["level"] == "large" else ""))
             pid = f'pp-{p["slug"]}-{v}'
-            out.append({"id": pid, "at": f"{day.isoformat()}T{hour:02d}:00:00Z", "board": p["board"], "title": title[:100],
+            out.append({"id": pid, "at": at, "board": p["board"], "title": title[:100],
                         "description": desc[:500], "link": f'{HOST}/{p["slug"]}/?utm_source=pinterest&utm_medium=social&utm_campaign=printables&utm_content={pid}',
                         "image": f'{HOST}/pins/{p["slug"]}-{v}.jpg', "bytes": img.stat().st_size})
     out.sort(key=lambda x: x["at"])
