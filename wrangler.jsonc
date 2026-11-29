@@ -22,7 +22,12 @@
   "compatibility_date": "2026-01-01",
   "assets": {
     "directory": "./",
-    "binding": "ASSETS"
+    "binding": "ASSETS",
+    // Every request goes through src/worker.js first, which hands anything it doesn't handle straight back
+    // to the files. Needed because printables.bgameworld.com shares these files but serves /printables/
+    // as its own root: without it, Cloudflare answers printables.bgameworld.com/ with bgameworld.com's
+    // homepage before the worker ever sees the address.
+    "run_worker_first": true
   },
   // "sandbox" while the Pinterest app has Trial access, "production" after Standard access.
   "vars": {
