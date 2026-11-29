@@ -304,7 +304,7 @@ footer{margin-top:20px;border-top:1px solid var(--line);background:rgba(10,5,18,
 @media (prefers-reduced-motion:reduce){.slide,.slide img,.pcard .poster,.pcard .poster img,.gcard .shot img,.lx-side{transition:none}.slide img{transform:none}}
 
 
-/* ---------- the Daily Seven: first thing on the page, with a glow ---------- */
+/* ---------- the Daily Challenge: first thing on the page, with a glow ---------- */
 @property --spin{syntax:"<angle>";inherits:false;initial-value:0deg}
 .seven{grid-template-columns:minmax(0,340px) minmax(0,1fr);margin-bottom:22px}
 @media (max-width:899px){.seven{grid-template-columns:1fr}}
@@ -399,14 +399,14 @@ footer{margin-top:20px;border-top:1px solid var(--line);background:rgba(10,5,18,
     <section class="seven glass glow" id="challenge" aria-labelledby="sevenTitle">
       <div>
         <p class="kicker"><span class="spark" aria-hidden="true">&#10022;</span> Members only &middot; daily</p>
-        <h2 id="sevenTitle"><span class="shine">The Daily Seven</span></h2>
+        <h2 id="sevenTitle"><span class="shine">The Daily Challenge</span></h2>
         <h1 class="sr-only" id="todayTitle">Today's puzzles</h1>
         <p class="edition"><span class="date" id="todayDate"></span><span class="reset" id="resetIn"></span></p>
-        <p class="lede">Seven games, the same seven for everyone. Finish all seven today to grow your streak and climb the leaderboard.</p>
+        <p class="lede">Three games a day, the same three for everyone. Finish all three today to grow your streak and climb the leaderboard.</p>
         <div class="seven-me" id="sevenMe" aria-live="polite"><a class="btn btn-primary" href="/join/?next=%2F%23challenge">Join free to play</a></div>
       </div>
       <div class="seven-side">
-        <ul class="rail" id="sevenTiles" aria-label="Today's seven games"></ul>
+        <ul class="rail" id="sevenTiles" aria-label="Today's three challenge games"></ul>
         <div class="seven-board" id="sevenBoard" hidden><h3>Today's leaderboard</h3><ol id="chBoard"></ol></div>
       </div>
     </section>
@@ -462,8 +462,8 @@ footer{margin-top:20px;border-top:1px solid var(--line);background:rgba(10,5,18,
           <dd>No. Every game on BGameWorld opens straight into the browser, free, with nothing to install and no sign-up wall. An account only matters if you want your progress, streaks or daily-challenge score saved and shown on a leaderboard &mdash; playing without one works exactly the same, you just won't be ranked.</dd>
         </div>
         <div class="faq-item">
-          <dt>What's the daily 7-game challenge?</dt>
-          <dd>Each day the site picks seven of the games, the same seven for every player. It's for members: make a free BGameWorld account, finish all seven puzzles that day, and your streak grows by one. Miss a day and it starts again. Today's leaderboard ranks members by how many of the seven they've finished, then by who finished first. Every game itself stays free to play as a guest.</dd>
+          <dt>What's the Daily Challenge?</dt>
+          <dd>Each day the site picks three of the games, the same three for every player. It's for members: make a free BGameWorld account, finish all three that day, and your streak grows by one. Miss a day and it starts again. Today's leaderboard ranks members by how many of the three they've finished, then by who finished first. Every game itself stays free to play as a guest.</dd>
         </div>
         <div class="faq-item">
           <dt>Do the daily puzzles reset at the same time for everyone?</dt>
@@ -603,14 +603,14 @@ function icon(kind, label) {
   return `<svg viewBox="0 0 64 64" ${a11y} focusable="false">${ICONS[kind] || ""}</svg>`;
 }
 
-/* ---------- today: date, reset countdown, today's seven ---------- */
+/* ---------- today: date, reset countdown, today's challenge games ---------- */
 function todayStr() { return new Date().toISOString().slice(0, 10); } // UTC date: same for every visitor
 // Same pick as the database's daily_seven_games(): FNV-1a hash of "date:game",
-// lowest seven, from the games that save results (so progress and streaks can be checked).
+// lowest three, from the games that save results (so progress and streaks can be checked).
 const SEVEN_POOL = ["wordezy", "wordsearch", "scramble", "ladder", "warmezy", "letterezy", "sortezy", "mergezy"];
 function fnv(str) { let h = 2166136261; for (const b of new TextEncoder().encode(str)) { h = (h ^ b) >>> 0; h = Math.imul(h, 16777619) >>> 0; } return h; }
 function pickDailyGames(dateStr) {
-  return SEVEN_POOL.map(a => [fnv(dateStr + ":" + a), a]).sort((x, y) => x[0] - y[0] || (x[1] < y[1] ? -1 : 1)).slice(0, 7)
+  return SEVEN_POOL.map(a => [fnv(dateStr + ":" + a), a]).sort((x, y) => x[0] - y[0] || (x[1] < y[1] ? -1 : 1)).slice(0, 3)
     .map(([, a]) => GAMES.find(g => g.art === a)).filter(Boolean);
 }
 const chDate = todayStr();
@@ -635,7 +635,7 @@ const poster = g => `/art/${g.guide}-poster.webp`, banner = g => `/art/${g.guide
 /* ---------- game cards: the game's poster, its name and category ---------- */
 function gameCard(g) {
   return `<li data-cat="${g.cat}" data-name="${g.name.toLowerCase()}"><a class="pcard" href="${g.url}" title="${g.blurb}">
-    <span class="poster"><img src="${poster(g)}" alt="" width="800" height="1120" loading="lazy">${inToday.has(g.art) ? '<span class="badge">Today\'s seven</span>' : ""}</span>
+    <span class="poster"><img src="${poster(g)}" alt="" width="800" height="1120" loading="lazy">${inToday.has(g.art) ? '<span class="badge">Daily Challenge</span>' : ""}</span>
     <b>${g.name}</b><small>${g.cat}</small></a></li>`;
 }
 $("grid").innerHTML = GAMES.map(gameCard).join("");
@@ -649,11 +649,11 @@ $("footGames").innerHTML = GAMES.map(g => `<li><a href="${g.url}">${g.name}</a><
 /* ---------- launcher: featured carousel, library, community, search, filters, rails, drawer ---------- */
 (function initLauncher() {
   const esc = t => String(t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-  // featured: today's seven first, then the rest
+  // featured: today's challenge games first, then the rest
   const featured = [...todaysGames, ...GAMES.filter(g => !inToday.has(g.art))];
   $("slides").innerHTML = featured.map((g, i) => `<a class="slide${i ? "" : " on"}" href="${g.url}" aria-roledescription="slide" aria-label="${esc(g.name)}, ${i + 1} of ${featured.length}"${i ? ' aria-hidden="true" tabindex="-1"' : ""}>
     <img src="${banner(g)}" alt="" width="1600" height="700"${i ? ' loading="lazy"' : ' fetchpriority="high"'}>
-    <span class="slide-copy"><span class="slide-tag">${inToday.has(g.art) ? "In today's seven" : g.cat + " game"}</span><h2>${esc(g.name)}</h2><p>${esc(g.blurb)}</p></span>
+    <span class="slide-copy"><span class="slide-tag">${inToday.has(g.art) ? "In today's challenge" : g.cat + " game"}</span><h2>${esc(g.name)}</h2><p>${esc(g.blurb)}</p></span>
     <span class="btn btn-glass play">Play now</span></a>`).join("");
   $("heroDots").innerHTML = featured.map((g, i) => `<button type="button" aria-label="${esc(g.name)}"${i ? "" : ' aria-current="true"'}></button>`).join("");
   const slides = [...$("slides").children], dots = [...$("heroDots").children];
@@ -673,10 +673,10 @@ $("footGames").innerHTML = GAMES.map(g => `<li><a href="${g.url}">${g.name}</a><
   document.addEventListener("visibilitychange", () => { if (document.hidden) clearTimeout(timer); else schedule(); });
   schedule();
 
-  // library: every game, today's seven marked
+  // library: every game, today's challenge games marked
   function renderLib(q) {
     const list = GAMES.filter(g => !q || g.name.toLowerCase().includes(q) || g.cat.toLowerCase().includes(q));
-    $("libList").innerHTML = list.length ? list.map(g => `<li><a href="${g.url}"><img src="${poster(g)}" alt="" width="44" height="44" loading="lazy"><span><b>${esc(g.name)}</b>${inToday.has(g.art) ? '<small class="hot">In today\'s seven</small>' : `<small>${g.cat} · new puzzle today</small>`}</span></a></li>`).join("") : '<li class="none">No game matches that.</li>';
+    $("libList").innerHTML = list.length ? list.map(g => `<li><a href="${g.url}"><img src="${poster(g)}" alt="" width="44" height="44" loading="lazy"><span><b>${esc(g.name)}</b>${inToday.has(g.art) ? '<small class="hot">In today\'s challenge</small>' : `<small>${g.cat} · new puzzle today</small>`}</span></a></li>`).join("") : '<li class="none">No game matches that.</li>';
   }
   renderLib("");
   $("libSearch").addEventListener("input", e => renderLib(e.target.value.trim().toLowerCase()));
@@ -686,7 +686,7 @@ $("footGames").innerHTML = GAMES.map(g => `<li><a href="${g.url}">${g.name}</a><
   try { if (typeof questionFor === "function") qText = questionFor(chDate).question[0]; } catch (e) {}
   $("newsList").innerHTML = `
     <li><a href="/question/" style="--tint:#7C3AED"><i>?</i><span><b>Today's question</b>${esc(qText)}</span></a></li>
-    <li><button type="button" id="newsBoard" style="--tint:#B26BFF"><i>🏆</i><span><b>Today's leaderboard</b>See who's top of the Daily Seven.</span></button></li>
+    <li><button type="button" id="newsBoard" style="--tint:#B26BFF"><i>🏆</i><span><b>Today's leaderboard</b>See who's top of the Daily Challenge.</span></button></li>
     <li><a href="/games/" style="--tint:#3B82F6"><i>📖</i><span><b>Game guides</b>Rules and tips for all ${GAMES.length} games.</span></a></li>
     <li><a href="/tips/" style="--tint:#10B981"><i>💡</i><span><b>Puzzle tips</b>Strategies for word and logic puzzles.</span></a></li>
     <li><a href="/stats/" style="--tint:#E8A33D"><i>📈</i><span><b>Your stats</b>Streaks and scores, kept on this device.</span></a></li>`;
@@ -767,10 +767,10 @@ $("footGames").innerHTML = GAMES.map(g => `<li><a href="${g.url}">${g.name}</a><
   $("askFoot").textContent = mine === null ? "Tap an answer to see how everyone else answered." : "You've answered today. Tap to see the results.";
 })();
 
-/* ---------- the Daily Seven (members only) ----------
+/* ---------- the Daily Challenge: 3 games a day (members only) ----------
    Progress, streak and leaderboard come from the database (daily_seven()),
    which reads each game's own results, so nothing extra has to be reported.
-   Guests see the seven and the leaderboard, and a button to join. */
+   Guests see the three games and the leaderboard, and a button to join. */
 (function initSeven() {
   const SB_URL = "https://hkcvtoozpeybwehqtiif.supabase.co";
   const SB_KEY = "sb_publishable_CGTFNipWN_1IeG28m4upSg_n2HSsGai";
@@ -797,15 +797,15 @@ $("footGames").innerHTML = GAMES.map(g => `<li><a href="${g.url}">${g.name}</a><
     if (!me || !me.member) {
       $("sevenMe").innerHTML = `<a class="btn btn-primary" href="${JOIN}">Join free to play</a>` +
         `<a class="seven-login" href="/join/?mode=login&next=${encodeURIComponent("/#challenge")}">I have an account</a>` +
-        `<p class="seven-note">Every game stays free for guests. The Daily Seven, its streak and leaderboard are for members.</p>`;
+        `<p class="seven-note">Every game stays free for guests. The Daily Challenge, its streak and leaderboard are for members.</p>`;
       return;
     }
-    const n = done.size, streak = me.streak || 0, all = n === 7;
+    const n = done.size, streak = me.streak || 0, total = todaysGames.length || 3, all = n >= total;
     $("sevenMe").innerHTML =
       `<div class="streak${streak ? " on" : ""}"><span class="flame" aria-hidden="true">&#128293;</span><b>${streak}</b><span>day streak</span></div>` +
-      `<div class="prog" role="progressbar" aria-valuemin="0" aria-valuemax="7" aria-valuenow="${n}" aria-label="Today's progress"><i style="width:${n / 7 * 100}%"></i></div>` +
-      `<p class="prog-label">${all ? `All seven done${me.name ? ", " + esc(me.name) : ""}! Come back tomorrow to keep your streak.` : `${n} of 7 done today${streak ? ". Finish all seven to make it " + (streak + (n === 7 ? 0 : 1)) + " days." : ". Finish all seven to start a streak."}`}</p>` +
-      (all ? "" : `<a class="btn btn-primary" href="${(todaysGames.find(g => !done.has(g.art)) || todaysGames[0]).url}">${n ? "Play the next one" : "Start today's seven"}</a>`);
+      `<div class="prog" role="progressbar" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${n}" aria-label="Today's progress"><i style="width:${n / total * 100}%"></i></div>` +
+      `<p class="prog-label">${all ? `All three done${me.name ? ", " + esc(me.name) : ""}! Come back tomorrow to keep your streak.` : `${n} of ${total} done today${streak ? ". Finish all three to make it " + (streak + 1) + " days." : ". Finish all three to start a streak."}`}</p>` +
+      (all ? "" : `<a class="btn btn-primary" href="${(todaysGames.find(g => !done.has(g.art)) || todaysGames[0]).url}">${n ? "Play the next one" : "Start today's challenge"}</a>`);
   }
 
   function board(rows) {
@@ -815,7 +815,7 @@ $("footGames").innerHTML = GAMES.map(g => `<li><a href="${g.url}">${g.name}</a><
     if (!rows || !rows.length) { const li = document.createElement("li"); li.className = "none"; li.textContent = "No members on the board yet today. Be the first!"; el.append(li); return; }
     rows.forEach((r, i) => {
       const li = document.createElement("li"); if (r.you) li.className = "you";
-      [["rank", i + 1], ["name", r.name], ["done", r.done + "/7"], ["streak", r.streak ? "\u{1F525}" + r.streak : ""]].forEach(([c, v]) => {
+      [["rank", i + 1], ["name", r.name], ["done", r.done + "/" + (todaysGames.length || 3)], ["streak", r.streak ? "\u{1F525}" + r.streak : ""]].forEach(([c, v]) => {
         const sp = document.createElement("span"); sp.className = c; sp.textContent = String(v); li.append(sp);
       });
       el.append(li);

@@ -5,7 +5,7 @@
       (for all BGameWorld sites, not per game) to make a free BGameWorld
       account or play as a guest. Accounts are made only on bgameworld.com/join/.
    2. Play next: when a game is finished (each game fires a "bgw:finished"
-      event), suggest three other games, today's Daily Seven first. Guests also
+      event), suggest three other games, today's Daily Challenge first. Guests also
       get a link to save their progress.
    3. Someone who started signing up but hasn't tapped the email link gets a
       small daily reminder. */
@@ -122,7 +122,7 @@
       "<img class='logo' src='" + SITE + "/logo.webp' alt='BGameWorld'>" +
       "<h2>Welcome to BGameWorld</h2>" +
       "<p>" + (current ? esc(current.name) + " is one of our free daily games. " : "Free daily puzzles, new every day. ") + "Make one free account for all of them:</p>" +
-      "<ul><li>Play the members-only Daily Seven and build a streak</li><li>Your name on every game's leaderboard</li><li>Your progress saved on every device</li></ul>" +
+      "<ul><li>Play the members-only Daily Challenge and build a streak</li><li>Your name on every game's leaderboard</li><li>Your progress saved on every device</li></ul>" +
       "<a class='primary' href='" + joinUrl() + "'>Create free account</a>" +
       "<a class='secondary' href='" + joinUrl("login") + "'>I already have an account</a>" +
       "<button class='link' type='button' data-guest>Play as a guest</button>",
@@ -138,7 +138,7 @@
     function score(g) {
       var s = Math.random();
       if (today.indexOf(g.art) < 0) s += 2;          // not played today
-      if (seven.indexOf(g.art) >= 0) s += 1.5;       // in today's Daily Seven
+      if (seven.indexOf(g.art) >= 0) s += 1.5;       // in today's Daily Challenge
       return s;
     }
     return cand.map(function (g) { return [score(g), g]; }).sort(function (a, b) { return b[0] - a[0]; }).slice(0, 3).map(function (x) { return x[1]; });
@@ -199,17 +199,17 @@
           "<div class='done'><span class='em' aria-hidden='true'>&#127881;</span><div><h2>Nice one!</h2><p>" +
             (current ? "Today's " + esc(current.name) + " is done." : "Puzzle done.") + " Keep going?</p></div></div>" +
           (next ? "<a class='next' href='" + next.url + "/'><img src='" + SITE + "/art/" + next.guide + "-poster.webp' alt=''>" +
-            "<span><b>Play " + esc(next.name) + "</b><small>" + (MINUTES[next.art] || 3) + " min" + (inSeven ? " &middot; Daily Seven" : "") + "</small></span><span class='arr' aria-hidden='true'>&rarr;</span></a>" : "") +
+            "<span><b>Play " + esc(next.name) + "</b><small>" + (MINUTES[next.art] || 3) + " min" + (inSeven ? " &middot; Daily Challenge" : "") + "</small></span><span class='arr' aria-hidden='true'>&rarr;</span></a>" : "") +
           "<div class='acts'>" +
             "<button type='button' class='act' data-share><i>" + ICON.share + "</i>Share</button>" +
             "<button type='button' class='act' data-board><i>" + ICON.trophy + "</i>Leaderboard</button>" +
-            "<a class='act' href='" + SITE + "/#challenge'><i>" + ICON.seven + "</i>Daily Seven</a>" +
+            "<a class='act' href='" + SITE + "/#challenge'><i>" + ICON.seven + "</i>Daily Challenge</a>" +
             "<a class='act' href='" + SITE + "/'><i>" + ICON.home + "</i>Home</a>" +
           "</div>" +
           "<a class='prog' href='" + (guest ? joinUrl() : SITE + "/#challenge") + "'><img src='" + SITE + "/icon.webp' alt=''>" +
-            "<span class='t'><b>" + (doneSeven >= 7 ? "Daily Seven complete!" : "Today's Daily Seven") + "</b>" +
-            "<span class='bar'><u style='width:" + Math.round(doneSeven / 7 * 100) + "%'></u></span>" +
-            "<small>" + doneSeven + " / 7 games played" + (guest ? " &middot; join free to keep your streak" : "") + "</small></span></a>" +
+            "<span class='t'><b>" + (doneSeven >= seven.length ? "Daily Challenge complete!" : "Today's Daily Challenge") + "</b>" +
+            "<span class='bar'><u style='width:" + Math.round(doneSeven / (seven.length || 3) * 100) + "%'></u></span>" +
+            "<small>" + doneSeven + " / " + (seven.length || 3) + " games played" + (guest ? " &middot; join free to keep your streak" : "") + "</small></span></a>" +
           (picks.length > 1 ? "<p class='also'>Or try " + picks.slice(1).map(function (g) { return "<a href='" + g.url + "/'>" + esc(g.name) + "</a>"; }).join(" or ") + "</p>" : ""),
           { label: "Play next" },
           function (r, dismiss) {
@@ -251,7 +251,7 @@
   function fnv(str) { var h = 2166136261; for (var i = 0; i < str.length; i++) { h = (h ^ str.charCodeAt(i)) >>> 0; h = Math.imul(h, 16777619) >>> 0; } return h; }
   function sevenToday() {
     var d = new Date().toISOString().slice(0, 10);
-    return SEVEN_POOL.map(function (a) { return [fnv(d + ":" + a), a]; }).sort(function (x, y) { return x[0] - y[0] || (x[1] < y[1] ? -1 : 1); }).slice(0, 7).map(function (x) { return x[1]; });
+    return SEVEN_POOL.map(function (a) { return [fnv(d + ":" + a), a]; }).sort(function (x, y) { return x[0] - y[0] || (x[1] < y[1] ? -1 : 1); }).slice(0, 3).map(function (x) { return x[1]; });
   }
   var HOOK = {
     wordezy: "Guess today's 5-letter word in 6 tries", wordsearch: "Find every hidden word on today's board",
@@ -302,14 +302,14 @@
       }).sort(function (a, b) { return b.rank - a.rank; }).slice(0, 6);
       var left = seven.filter(function (a) { return today.indexOf(a) < 0; }).length;
       var strip = member
-        ? (left ? "<a class='seven' href='" + SITE + "/#challenge'><b>&#128293;</b><span>Daily Seven: " + (7 - left) + " of 7 done. Finish all seven to grow your streak.</span>&rsaquo;</a>"
-                : "<a class='seven' href='" + SITE + "/#challenge'><b>&#127942;</b><span>Daily Seven complete! See today's leaderboard.</span>&rsaquo;</a>")
-        : "<a class='seven' href='" + joinUrl() + "'><b>&#10022;</b><span>Play the Daily Seven: join free, build a streak, top the leaderboard.</span>&rsaquo;</a>";
+        ? (left ? "<a class='seven' href='" + SITE + "/#challenge'><b>&#128293;</b><span>Daily Challenge: " + (seven.length - left) + " of " + seven.length + " done. Finish all three to grow your streak.</span>&rsaquo;</a>"
+                : "<a class='seven' href='" + SITE + "/#challenge'><b>&#127942;</b><span>Daily Challenge complete! See today's leaderboard.</span>&rsaquo;</a>")
+        : "<a class='seven' href='" + joinUrl() + "'><b>&#10022;</b><span>Play the Daily Challenge: 3 games a day. Join free, build a streak.</span>&rsaquo;</a>";
       root.innerHTML = "<style>" + MORE_CSS + "</style><section class='panel' aria-label='More free games'>" +
         "<span class='kick'><i>&#10022;</i> More free puzzles today</span>" +
         "<h3>Play your next game</h3><p class='sub'>New puzzles every day. Free, no download.</p>" + strip +
         "<div class='grid'>" + list.map(function (x) {
-          var badge = x.played ? "<span class='badge done'>&#10003; Played</span>" : x.inSeven ? "<span class='badge'>Daily Seven</span>" : "";
+          var badge = x.played ? "<span class='badge done'>&#10003; Played</span>" : x.inSeven ? "<span class='badge'>Daily Challenge</span>" : "";
           return "<a class='card" + (x.played ? " played" : "") + "' href='" + x.g.url + "/'>" +
             "<span class='pic'><img src='" + SITE + "/art/" + x.g.guide + "-poster.webp' alt='' loading='lazy'>" + badge + "</span>" +
             "<span class='body'><span class='name'>" + esc(x.g.name) + "</span><span class='hook'>" + esc(HOOK[x.g.art] || x.g.line) + "</span>" +

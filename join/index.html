@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Join BGameWorld | Free account for every game</title>
-<meta name="description" content="One free BGameWorld account for every game: your name on the leaderboards, streaks saved on every device, and the members-only Daily Seven.">
+<meta name="description" content="One free BGameWorld account for every game: your name on the leaderboards, streaks saved on every device, and the members-only Daily Challenge.">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#1a0e29">
 <meta name="color-scheme" content="dark">
@@ -62,7 +62,7 @@ input[aria-invalid="true"]{border-color:var(--bad)}
     <h1 id="title">Join BGameWorld</h1>
     <p class="lede" id="lede">One free account for every BGameWorld game.</p>
     <ul class="perks" id="perks">
-      <li>Play the members-only Daily Seven and build a streak</li>
+      <li>Play the members-only Daily Challenge (3 games a day) and build a streak</li>
       <li>Your name on every game's leaderboard</li>
       <li>Your progress saved on every device</li>
     </ul>
@@ -100,7 +100,7 @@ input[aria-invalid="true"]{border-color:var(--bad)}
   <section id="inView" hidden>
     <h1 id="inTitle">You're signed in</h1>
     <p class="lede" id="inLede"></p>
-    <a class="btn" id="inGo" href="/#challenge">Play the Daily Seven</a>
+    <a class="btn" id="inGo" href="/#challenge">Play the Daily Challenge</a>
     <div class="row"><button class="linkbtn" type="button" id="signout">Sign out</button></div>
   </section>
 
@@ -178,7 +178,7 @@ input[aria-invalid="true"]{border-color:var(--bad)}
       $("inTitle").textContent = name ? "You're in, " + name + "!" : "You're signed in";
       $("inLede").textContent = "Signed in as " + u.email + ". Your account works on every BGameWorld game.";
       $("inGo").href = next === location.origin + "/" || next === "/" ? "/#challenge" : next;
-      $("inGo").textContent = $("inGo").href.indexOf("#challenge") >= 0 ? "Play the Daily Seven" : "Back to your game";
+      $("inGo").textContent = $("inGo").href.indexOf("#challenge") >= 0 ? "Play the Daily Challenge" : "Back to your game";
       return show("inView");
     }
     if (u && u.new_email) return checkEmail(u.new_email);
