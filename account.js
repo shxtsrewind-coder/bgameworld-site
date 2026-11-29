@@ -157,6 +157,31 @@
   window.addEventListener("bgw:finished", logFinish);
 
   var lastFinish = 0;
+  var MINUTES = { wordezy: 3, wordsearch: 5, scramble: 3, ladder: 2, warmezy: 4, letterezy: 4, lingoezy: 2, sortezy: 3, linkezy: 2, mergezy: 5, timeguess: 3 };
+  var NEXT_CSS =
+    ".done{display:flex;align-items:center;gap:14px;margin:2px 0 16px;text-align:left}.done .em{font-size:40px;line-height:1}.done h2{margin:0;font-size:22px}.done p{margin:2px 0 0;font-size:14px}" +
+    "a.next{display:flex;align-items:center;gap:14px;text-align:left;text-decoration:none;color:#2c3340;background:#fffaeb;border:1.5px solid #fbe7a8;border-radius:22px;padding:14px 16px;transition:transform .15s,box-shadow .15s}" +
+    "a.next:hover,a.next:focus-visible{transform:translateY(-2px);box-shadow:0 10px 24px -12px rgba(180,130,0,.6);outline:none}" +
+    "a.next img{width:58px;height:58px;border-radius:14px;object-fit:cover;flex:none;background:#24123a}" +
+    "a.next b{display:block;font-size:19px;font-weight:800}a.next small{display:block;font-size:14px;color:#6a6f7a;margin-top:2px}a.next .arr{margin-left:auto;font-size:22px;color:#2c3340}" +
+    ".acts{display:flex;justify-content:center;gap:14px;margin:18px 0 16px}" +
+    ".act{display:flex;flex-direction:column;align-items:center;gap:6px;background:none;border:0;padding:0;font:inherit;font-size:12.5px;color:#4a5262;text-decoration:none;cursor:pointer}" +
+    ".act i{display:grid;place-items:center;width:52px;height:52px;border-radius:50%;background:#f1f2f4;font-style:normal;transition:background .15s}.act:hover i{background:#e5e7eb}.act svg{width:22px;height:22px;fill:#2c3340}" +
+    ".prog{display:flex;align-items:center;gap:14px;text-align:left;background:#f0f4fa;border:1.5px solid #d5e0f0;border-radius:20px;padding:12px 14px;text-decoration:none;color:#2c3340}" +
+    ".prog img{width:52px;height:52px;border-radius:50%;flex:none;background:#14183a}.prog .t{flex:1;display:block}.prog .bar,.prog small{display:block}.prog b{display:block;font-size:15.5px;font-weight:800}" +
+    ".prog .bar{height:8px;border-radius:99px;background:#dfe3ea;margin:7px 0 5px;overflow:hidden}.prog .bar u{display:block;height:100%;border-radius:inherit;background:#1d64c8;text-decoration:none}" +
+    ".prog small{font-size:13px;color:#5b6170}" +
+    ".also{margin:12px 0 0;font-size:13px;color:#6a6f7a}.also a{color:#2c3340;font-weight:700}" +
+    "@media (prefers-color-scheme:dark){a.next{background:#2b2414;border-color:#5a4a1c;color:#f5f0fc}a.next small{color:#cbbf9f}a.next .arr{color:#f5f0fc}" +
+    ".act{color:#cdc1e2}.act i{background:#2c2240}.act:hover i{background:#3a2d55}.act svg{fill:#f5f0fc}" +
+    ".prog{background:#1b2236;border-color:#2c3a5c;color:#f5f0fc}.prog .bar{background:#2c3550}.prog small,.also{color:#a9b3c8}.also a{color:#f5f0fc}}";
+  var ICON = {
+    share: "<svg viewBox='0 0 24 24'><path d='M18 16.1c-.8 0-1.5.3-2 .8l-7.1-4.2c.1-.2.1-.5.1-.7s0-.5-.1-.7L16 7.2c.5.5 1.2.8 2 .8 1.7 0 3-1.3 3-3s-1.3-3-3-3-3 1.3-3 3c0 .2 0 .5.1.7L8 9.8C7.5 9.3 6.8 9 6 9c-1.7 0-3 1.3-3 3s1.3 3 3 3c.8 0 1.5-.3 2-.8l7.1 4.2c-.1.2-.1.4-.1.6 0 1.6 1.3 2.9 2.9 2.9s2.9-1.3 2.9-2.9-1.2-2.9-2.8-2.9z'/></svg>",
+    trophy: "<svg viewBox='0 0 24 24'><path d='M19 5h-2V3H7v2H5c-1.1 0-2 .9-2 2v1c0 2.6 1.9 4.7 4.4 5 .6 1.5 2 2.7 3.6 3v3H8v2h8v-2h-3v-3c1.6-.3 3-1.5 3.6-3 2.5-.3 4.4-2.4 4.4-5V7c0-1.1-.9-2-2-2zM5 8V7h2v3.8C5.8 10.4 5 9.3 5 8zm14 0c0 1.3-.8 2.4-2 2.8V7h2v1z'/></svg>",
+    seven: "<svg viewBox='0 0 24 24'><path d='M19 4h-1V2h-2v2H8V2H6v2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 16H5V10h14v10zm0-12H5V6h14v2z'/></svg>",
+    home: "<svg viewBox='0 0 24 24'><path d='M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z'/></svg>",
+  };
+
   function playNext() {
     if (Date.now() - lastFinish < 10000) return; // one card per finish
     lastFinish = Date.now();
@@ -164,19 +189,42 @@
     status().then(function (st) {
       setTimeout(function () {
         if (document.querySelector('[role="dialog"][aria-modal="true"]') && !host) return; // the game's own dialog is up
-        var seven = (st && st.seven) || [], today = (st && st.today) || [];
-        var memberLeft = !guest ? seven.filter(function (a) { return today.indexOf(a) < 0; }).length : 0;
-        var games = pick(st).map(function (g) {
-          var tag = seven.indexOf(g.art) >= 0 && today.indexOf(g.art) < 0 ? "<span class='tag'>Daily Seven</span>" : "";
-          return "<a class='g' href='" + g.url + "/'><img src='" + SITE + "/art/" + g.guide + "-poster.webp' alt='' loading='lazy'>" + esc(g.name) + tag + "</a>";
-        }).join("");
+        var seven = (st && st.seven) || sevenToday(), today = (st && st.today) || [];
+        if (current && today.indexOf(current.art) < 0) today = today.concat(current.art); // the game they just finished
+        var picks = pick({ seven: seven, today: today }), next = picks[0];
+        var doneSeven = seven.filter(function (a) { return today.indexOf(a) >= 0; }).length;
+        var inSeven = next && seven.indexOf(next.art) >= 0 && today.indexOf(next.art) < 0;
+        var shareUrl = (current ? current.url : SITE) + "/?ref=share";
         open(
-          "<h2>Nice one! Play next</h2>" +
-          "<p>" + (!guest && seven.length ? (memberLeft ? memberLeft + " of today's Daily Seven still to go. Finish them all to grow your streak." : "You've finished today's Daily Seven. Your streak is safe!") : "Three more free puzzles for today:") + "</p>" +
-          "<div class='games'>" + games + "</div>" +
-          (guest ? "<p class='save'>Playing as a guest. <a href='" + joinUrl() + "'>Create a free BGameWorld account</a> to keep your progress and join the Daily Seven.</p>" : "") +
-          "<a class='link' href='" + SITE + "/#challenge'>See all games and the Daily Seven</a>",
-          { label: "Play next", sheet: true }
+          "<div class='done'><span class='em' aria-hidden='true'>&#127881;</span><div><h2>Nice one!</h2><p>" +
+            (current ? "Today's " + esc(current.name) + " is done." : "Puzzle done.") + " Keep going?</p></div></div>" +
+          (next ? "<a class='next' href='" + next.url + "/'><img src='" + SITE + "/art/" + next.guide + "-poster.webp' alt=''>" +
+            "<span><b>Play " + esc(next.name) + "</b><small>" + (MINUTES[next.art] || 3) + " min" + (inSeven ? " &middot; Daily Seven" : "") + "</small></span><span class='arr' aria-hidden='true'>&rarr;</span></a>" : "") +
+          "<div class='acts'>" +
+            "<button type='button' class='act' data-share><i>" + ICON.share + "</i>Share</button>" +
+            "<button type='button' class='act' data-board><i>" + ICON.trophy + "</i>Leaderboard</button>" +
+            "<a class='act' href='" + SITE + "/#challenge'><i>" + ICON.seven + "</i>Daily Seven</a>" +
+            "<a class='act' href='" + SITE + "/'><i>" + ICON.home + "</i>Home</a>" +
+          "</div>" +
+          "<a class='prog' href='" + (guest ? joinUrl() : SITE + "/#challenge") + "'><img src='" + SITE + "/icon.webp' alt=''>" +
+            "<span class='t'><b>" + (doneSeven >= 7 ? "Daily Seven complete!" : "Today's Daily Seven") + "</b>" +
+            "<span class='bar'><u style='width:" + Math.round(doneSeven / 7 * 100) + "%'></u></span>" +
+            "<small>" + doneSeven + " / 7 games played" + (guest ? " &middot; join free to keep your streak" : "") + "</small></span></a>" +
+          (picks.length > 1 ? "<p class='also'>Or try " + picks.slice(1).map(function (g) { return "<a href='" + g.url + "/'>" + esc(g.name) + "</a>"; }).join(" or ") + "</p>" : ""),
+          { label: "Play next" },
+          function (r, dismiss) {
+            r.querySelector(".card").insertAdjacentHTML("afterbegin", "<style>" + NEXT_CSS + "</style>");
+            r.querySelector("[data-board]").onclick = function () {
+              dismiss();
+              var el = document.getElementById("leaderboard");
+              if (el) el.scrollIntoView({ behavior: "smooth", block: "start" }); else location.href = SITE + "/#challenge";
+            };
+            r.querySelector("[data-share]").onclick = function () {
+              var b = this, text = "I just played " + (current ? current.name : "today's puzzle") + " on BGameWorld. Free daily puzzles:";
+              if (navigator.share) navigator.share({ title: "BGameWorld", text: text, url: shareUrl }).catch(function () {});
+              else if (navigator.clipboard) navigator.clipboard.writeText(text + " " + shareUrl).then(function () { b.lastChild.textContent = "Copied!"; });
+            };
+          }
         );
       }, 2200); // let them see their result first
     });
@@ -222,8 +270,8 @@
     "h3{margin:6px 0 2px;font-size:22px;line-height:1.15;font-weight:900;letter-spacing:-.01em}" +
     ".sub{margin:0 0 14px;color:#5b4f6e;font-size:14px}" +
     ".seven{display:flex;align-items:center;gap:10px;text-decoration:none;color:#fff;border-radius:14px;padding:11px 14px;margin:0 0 14px;font-weight:700;font-size:14px;" +
-    "background:linear-gradient(90deg,#7c3aed,#db2777,#f59e0b);background-size:200% 100%;animation:sh 6s linear infinite;box-shadow:0 6px 18px -8px rgba(219,39,119,.8)}" +
-    "@keyframes sh{to{background-position:200% 0}}.seven span{flex:1}.seven b{font-size:18px}" +
+    "background:linear-gradient(90deg,#7c3aed,#db2777,#f59e0b,#db2777,#7c3aed);background-size:300% 100%;animation:sh 8s ease-in-out infinite alternate;box-shadow:0 6px 18px -8px rgba(219,39,119,.8)}" +
+    "@keyframes sh{to{background-position:100% 0}}.seven span{flex:1}.seven b{font-size:18px}" +
     ".grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}@media (min-width:460px){.grid{grid-template-columns:repeat(3,1fr)}}" +
     "a.card{display:flex;flex-direction:column;text-decoration:none;color:inherit;background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 4px 14px -8px rgba(40,20,80,.45),0 0 0 1px rgba(40,20,80,.06);transition:transform .18s,box-shadow .18s}" +
     "a.card:hover,a.card:focus-visible{transform:translateY(-3px);box-shadow:0 12px 26px -10px rgba(90,40,160,.55),0 0 0 2px #7c3aed;outline:none}" +
