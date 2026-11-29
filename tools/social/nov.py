@@ -82,7 +82,8 @@ def ladder(a, b, q):
     size = 54 if len(path) <= 5 else 48 if len(path) == 6 else 44
     return dict(game="ladder", headline=f"Turn {a.upper()} into {b.upper()}", sub=f"One letter at a time, real words only. Par is {n}.",
                 vis=d.ladder_vis(path, color("ladder"), size=size),
-                caption=f"Turn {a.upper()} into {b.upper()}, one letter at a time. Every step has to be a real word, and it can be done in {n} moves. {q}\n\nPlay today's free Word Ladder: {{link}}",
+                caption=f"Turn {a.upper()} into {b.upper()}, one letter at a time. Every step has to be a real word, and it can be done in {n} moves. {q}\n\nTry this ladder free, then today's: {{link}}",
+                link_params=f"from={a}&to={b}",          # Word Ladder opens this exact ladder first
                 ans_title=" → ".join(path), ans_vis=d.ladder_vis(path, color("ladder"), solved=True, size=42),
                 ans_text=f"That's one {n}-move route. Found a different one? If every step is a real word, it counts.",
                 pin_title=f"Word Ladder Puzzle: Turn {a.upper()} Into {b.upper()} in {n} Moves")
@@ -228,7 +229,8 @@ def build_puzzles():
 # Posts and Pins link straight to today's game, so every tap is a chance to play.
 # (The answer pages in a/ are still made, for search and for anyone who wants the answer.)
 def play_link(p, source):
-    return f"{d.game(p['game'])['url']}/?utm_source={source}&utm_medium=social&utm_campaign={p['game']}&utm_content={p['id']}"
+    extra = p["link_params"] + "&" if p.get("link_params") else ""
+    return f"{d.game(p['game'])['url']}/?{extra}utm_source={source}&utm_medium=social&utm_campaign={p['game']}&utm_content={p['id']}"
 
 MORE = ["wordezy", "linkezy", "warmezy", "sortezy", "lingoezy", "scramble", "letterezy", "search", "ladder"]
 def more_for(p, i):

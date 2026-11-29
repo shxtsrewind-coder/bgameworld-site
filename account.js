@@ -182,7 +182,9 @@
     home: "<svg viewBox='0 0 24 24'><path d='M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z'/></svg>",
   };
 
-  function playNext() {
+  function playNext(e) {
+    // A game can show its own next step (Word Ladder offers today's ladder after a puzzle from a Pin).
+    if (e && e.detail && e.detail.quiet) return;
     if (Date.now() - lastFinish < 10000) return; // one card per finish
     lastFinish = Date.now();
     var guest = !registered();

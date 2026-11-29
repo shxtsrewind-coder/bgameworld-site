@@ -302,7 +302,7 @@ img.pin,.pin.none{width:40px;height:60px;object-fit:cover;border-radius:6px;back
 
   function render(d){
     data=d;
-    var names={};d.games.forEach(function(g){names[g.slug]=g.name});gameName=function(s){return names[s]||s};
+    var names={"wordezy-ladder-link":"Wordezy Ladder (a Pin's puzzle)"};d.games.forEach(function(g){names[g.slug]=g.name});gameName=function(s){return names[s]||s};
     var t=d.totals,h="";
     h+='<div class="kpis">'+
       kpi("Active players today",t.active_players_today,fmt(t.active_players_7d)+" in the last 7 days")+
