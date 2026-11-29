@@ -17,7 +17,7 @@ import gamedata as g, design as d
 SITE = d.SITE
 OUT = SITE / "printables"
 HOST = "https://printables.bgameworld.com"
-VERIFY = ""                                  # Pinterest claim code for printables.bgameworld.com (p:domain_verify)
+VERIFY = "0da95dcc42caca0b4dddf7fb7e6e82b3"                 # Pinterest claim code for printables.bgameworld.com (p:domain_verify)
 START = dt.date(2026, 11, 29)                # first Pins (one is in the feed straight away, so Pinterest accepts it)
 E = d.e
 
