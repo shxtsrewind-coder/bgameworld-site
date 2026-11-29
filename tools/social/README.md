@@ -18,6 +18,9 @@ Needs Python 3 with playwright, numpy and Pillow, plus Node 22+ (it runs Scrambl
   answer repeats an earlier post. Copy it for the next batch (new ids, start date and Linkezy file).
 - `instagram.py`: Instagram carousels (the puzzle, then the answer, as JPEG slides in social/ig/) and puzzle Reels,
   written to src/instagram.json and posted by src/worker.js through src/instagram.js.
+- `printables.py`: free printable puzzle sheets (word searches, scrambles, word ladders) for the second Pinterest
+  account: PDFs, pages and Pins under printables/, served at printables.bgameworld.com by src/printables.js,
+  Pins scheduled in src/printpins.json and published from printables.bgameworld.com/feed/<board>.xml.
 - `challenge.py`: the Daily Seven posts, e.g. `python3 challenge.py 2026-11-27 2026-12-10`.
 
 Outputs: `social/fb/<id>.png` (1080x1350), `social/pin/<id>.jpg` (1000x1500), `a/<id>/index.html`,

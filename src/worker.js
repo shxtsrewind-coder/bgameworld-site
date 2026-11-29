@@ -30,6 +30,7 @@ import { reelsDue, reelsStatus } from "./reels.js";
 import { pinterestRoute, pinterestDue, pinterestStatus } from "./pinterest.js";
 import { youtubeRoute, youtubeDue, youtubeStatus } from "./youtube.js";
 import { instagramDue, instagramStatus } from "./instagram.js";
+import { printablesRoute, PRINTABLES_HOST } from "./printables.js";
 
 const GRAPH = "https://graph.facebook.com/v26.0";
 const SITE = "https://bgameworld.com";
@@ -48,6 +49,7 @@ const ERROR_TTL = 14 * 24 * 60 * 60;
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    if (url.hostname === PRINTABLES_HOST || url.pathname === "/printables" || url.pathname.startsWith("/printables/")) return printablesRoute(request, env, url);
     if (url.pathname === "/api/social/status") return status(env, url);
     if (url.pathname.startsWith("/api/tiktok/")) return tiktokRoute(request, env, url);
     if (url.pathname.startsWith("/api/pinterest/")) return pinterestRoute(request, env, url);
