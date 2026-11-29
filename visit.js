@@ -5,7 +5,8 @@
    Sends only: the site and page, the referring site, and any ?ref= / utm_ tag.
    Waits a few seconds so a guest's game account exists and the visit can be
    linked to the player (and so to their location and the games they played).
-   Also loads the "save your progress" prompt for guests (account.js). */
+   Also loads the "save your progress" prompt for guests (account.js), and on a game notes the
+   first tap or key press ("started playing") once per tab, for the admin's opened/started/finished. */
 (function () {
   var SB_URL = "https://hkcvtoozpeybwehqtiif.supabase.co";
   var SB_KEY = "sb_publishable_CGTFNipWN_1IeG28m4upSg_n2HSsGai";
@@ -22,6 +23,29 @@
     s.src = "https://bgameworld.com/account.js";
     s.defer = true;
     document.head.appendChild(s);
+  }
+
+  // Started playing: the first tap or key press on a game (not on our account prompt or menu).
+  if (!/^(www\.|printables\.)?bgameworld\.com$/.test(host)) {
+    var started = false;
+    try { started = !!sessionStorage.getItem("bgw-start:" + host); } catch (e) { started = true; }
+    if (!started) {
+      var onStart = function (ev) {
+        if (ev.target && ev.target.closest && ev.target.closest("[data-bgw]")) return;
+        removeEventListener("pointerdown", onStart, true); removeEventListener("keydown", onStart, true);
+        try { sessionStorage.setItem("bgw-start:" + host, "1"); } catch (e) { /* ignore */ }
+        var n = 0;
+        (function go() {
+          var t = token();
+          if (!t) { if (++n < 10) setTimeout(go, 1000); return; } // the game signs the guest in first
+          fetch(SB_URL + "/rest/v1/rpc/log_start", { method: "POST", keepalive: true,
+            headers: { "Content-Type": "application/json", apikey: SB_KEY, Authorization: "Bearer " + t },
+            body: JSON.stringify({ p_site: host }) }).catch(function () {});
+        })();
+      };
+      addEventListener("pointerdown", onStart, true);
+      addEventListener("keydown", onStart, true);
+    }
   }
 
   var once = "bgw-visit:" + host;
@@ -48,19 +72,23 @@
   // *.bgameworld.com sites. A click from an answer page into a game then counts
   // for Pinterest (or wherever they came from), not for the tag written into
   // our own link.
+  // The entry id ties the landing page and the game it forwards to into one visit by one person.
   var refHost = "";
   try { refHost = new URL(document.referrer).hostname; } catch (e) { /* no referrer */ }
   var internal = /(^|\.)bgameworld\.com$/.test(refHost);
   if (internal) {
     var entry = null;
     try { entry = JSON.parse(decodeURIComponent(cookie("bgw-entry") || "")); } catch (e) { /* none */ }
-    if (entry) { info.p_referrer = entry.r; info.p_tag = entry.t; info.p_medium = entry.m; info.p_campaign = entry.c; info.p_content = entry.n || null; }
+    if (entry) { info.p_referrer = entry.r; info.p_tag = entry.t; info.p_medium = entry.m; info.p_campaign = entry.c; info.p_content = entry.n || null; info.p_entry = entry.e || null; }
     else { info.p_tag = info.p_medium = info.p_campaign = info.p_content = null; }
-  } else if (info.p_referrer || info.p_tag) {
+  } else {
+    var eid = "";
+    for (var k = 0; k < 16; k++) eid += "abcdefghijklmnopqrstuvwxyz0123456789".charAt(Math.floor(Math.random() * 36));
+    info.p_entry = eid;
     var val = encodeURIComponent(JSON.stringify({
       r: (info.p_referrer || "").slice(0, 200) || null, t: info.p_tag, m: info.p_medium, c: info.p_campaign,
       // the post they came from (or the answer page they landed on)
-      n: (info.p_content || (location.pathname.match(/^\/a\/(p\d+)/) || [])[1] || null),
+      n: (info.p_content || (location.pathname.match(/^\/a\/(p\d+)/) || [])[1] || null), e: eid,
     }));
     document.cookie = "bgw-entry=" + val + "; Domain=.bgameworld.com; Path=/; Max-Age=1800; SameSite=Lax; Secure";
   }

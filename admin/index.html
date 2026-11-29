@@ -216,35 +216,38 @@ img.pin,.pin.none{width:40px;height:60px;object-fit:cover;border-radius:6px;back
     var info=pinInfo||{}, pct=function(a,b){return b?Math.round(a/b*100)+"%":"–"};
     var max=Math.max.apply(null,T.pins.map(function(p){return p.clicks}).concat([1]));
     var h='<div class="card-head"><h2>Top pins and posts</h2><span class="muted">Clicks in the last '+data.range_days+' days</span></div>';
-    h+=table([{t:"Pin"},{t:"Clicks",num:1},{t:""},{t:"Today",num:1},{t:"From"},{t:"Reached a game",num:1},{t:"Played",num:1},{t:"Played %",num:1}],
+    h+=table([{t:"Pin"},{t:"Clicks",num:1},{t:""},{t:"Today",num:1},{t:"From"},{t:"Reached a game",num:1},{t:"Started",num:1},{t:"Played",num:1},{t:"Played %",num:1}],
       T.pins.map(function(p){
         var m=info[p.id]||{}, img=m.image?'<img class="pin" src="'+esc(m.image)+'" alt="" loading="lazy">':'<span class="pin none"></span>';
         var from=[p.pinterest?"Pinterest "+fmt(p.pinterest):"",p.facebook?"Facebook "+fmt(p.facebook):""].filter(Boolean).join(" · ")||"–";
         return '<tr>'+td('<div class="pinrow">'+img+'<div><b>'+esc(m.title||p.id)+'</b>'+
             '<div class="muted">'+esc(p.id)+(m.game?' · '+esc(m.game):'')+(m.pinned?' · pinned '+esc(m.pinned):m.posted?' · posted '+esc(m.posted):'')+' · last click '+esc(when(p.last_click))+'</div></div></div>')+
           td(fmt(p.clicks),1)+td('<div class="bar"><i style="width:'+Math.round(p.clicks/max*100)+'%"></i></div>')+td(fmt(p.today),1)+td(esc(from))+
-          td(fmt(p.to_game),1)+td(fmt(p.played),1)+td(pct(p.played,p.clicks),1)+'</tr>'}),
+          td(fmt(p.to_game),1)+td(fmt(p.started||0),1)+td(fmt(p.played),1)+td(pct(p.played,p.clicks),1)+'</tr>'}),
       "No clicks from pins or posts yet.");
-    h+='<div class="card-body muted"><b>Clicks</b>: people who tapped the pin or post. <b>Reached a game</b>: visits that went on to a game. <b>Played</b>: people who then finished a game that day (guest plays are counted from 26 November, so older pins show low).</div>';
+    h+='<div class="card-body muted"><b>Clicks</b>: people who tapped the pin or post. <b>Reached a game</b>: visits that went on to a game. <b>Started</b>: people who then tapped or typed in a game (counted from 29 November). <b>Played</b>: people who then finished a game that day (guest plays are counted from 26 November, so older pins show low).</div>';
     return h}
 
   function visitsTab(){
     var T=data.traffic;
     if(!T||!T.summary)return '<div class="empty">Visits could not be loaded. Try Refresh.</div>';
     var S=T.summary, pct=function(a,b){return b?Math.round(a/b*100)+"%":"–"};
+    var startsNew=T.starts_since===data.today?" (counted from today)":"";
     var h='<div class="vkpis">'+
       vk("Visits today",S.visits_today,fmt(S.visitors_today)+" different people")+
-      vk("Played today",S.played_today,pct(S.played_today,S.visitors_today)+" of today's visitors finished a game")+
+      vk("Reached a game",S.reached_game_today||0,pct(S.reached_game_today,S.visitors_today)+" of today's visitors opened a game")+
+      vk("Started playing",S.started_today||0,pct(S.started_today,S.reached_game_today)+" of those who opened a game"+startsNew)+
+      vk("Finished a game",S.played_today,pct(S.played_today,S.visitors_today)+" of today's visitors")+
       vk("Visits, 7 days",S.visits_7d,fmt(S.visitors_7d)+" different people")+
       vk("Visits, "+data.range_days+" days",S.visits_range,fmt(S.visitors_range)+" different people")+'</div>';
     var days=(T.daily||[]).slice().reverse();
     var max=Math.max.apply(null,days.map(function(d){return d.visits}).concat([1]));
     h+='<div class="card-head" style="border-top:1px solid var(--rule-2)"><h2>Visits by day</h2><span class="muted">Newest first</span></div>';
-    h+=table([{t:"Day"},{t:"Visits",num:1},{t:""},{t:"Visitors",num:1},{t:"Played",num:1},{t:"Played %",num:1}],
+    h+=table([{t:"Day"},{t:"Visits",num:1},{t:""},{t:"Visitors",num:1},{t:"Reached a game",num:1},{t:"Started",num:1},{t:"Played",num:1},{t:"Played %",num:1}],
       days.filter(function(d){return d.visits>0}).map(function(d){
         var label=new Date(d.day+"T12:00:00Z").toLocaleDateString([],{weekday:"short",month:"short",day:"numeric",timeZone:"UTC"});
         return '<tr>'+td(esc(d.day===data.today?"Today":label))+td(fmt(d.visits),1)+td('<div class="bar"><i style="width:'+Math.round(d.visits/max*100)+'%"></i></div>')+
-          td(fmt(d.visitors),1)+td(fmt(d.played),1)+td(pct(d.played,d.visitors),1)+'</tr>'}),
+          td(fmt(d.visitors),1)+td(fmt(d.reached_game||0),1)+td(fmt(d.started||0),1)+td(fmt(d.played),1)+td(pct(d.played,d.visitors),1)+'</tr>'}),
       "No visits recorded yet.");
     h+='<div class="card-head" style="border-top:1px solid var(--rule-2)"><h2>Top pages people landed on</h2><span class="muted">Last '+data.range_days+' days</span></div>';
     h+=table([{t:"Page"},{t:"Today",num:1},{t:"Visits",num:1},{t:"Visitors",num:1}],
@@ -256,7 +259,7 @@ img.pin,.pin.none{width:40px;height:60px;object-fit:cover;border-radius:6px;back
       "No visits yet.");
     var reasons=Object.keys(T.bot_reasons||{}).map(function(k){return esc(k)+" "+fmt(T.bot_reasons[k])}).join(", ");
     h+='<div class="card-body muted"><b>Bots left out:</b> '+fmt(T.bots_today||0)+' today, '+fmt(T.bots_filtered||0)+' in the last '+data.range_days+' days'+(reasons?' ('+reasons+')':'')+'. Crawlers, preview bots, headless browsers and data-centre visitors are never counted. Bot checks began on 26 November; earlier visits were checked only for data-centre locations.</div>';
-    h+='<div class="card-body muted">A visit is anyone who opened a page, whether or not they played; one browser tab opening one site, so moving from a game to bgameworld.com counts on both. "Played" means the visitor finished at least one game that day; guest plays are counted from 26 November.</div>';
+    h+='<div class="card-body muted">A visit is someone arriving from outside (a Pin, a post, a search, a link or typing the address), once per browser tab. Being forwarded from an answer page or the homepage into a game is part of the same visit, so one Pin tap counts once. <b>Reached a game</b>: opened any game. <b>Started</b>: tapped or typed in a game (counted from 29 November). <b>Finished</b> / <b>Played</b>: finished at least one game that day; guest plays are counted from 26 November.</div>';
     return h}
   function vk(label,value,sub){return '<div class="vkpi"><div class="label">'+label+'</div><div class="value">'+fmt(value)+'</div><div class="sub">'+sub+'</div></div>'}
 
