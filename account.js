@@ -332,6 +332,105 @@
     if (!moreTimer) moreTimer = setTimeout(function () { moreTimer = null; findMore(); }, 500);
   }).observe(document.documentElement, { childList: true, subtree: true });
 
+  // ---------- site menu: a slide-in panel, opened by window.bgwMenu.open() ----------
+  var MENU_CSS = ":host{all:initial}*{box-sizing:border-box}" +
+    ".back{position:fixed;inset:0;z-index:2147483001;background:rgba(20,16,30,.45);opacity:0;transition:opacity .25s}" +
+    ".back.on{opacity:1}" +
+    ".panel{position:fixed;z-index:2147483002;top:0;bottom:0;left:0;width:min(370px,90vw);background:#fff;color:#2c3340;display:flex;flex-direction:column;" +
+    "font:16px/1.35 system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;box-shadow:12px 0 40px rgba(0,0,0,.25);transform:translateX(-104%);transition:transform .3s cubic-bezier(.16,1,.3,1)}" +
+    ".panel.on{transform:none}" +
+    ".top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 18px 16px;border-bottom:1px solid #e9eaee}" +
+    ".acct{display:inline-flex;align-items:center;gap:10px;background:#111;color:#fff;text-decoration:none;font-weight:800;font-size:16px;padding:12px 20px;border-radius:999px}" +
+    ".acct svg{width:20px;height:20px;fill:none;stroke:#fff;stroke-width:2}" +
+    ".x{width:40px;height:40px;border:0;background:none;border-radius:50%;font-size:28px;line-height:1;color:#6b717c;cursor:pointer}.x:hover{background:#f1f2f4}" +
+    ".scroll{flex:1;overflow-y:auto;overscroll-behavior:contain;padding-bottom:24px}" +
+    ".sec{display:flex;width:100%;align-items:center;justify-content:space-between;background:none;border:0;border-bottom:1px solid #e9eaee;padding:18px 20px;font:inherit;font-weight:800;font-size:14px;letter-spacing:.08em;text-transform:uppercase;color:#2c3340;cursor:pointer}" +
+    ".sec i{font-style:normal;transition:transform .2s}.sec[aria-expanded=false] i{transform:rotate(180deg)}" +
+    ".games{padding:8px 12px 12px;border-bottom:1px solid #e9eaee}.games[hidden]{display:none}" +
+    ".lbl{font-size:12px;font-weight:700;color:#8a909c;text-transform:uppercase;letter-spacing:.06em;margin:10px 8px 6px}" +
+    "a.gm{display:flex;align-items:center;gap:12px;padding:7px 8px;border-radius:12px;color:#2c3340;text-decoration:none;font-weight:600;font-size:15.5px}" +
+    "a.gm:hover{background:#f6f4ef}a.gm img{width:38px;height:38px;border-radius:10px;object-fit:cover;background:#24123a;flex:none}" +
+    "a.gm span{flex:1}a.gm em{font-style:normal;font-size:12px;font-weight:700;color:#1e7d4a}a.gm b{font-size:11px;font-weight:800;color:#a1460f;background:#fff1dc;border-radius:999px;padding:2px 8px}" +
+    ".cta{display:flex;align-items:center;justify-content:center;gap:10px;margin:18px 16px 8px;background:#111;color:#fff;text-decoration:none;font-weight:800;font-size:18px;padding:16px;border-radius:999px}" +
+    ".cta:hover{background:#2c3340}" +
+    "a.it{display:flex;align-items:center;gap:18px;padding:15px 24px;color:#2c3340;text-decoration:none;font-size:18px}" +
+    "a.it:hover{background:#f6f4ef}a.it svg{width:24px;height:24px;flex:none;fill:#555c68}" +
+    "a.it.hot{background:#fff6ea;color:#e8860c;font-weight:700}a.it.hot svg{fill:#f59e0b}" +
+    ".foot{padding:16px 24px 4px;font-size:13px;color:#8a909c}.foot a{color:#8a909c}" +
+    "@media (prefers-reduced-motion:reduce){.panel,.back{transition:none}}";
+  var MI = {
+    user: "<svg viewBox='0 0 24 24'><path d='M15 19c0-2.2-2.7-4-6-4s-6 1.8-6 4'/><circle cx='9' cy='8' r='4'/><path d='M19 8v6M16 11h6'/></svg>",
+    flame: "<svg viewBox='0 0 24 24'><path d='M13.5.7s.7 2.6.7 4.8c0 2-1.3 3.7-3.4 3.7-2 0-3.6-1.7-3.6-3.7v-.3C5.2 7.6 4 10.6 4 14c0 4.4 3.6 8 8 8s8-3.6 8-8C20 8.6 17.4 3.8 13.5.7zM11.7 19c-1.8 0-3.2-1.4-3.2-3.1 0-1.6 1-2.8 2.8-3.1 1.8-.4 3.6-1.2 4.6-2.6.4 1.3.6 2.6.6 4 0 2.6-2.1 4.8-4.8 4.8z'/></svg>",
+    trophy: ICON.trophy, home: ICON.home,
+    chart: "<svg viewBox='0 0 24 24'><path d='M5 9.2h3V19H5zM10.6 5h2.8v14h-2.8zm5.6 8H19v6h-2.8z'/></svg>",
+    q: "<svg viewBox='0 0 24 24'><path d='M11 18h2v-2h-2v2zm1-16C6.5 2 2 6.5 2 12s4.5 10 10 10 10-4.5 10-10S17.5 2 12 2zm0 18c-4.4 0-8-3.6-8-8s3.6-8 8-8 8 3.6 8 8-3.6 8-8 8zm0-14c-2.2 0-4 1.8-4 4h2c0-1.1.9-2 2-2s2 .9 2 2c0 2-3 1.8-3 5h2c0-2.3 3-2.5 3-5 0-2.2-1.8-4-4-4z'/></svg>",
+    book: "<svg viewBox='0 0 24 24'><path d='M18 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zM9 4h2v5l-1-.75L9 9V4zm9 16H6V4h1v9l3-2.25L13 13V4h5v16z'/></svg>",
+    bulb: "<svg viewBox='0 0 24 24'><path d='M9 21c0 .5.4 1 1 1h4c.6 0 1-.5 1-1v-1H9v1zm3-19C8.1 2 5 5.1 5 9c0 2.4 1.2 4.5 3 5.7V17c0 .5.4 1 1 1h6c.6 0 1-.5 1-1v-2.3c1.8-1.3 3-3.4 3-5.7 0-3.9-3.1-7-7-7z'/></svg>",
+    info: "<svg viewBox='0 0 24 24'><path d='M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10 10-4.5 10-10S17.5 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z'/></svg>",
+    chat: "<svg viewBox='0 0 24 24'><path d='M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-7 9h-2V5h2v6zm0 4h-2v-2h2v2z'/></svg>",
+  };
+  var menuHost = null, menuOpenGames = true;
+  function closeMenu() {
+    if (!menuHost) return;
+    var r = menuHost.shadowRoot || menuHost, h = menuHost;
+    r.querySelector(".panel").classList.remove("on"); r.querySelector(".back").classList.remove("on");
+    menuHost = null; document.documentElement.style.overflow = "";
+    setTimeout(function () { h.remove(); }, 300);
+    if (window.bgwMenu.onclose) window.bgwMenu.onclose();
+  }
+  function openMenu() {
+    if (menuHost) return closeMenu();
+    var member = registered();
+    menuHost = document.createElement("div"); menuHost.setAttribute("data-bgw", "menu");
+    var root = menuHost.attachShadow ? menuHost.attachShadow({ mode: "open" }) : menuHost;
+    function gameRow(g, today, inChallenge) {
+      var played = today.indexOf(g.art) >= 0;
+      return "<a class='gm' href='" + g.url + "/'><img src='" + SITE + "/art/" + g.guide + "-poster.webp' alt='' loading='lazy'><span>" + esc(g.name) + "</span>" +
+        (played ? "<em>&#10003; Played</em>" : inChallenge ? "<b>Today</b>" : "") + "</a>";
+    }
+    function draw(st) {
+      var three = (st && st.seven) || sevenToday(), today = (st && st.today) || [];
+      var challenge = three.map(function (a) { return GAMES.filter(function (g) { return g.art === a; })[0]; }).filter(Boolean);
+      var rest = GAMES.filter(function (g) { return three.indexOf(g.art) < 0; });
+      var games = root.querySelector(".games");
+      if (games) games.innerHTML = "<p class='lbl'>Today's Daily Challenge</p>" + challenge.map(function (g) { return gameRow(g, today, true); }).join("") +
+        "<p class='lbl'>All games</p>" + rest.map(function (g) { return gameRow(g, today, false); }).join("");
+    }
+    root.innerHTML = "<style>" + MENU_CSS + "</style><div class='back'></div>" +
+      "<nav class='panel' role='dialog' aria-modal='true' aria-label='Menu'>" +
+        "<div class='top'><a class='acct' href='" + (member ? SITE + "/join/" : joinUrl()) + "'>" + MI.user + (member ? "My account" : "Create account") + "</a>" +
+        "<button class='x' type='button' aria-label='Close menu'>&times;</button></div>" +
+        "<div class='scroll'>" +
+          "<button class='sec' type='button' aria-expanded='" + menuOpenGames + "'>Play today's games <i aria-hidden='true'>&#8963;</i></button>" +
+          "<div class='games'" + (menuOpenGames ? "" : " hidden") + "></div>" +
+          "<a class='cta' href='" + SITE + "/#challenge'>&#11088; Play the Daily Challenge</a>" +
+          "<a class='it hot' href='" + SITE + "/#challenge'>" + MI.flame + "Daily Challenge</a>" +
+          "<a class='it' href='" + SITE + "/#challenge'>" + MI.trophy + "Challenge leaderboard</a>" +
+          "<a class='it' href='" + SITE + "/stats/'>" + MI.chart + "My stats</a>" +
+          "<a class='it' href='" + SITE + "/question/'>" + MI.q + "Daily question</a>" +
+          "<a class='it' href='" + SITE + "/games/'>" + MI.book + "Game guides</a>" +
+          "<a class='it' href='" + SITE + "/tips/'>" + MI.bulb + "Tips</a>" +
+          "<a class='it' href='" + SITE + "/about/'>" + MI.info + "About</a>" +
+          "<a class='it' href='" + SITE + "/contact/'>" + MI.chat + "Send feedback</a>" +
+          "<p class='foot'><a href='" + SITE + "/privacy/'>Privacy</a> &middot; <a href='" + SITE + "/terms/'>Terms</a></p>" +
+        "</div></nav>";
+    document.body.appendChild(menuHost);
+    document.documentElement.style.overflow = "hidden";
+    draw(null);
+    status().then(function (st) { if (st && menuHost) draw(st); });
+    root.querySelector(".x").onclick = closeMenu;
+    root.querySelector(".back").onclick = closeMenu;
+    root.querySelector(".sec").onclick = function () {
+      menuOpenGames = !menuOpenGames; this.setAttribute("aria-expanded", String(menuOpenGames));
+      root.querySelector(".games").hidden = !menuOpenGames;
+    };
+    // links to a part of this page (e.g. #challenge) close the menu first
+    root.querySelectorAll("a").forEach(function (l) { l.addEventListener("click", closeMenu); });
+    requestAnimationFrame(function () { root.querySelector(".panel").classList.add("on"); root.querySelector(".back").classList.add("on"); root.querySelector(".x").focus(); });
+  }
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && menuHost) closeMenu(); });
+  window.bgwMenu = { open: openMenu, close: closeMenu, onclose: null };
+
   // ---------- start ----------
   setTimeout(function () {
     if (registered()) { markWelcomed(); return; }

@@ -353,7 +353,7 @@ footer{margin-top:20px;border-top:1px solid var(--line);background:rgba(10,5,18,
 <a class="skip" href="#main">Skip to the games</a>
 
 <header class="lx-top">
-  <button class="icon-btn" id="menuBtn" type="button" aria-label="Show the game library" aria-controls="side" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h11M4 18h16"/></svg></button>
+  <button class="icon-btn" id="menuBtn" type="button" aria-label="Open menu" aria-haspopup="dialog" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h11M4 18h16"/></svg></button>
   <a href="/" class="brand" aria-label="BGameWorld home"><span class="mark"><img src="/icon.webp" alt="" width="128" height="128"></span><b>BGameWorld</b></a>
   <div class="search" role="search">
     <label class="sr-only" for="topSearch">Search games</label>
@@ -738,11 +738,19 @@ $("footGames").innerHTML = GAMES.map(g => `<li><a href="${g.url}">${g.name}</a><
     menu.setAttribute("aria-expanded", String(open));
     if (open && !wide.matches) $("libSearch").focus();
   }
-  menu.setAttribute("aria-expanded", String(wide.matches));
-  menu.onclick = () => setDrawer(menu.getAttribute("aria-expanded") !== "true");
+  menu.setAttribute("aria-expanded", "false");
+  // The menu button opens the site menu (bgameworld.com/account.js); without it, the library drawer.
+  menu.setAttribute("aria-label", "Open menu");
+  menu.onclick = () => {
+    if (window.bgwMenu) {
+      window.bgwMenu.onclose = () => { menu.setAttribute("aria-expanded", "false"); menu.focus(); };
+      menu.setAttribute("aria-expanded", "true");
+      window.bgwMenu.open();
+    } else setDrawer(menu.getAttribute("aria-expanded") !== "true");
+  };
   $("scrim").onclick = () => setDrawer(false);
   document.addEventListener("keydown", e => { if (e.key === "Escape" && document.body.classList.contains("drawer")) { setDrawer(false); menu.focus(); } });
-  wide.addEventListener("change", () => { document.body.classList.remove("drawer", "collapsed"); menu.setAttribute("aria-expanded", String(wide.matches)); });
+  wide.addEventListener("change", () => { document.body.classList.remove("drawer", "collapsed"); });
 })();
 
 /* ---------- today's question: homepage teaser ----------
