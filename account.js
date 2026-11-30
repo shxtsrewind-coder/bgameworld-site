@@ -145,14 +145,38 @@
   }
   // Record every finished game, guests included (most games only save results
   // for players with a name, so guest play would otherwise be invisible).
+  // When & Where has its own login (a separate database), so its players have no
+  // BGameWorld id. Give them a quiet guest id, kept only in this browser, so each
+  // finish counts as one player in the admin totals. Other games don't use this.
+  function wnwToken() {
+    var s = null;
+    try { s = JSON.parse(store("bgw-wnw-guest") || "null"); } catch (e) { s = null; }
+    if (s && s.access_token && s.expires_at * 1000 > Date.now() + 15000) return Promise.resolve(s.access_token);
+    var h = { "Content-Type": "application/json", apikey: SB_KEY };
+    var req = s && s.refresh_token
+      ? fetch(SB_URL + "/auth/v1/token?grant_type=refresh_token", { method: "POST", headers: h, body: JSON.stringify({ refresh_token: s.refresh_token }) })
+      : fetch(SB_URL + "/auth/v1/signup", { method: "POST", headers: h, body: "{}" });
+    return req.then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+      if (!j || !j.access_token) { try { localStorage.removeItem("bgw-wnw-guest"); } catch (e) {} return null; }
+      store("bgw-wnw-guest", JSON.stringify({
+        access_token: j.access_token, refresh_token: j.refresh_token,
+        expires_at: j.expires_at || Math.floor(Date.now() / 1000) + (j.expires_in || 3600),
+      }));
+      return j.access_token;
+    }).catch(function () { return null; });
+  }
   function logFinish(e) {
     var game = e && e.detail && e.detail.game;
     if (!game) return;
-    var t = token(), h = { "Content-Type": "application/json", apikey: SB_KEY };
-    if (t) h.Authorization = "Bearer " + t;
-    fetch(SB_URL + "/rest/v1/rpc/log_finish", {
-      method: "POST", keepalive: true, headers: h, body: JSON.stringify({ p_game: game, p_site: location.hostname }),
-    }).catch(function () {});
+    function send(t) {
+      var h = { "Content-Type": "application/json", apikey: SB_KEY };
+      if (t) h.Authorization = "Bearer " + t;
+      fetch(SB_URL + "/rest/v1/rpc/log_finish", {
+        method: "POST", keepalive: true, headers: h, body: JSON.stringify({ p_game: game, p_site: location.hostname }),
+      }).catch(function () {});
+    }
+    var t = token();
+    if (!t && game === "timeguess") wnwToken().then(send); else send(t);
   }
   window.addEventListener("bgw:finished", logFinish);
 
