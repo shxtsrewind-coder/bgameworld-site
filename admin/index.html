@@ -382,7 +382,7 @@ img.thumb{width:40px;height:40px;border-radius:9px;object-fit:cover;background:#
 
   // Sign-ups: each step of joining (account.js, /join/, /me/ log them with log_signup_step), people not clicks.
   var PLACES={finish_first:"After their first game ever",finish_return:"First game on a return day",finish_more:"After another game (one-line button)",
-    finish_pending:"After a game (had started joining)",reminder:"Reminder to finish joining",home_challenge:"Homepage: Daily Challenge",join_page:"Join page",profile:"Profile page"};
+    finish_pending:"After a game (had started joining)",ladder_link:"After a Pin's ladder (Wordezy Ladder)",reminder:"Reminder to finish joining",home_challenge:"Homepage: Daily Challenge",join_page:"Join page",profile:"Profile page"};
   function signupFunnel(S){
     var st=S.steps||{},asked=st.asked||0;
     function of(n){return asked?Math.round((n||0)/asked*100)+"% of those asked":"&nbsp;"}
@@ -465,11 +465,11 @@ img.thumb{width:40px;height:40px;border-radius:9px;object-fit:cover;background:#
   var current="overview";
 
   function overview(){
-    var t=data.totals,T=data.traffic,S=(T&&T.summary)||{},SU=data.signups||{};
+    var t=data.totals,T=data.traffic,S=(T&&T.summary)||{},SU=data.signups||{},noT=!(T&&T.summary);
     var newMembers=(SU.days||[]).slice(0,7).reduce(function(n,d){return n+(d.members||0)},0);
     var h=alertsHtml(alerts());
     h+='<div class="kpis" style="margin-top:16px">'+
-      kpi("Visits today",S.visits_today||0,fmt(S.visitors_today)+" different people")+
+      kpi("Visits today",noT?"–":S.visits_today||0,noT?"Didn't load, press Refresh":fmt(S.visitors_today)+" different people")+
       kpi("Players today",t.active_players_today,fmt(t.active_players_7d)+" in the last 7 days")+
       kpi("Games played today",t.plays_today,fmt(t.plays_7d)+" in the last 7 days")+
       kpi("Members",t.registered_users,"+"+fmt(newMembers)+" in the last 7 days")+'</div>';
@@ -785,6 +785,9 @@ img.thumb{width:40px;height:40px;border-radius:9px;object-fit:cover;background:#
     var d=r.data;
     d.traffic=all[1].error?null:all[1].data;
     d.signups=all[2].error?null:all[2].data;
+    // Never show a silent 0: say which part didn't load and why.
+    var failed=[[all[1],"Visits and traffic"],[all[2],"Sign-ups"]].filter(function(x){return x[0].error}).map(function(x){return x[1]+" couldn't load ("+x[0].error.message+")"});
+    $("aerr").textContent=failed.length?failed.join(". ")+". Press Refresh to try again.":"";
     var names={"wordezy-ladder-link":"Wordezy Ladder (a Pin's puzzle)"};d.games.forEach(function(g){names[g.slug]=g.name});gameName=function(s){return names[s]||s};
     data=d;members=null;social=null;
     $("stamp").textContent="Updated "+new Date(d.generated_at).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"});

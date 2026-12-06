@@ -578,6 +578,19 @@
   function findMore() {
     var els = document.querySelectorAll("[data-bgw-more-games]:not([data-bgw-done])");
     for (var i = 0; i < els.length; i++) renderMore(els[i]);
+    findJoin();
+  }
+  // A game can place the join form itself, e.g. on its own end screen:
+  // <div data-bgw-join data-place="ladder_link" data-title="..." data-why="..."></div>. Guests only.
+  function findJoin() {
+    var els = document.querySelectorAll("[data-bgw-join]:not([data-bgw-done])");
+    for (var i = 0; i < els.length; i++) {
+      var el = els[i];
+      el.setAttribute("data-bgw-done", "1");
+      if (registered()) { el.hidden = true; continue; }
+      mountJoin(el, { place: el.getAttribute("data-place") || "inline", title: el.getAttribute("data-title") || "Save your progress: join free",
+        why: esc(el.getAttribute("data-why") || "Join free and your games, streak and badges are kept on every device."), bar: el.getAttribute("data-bar") === "1" });
+    }
   }
   findMore();
   // Games draw their pages after loading, so watch for the spot to appear (checked at most twice a second).
