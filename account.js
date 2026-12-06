@@ -1,23 +1,24 @@
 /* BGameWorld across every game. Loaded by visit.js on bgameworld.com and on
    every game site.
 
-   1. Welcome: a new player, arriving on any page from any link, is asked once
-      (for all BGameWorld sites, not per game) to make a free BGameWorld
-      account or play as a guest. Accounts are made only on bgameworld.com/join/.
+   1. Join inside the card: guests sign up without leaving the game. Email, then a
+      6-digit code from the email (no link to tap, no password), then a leaderboard
+      name. The guest account is upgraded in place, so every game so far is kept.
+      Nothing pops up before playing: guests are asked after they finish a game,
+      most of all after their first game ever and on the first game of a return day.
    2. Play next: when a game is finished (each game fires a "bgw:finished"
-      event), suggest three other games, today's Daily Challenge first. Guests also
-      get a link to save their progress.
-   3. Someone who started signing up but hasn't tapped the email link gets a
-      small daily reminder. */
+      event), suggest other games (favourites and today's Daily Challenge first).
+   3. Someone who started signing up but never finished finds their email already
+      filled in, wherever they're asked next, so a fresh code is one tap away.
+   Every step of signing up is counted for the admin page (log_signup_step).
+   Pages can use window.bgwAccount.join(element, options) to show the same form. */
 (function () {
   if (window.__bgwAccount) return;
   window.__bgwAccount = true;
-  if (/^\/(join|admin|a)\//.test(location.pathname)) return;
 
   var SB_URL = "https://hkcvtoozpeybwehqtiif.supabase.co";
   var SB_KEY = "sb_publishable_CGTFNipWN_1IeG28m4upSg_n2HSsGai";
   var SITE = "https://bgameworld.com";
-  var DAY = 864e5;
 
   // art id (same as on bgameworld.com), name, address, artwork, colour
   var GAMES = [
@@ -43,36 +44,104 @@
     for (var i = 0; i < parts.length; i++) if (parts[i].indexOf(pre) === 0) return parts[i].slice(pre.length);
     return null;
   }
+  var ON_SITE = /(^|\.)bgameworld\.com$/.test(location.hostname);
   function setCookie(name, val, maxAge) {
-    var dom = /(^|\.)bgameworld\.com$/.test(location.hostname) ? "; Domain=.bgameworld.com" : "";
-    document.cookie = name + "=" + val + dom + "; Path=/; Max-Age=" + maxAge + "; SameSite=Lax; Secure";
+    document.cookie = name + "=" + val + (ON_SITE ? "; Domain=.bgameworld.com" : "") + "; Path=/; Max-Age=" + maxAge + "; SameSite=Lax; Secure";
   }
+  // The shared sign-in (shared-auth.js): one session for every BGameWorld site, in cookies bgw-auth.0, .1, ...
   function session() {
     var raw = "", v;
     for (var i = 0; (v = cookie("bgw-auth." + i)) !== null; i++) raw += v;
-    if (raw) raw = decodeURIComponent(raw); else { try { raw = localStorage.getItem("bgw-auth") || ""; } catch (e) { /* none */ } }
+    if (raw) { try { raw = decodeURIComponent(raw); } catch (e) { raw = ""; } }
+    else { try { raw = localStorage.getItem("bgw-auth") || ""; } catch (e) { /* none */ } }
     try { return JSON.parse(raw); } catch (e) { return null; }
+  }
+  function writeSession(j) {
+    var s = {
+      access_token: j.access_token, token_type: j.token_type || "bearer", expires_in: j.expires_in || 3600,
+      expires_at: j.expires_at || Math.floor(Date.now() / 1000) + (j.expires_in || 3600), refresh_token: j.refresh_token, user: j.user,
+    };
+    var value = JSON.stringify(s);
+    if (!ON_SITE) { store("bgw-auth", value); return s; }
+    var enc = encodeURIComponent(value), n = Math.ceil(enc.length / 3000), i;
+    for (i = 0; i < n; i++) setCookie("bgw-auth." + i, enc.slice(i * 3000, (i + 1) * 3000), 60 * 60 * 24 * 400);
+    for (i = n; cookie("bgw-auth." + i) !== null; i++) setCookie("bgw-auth." + i, "", 0);
+    return s;
   }
   function token() {
     var s = session();
     return s && s.access_token && s.expires_at * 1000 > Date.now() + 15000 ? s.access_token : null;
   }
   function registered() { var s = session(); return !!(s && s.user && !s.user.is_anonymous); }
-  function status() {
-    var t = token();
+  function authFetch(path, method, body, bearer, keep) {
+    var h = { "Content-Type": "application/json", apikey: SB_KEY };
+    if (bearer) h.Authorization = "Bearer " + bearer;
+    return fetch(SB_URL + path, { method: method, headers: h, body: body ? JSON.stringify(body) : undefined, keepalive: !!keep })
+      .then(function (r) {
+        return r.text().then(function (t) { var j = null; try { j = t ? JSON.parse(t) : null; } catch (e) { j = null; } return { ok: r.ok, status: r.status, j: j }; });
+      })
+      .catch(function () { return { ok: false, status: 0, j: null }; });
+  }
+  function rpc(name, args, t) {
+    t = t || token();
     if (!t) return Promise.resolve(null);
-    return fetch(SB_URL + "/rest/v1/rpc/bgw_guest_status", {
-      method: "POST", body: "{}",
-      headers: { "Content-Type": "application/json", apikey: SB_KEY, Authorization: "Bearer " + t },
-    }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
+    return authFetch("/rest/v1/rpc/" + name, "POST", args || {}, t).then(function (r) { return r.ok ? r.j : null; });
+  }
+  var lastStatus = null;
+  function status() { return rpc("bgw_guest_status").then(function (st) { if (st) lastStatus = st; return st; }); }
+  // A token for this browser's player: the current one, a refreshed one, or a new guest.
+  function playerToken() {
+    var t = token();
+    if (t) return Promise.resolve(t);
+    var s = session();
+    var fresh = function () {
+      return authFetch("/auth/v1/signup", "POST", {}).then(function (r) { return r.ok && r.j && r.j.access_token ? writeSession(r.j).access_token : null; });
+    };
+    if (!s || !s.refresh_token) return fresh();
+    return authFetch("/auth/v1/token?grant_type=refresh_token", "POST", { refresh_token: s.refresh_token }).then(function (r) {
+      return r.ok && r.j && r.j.access_token ? writeSession(r.j).access_token : fresh();
+    });
   }
   function joinUrl(mode) {
     return SITE + "/join/?" + (mode === "login" ? "mode=login&" : "") + "next=" + encodeURIComponent(location.href.split("#")[0]);
   }
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
 
+  // Each step of signing up, for the admin page's funnel. The database keeps one of each a day per player and place.
+  function logStep(step, place) {
+    var t = token();
+    if (!t) return;
+    authFetch("/rest/v1/rpc/log_signup_step", "POST", { p_step: step, p_place: place || null, p_site: location.hostname }, t, true);
+  }
+
   // ---------- one panel at a time, in a shadow root so game styles can't touch it ----------
   var host = null;
+  var JOIN_CSS =
+    ".join{margin:12px 0 4px;text-align:left;background:linear-gradient(160deg,#f7f1ff,#fdf1f8);border:1.5px solid #e6d6fb;border-radius:18px;padding:16px 16px 14px}" +
+    ".join h3{margin:0 0 4px;font-size:18px;line-height:1.25;font-weight:800;color:#1d1530}" +
+    ".join p.why{margin:0 0 10px;font-size:14px;line-height:1.45;color:#4a4458}" +
+    ".join ul.perk{list-style:none;margin:0 0 12px;padding:0;display:flex;flex-wrap:wrap;gap:6px}" +
+    ".join ul.perk li{font-size:12.5px;font-weight:700;color:#4c2a85;background:#fff;border:1px solid #e3d5f8;border-radius:999px;padding:4px 10px}" +
+    ".join ul.perk li:before{content:'\\2713  ';color:#1e7d4a}" +
+    ".join form{display:flex;gap:8px;flex-wrap:wrap;margin:0}" +
+    ".join input{flex:1 1 170px;min-width:0;height:48px;border:1.5px solid #cbbfdc;border-radius:12px;padding:0 12px;font:inherit;font-size:16px;background:#fff;color:#15171a}" +
+    ".join input:focus{outline:3px solid #a855f7;outline-offset:1px;border-color:#7c3aed}" +
+    ".join input.code{letter-spacing:.28em;text-align:center;font-size:22px;font-weight:800;font-variant-numeric:tabular-nums}" +
+    ".join input[type=email]{flex-basis:100%}.join input[type=email]+.go{flex:1 1 100%}" +
+    ".join .go{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;height:48px;padding:0 18px;border:0;border-radius:12px;background:linear-gradient(90deg,#8b3dff,#d946ef);color:#fff;font:inherit;font-weight:800;font-size:15.5px;cursor:pointer;text-decoration:none}" +
+    ".join .go:disabled{opacity:.6;cursor:default}" +
+    ".join a.go{width:100%;margin-top:4px}" +
+    ".join .msg{margin:8px 0 0;font-size:13.5px;color:#5b6170;min-height:1px}.join .msg:empty{margin:0}.join .msg.err{color:#b3261e}.join .msg.ok{color:#1e7d4a}" +
+    ".join .row{display:flex;gap:14px;flex-wrap:wrap;margin-top:8px}" +
+    ".join .row button{border:0;background:none;padding:4px 0;font:inherit;font-size:13.5px;color:#5b6170;text-decoration:underline;cursor:pointer}" +
+    ".join .fine{font-size:12.5px;color:#6f6a7c;margin:8px 0 0}" +
+    ".join .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}" +
+    ".join.bar{padding:0;background:none;border:0}" +
+    ".join .jbar{display:flex;align-items:center;gap:12px;width:100%;text-align:left;font:inherit;font-size:14px;color:#3f2a66;background:linear-gradient(160deg,#f7f1ff,#fdf1f8);border:1.5px solid #e6d6fb;border-radius:16px;padding:12px 14px;cursor:pointer}" +
+    ".join .jbar b{color:#6d28d9}.join .jbar span{flex:1}.join .jbar i{font-style:normal;font-size:22px;color:#6d28d9}" +
+    "@media (prefers-color-scheme:dark){.join,.join .jbar{background:linear-gradient(160deg,#2a1745,#33193d);border-color:#4b2f6e}.join h3{color:#f5f0fc}" +
+    ".join p.why,.join .jbar{color:#d9cdee}.join .jbar b,.join .jbar i{color:#d8b4fe}.join ul.perk li{background:#1d1229;border-color:#4b2f6e;color:#e9d8ff}" +
+    ".join input{background:#120b1c;color:#f5f0fc;border-color:#5a4580}.join .msg,.join .row button,.join .fine{color:#b9acd0}.join .msg.err{color:#ff9b93}.join .msg.ok{color:#5be49b}}";
   var CSS = ":host{all:initial}" +
     "*{box-sizing:border-box}" +
     ".back{position:fixed;inset:0;z-index:2147483000;background:rgba(12,6,22,.62);display:flex;align-items:center;justify-content:center;padding:16px;font:15px/1.45 system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;color:#15171a;animation:fade .2s ease-out}" +
@@ -80,20 +149,11 @@
     "@keyframes fade{from{opacity:0}}@keyframes up{from{transform:translateY(24px);opacity:0}}" +
     ".card{pointer-events:auto;position:relative;width:100%;max-width:420px;background:#fff;border-radius:20px;padding:24px 20px 18px;box-shadow:0 24px 70px rgba(0,0,0,.35);max-height:calc(100vh - 24px);overflow:auto;animation:up .28s ease-out;text-align:center}" +
     ".x{position:absolute;top:8px;right:8px;width:36px;height:36px;border:0;border-radius:50%;background:none;font-size:22px;line-height:1;color:#6b717c;cursor:pointer}" +
-    ".logo{width:128px;height:auto;display:block;margin:0 auto 10px}" +
     "h2{margin:0 0 6px;font-size:21px;line-height:1.25}" +
     "p{margin:0 0 14px;color:#3f444d}" +
-    "ul{list-style:none;margin:0 0 16px;padding:0;text-align:left;display:grid;gap:5px}li{position:relative;padding-left:24px;color:#3f444d;font-size:14.5px}li:before{content:'\\2713';position:absolute;left:3px;color:#1e7d4a;font-weight:800}" +
-    "a.primary,button.primary{display:block;width:100%;padding:13px;border:0;border-radius:12px;background:linear-gradient(90deg,#8b3dff,#d946ef);color:#fff;font:inherit;font-weight:700;text-decoration:none;cursor:pointer;margin-bottom:8px}" +
-    "a.secondary{display:block;padding:12px;border-radius:12px;border:1px solid #d5d8de;color:#15171a;font-weight:600;text-decoration:none;margin-bottom:4px}" +
     "button.link,a.link{border:0;background:none;color:#5b6170;font:inherit;font-size:14px;text-decoration:underline;cursor:pointer;padding:8px;display:inline-block}" +
-    ".games{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:4px 0 14px}" +
-    ".g{display:block;text-decoration:none;color:#15171a;font-size:13px;font-weight:700;line-height:1.2}" +
-    ".g img{display:block;width:100%;aspect-ratio:5/7;object-fit:cover;border-radius:12px;background:#24123a;margin-bottom:6px}" +
-    ".g .tag{display:block;font-size:11px;font-weight:700;color:#a1460f;margin-top:2px}" +
-    ".save{border-top:1px solid #eceef2;margin-top:4px;padding-top:12px;font-size:14px;color:#3f444d}" +
-    ".save a{color:#7c2fe0;font-weight:700}" +
-    "@media (prefers-color-scheme:dark){.card{background:#1d1229;color:#f5f0fc}p,li,.save{color:#cdc1e2}.g{color:#f5f0fc}a.secondary{color:#f5f0fc;border-color:#3d2b55}.save{border-color:#33244a}.save a{color:#d8b4fe}button.link,a.link,.x{color:#a797c2}.g .tag{color:#ffb86b}}";
+    JOIN_CSS +
+    "@media (prefers-color-scheme:dark){.card{background:#1d1229;color:#f5f0fc}p{color:#cdc1e2}button.link,a.link,.x{color:#a797c2}}";
 
   function close() { if (host) host.remove(); host = null; }
   function open(html, opts, wire) {
@@ -110,35 +170,187 @@
     var onKey = function (e) { if (e.key === "Escape" && host) { document.removeEventListener("keydown", onKey); dismiss(); } };
     document.addEventListener("keydown", onKey);
     if (wire) wire(root, dismiss);
-    var first = root.querySelector("a.primary,button.primary");
-    if (first && !opts.sheet) setTimeout(function () { first.focus(); }, 50);
   }
 
-  // ---------- 1. welcome, once for all BGameWorld sites ----------
-  function welcomed() { return cookie("bgw-welcomed") === "1" || store("bgw-welcomed") === "1"; }
-  function markWelcomed() { setCookie("bgw-welcomed", "1", 60 * 60 * 24 * 365); store("bgw-welcomed", "1"); }
-  function welcome() {
-    open(
-      "<img class='logo' src='" + SITE + "/logo.webp' alt='BGameWorld'>" +
-      "<h2>Welcome to BGameWorld</h2>" +
-      "<p>" + (current ? esc(current.name) + " is one of our free daily games. " : "Free daily puzzles, new every day. ") + "Make one free account for all of them:</p>" +
-      "<ul><li>Play the members-only Daily Challenge and build a streak</li><li>Your name on every game's leaderboard</li><li>Your progress saved on every device</li></ul>" +
-      "<a class='primary' href='" + joinUrl() + "'>Create free account</a>" +
-      "<a class='secondary' href='" + joinUrl("login") + "'>I already have an account</a>" +
-      "<button class='link' type='button' data-guest>Play as a guest</button>",
-      { label: "Welcome to BGameWorld", onClose: markWelcomed },
-      function (r, dismiss) { r.querySelector("[data-guest]").onclick = dismiss; r.querySelectorAll("a").forEach(function (a) { a.addEventListener("click", markWelcomed); }); }
-    );
+  // ---------- 1. join: email, then the code from the email, then a name ----------
+  var EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  var NAME_RE = /^[A-Za-z0-9 _.\-]{2,20}$/;
+  var PERKS = ["Profile and badges", "Leaderboards", "Favourite games", "Streak on every device"];
+  function errText(r) { var j = (r && r.j) || {}; return String(j.msg || j.message || j.error_description || j.error || ""); }
+  function errCode(r) { var j = (r && r.j) || {}; return String(j.error_code || j.code || ""); }
+  function friendly(r) {
+    var m = errText(r), c = errCode(r);
+    if (!r || r.status === 0) return "Couldn't reach BGameWorld. Check your connection and try again.";
+    if (c === "over_email_send_rate_limit" || /email rate limit/i.test(m)) return "Lots of people are joining right now. Try again in a few minutes.";
+    if (r.status === 429 || /security purposes|seconds|rate limit|too many/i.test(m)) return "Please wait a minute, then try again.";
+    if (c === "email_address_invalid" || /invalid.*email|email.*invalid/i.test(m)) return "That email doesn't look right. Check it and try again.";
+    return "Something went wrong. Please try again in a moment.";
+  }
+  function suggestName() {
+    var a = ["Clever", "Lucky", "Swift", "Bright", "Happy", "Brave", "Witty", "Sunny", "Quick", "Jolly"];
+    var b = ["Fox", "Owl", "Otter", "Panda", "Tiger", "Robin", "Koala", "Falcon", "Puffin", "Lynx"];
+    var r = function (l) { return l[Math.floor(Math.random() * l.length)]; };
+    var n = 10 + Math.floor(Math.random() * 89);
+    return r(a) + r(b) + (n === 69 ? 70 : n);
+  }
+
+  // Draws the steps into `box` (an element whose root has JOIN_CSS).
+  // o: place (for the funnel), title, why (trusted HTML), email, mode ("signup"/"login"),
+  //    bar (start as a one-line button), barText (trusted HTML), name (the guest's current name), onDone(name)
+  function joinBox(box, o) {
+    var place = o.place || "card", mode = o.mode === "login" ? "login" : "signup", email = o.email || "", sentAt = 0;
+    box.classList.add("join");
+    function q(sel) { return box.querySelector(sel); }
+    function say(text, kind) { var m = q(".msg"); if (m) { m.textContent = text || ""; m.className = "msg" + (kind ? " " + kind : ""); } }
+    function busy(on) { var b = q(".go"); if (b) b.disabled = on; }
+
+    function bar() {
+      box.classList.add("bar");
+      box.innerHTML = "<button type='button' class='jbar'><span>" + (o.barText || "<b>Join free:</b> keep your streak, collect badges and get on the leaderboards") +
+        "</span><i aria-hidden='true'>&rsaquo;</i></button>";
+      q(".jbar").onclick = function () { logStep("opened", place); box.classList.remove("bar"); askEmail(); var i = q("input"); if (i) i.focus(); };
+    }
+    function askEmail(note) {
+      var up = mode === "signup";
+      box.innerHTML = (up
+          ? "<h3>" + esc(o.title || "Join BGameWorld free") + "</h3>" + (o.why ? "<p class='why'>" + o.why + "</p>" : "") +
+            "<ul class='perk'>" + PERKS.map(function (p) { return "<li>" + esc(p) + "</li>"; }).join("") + "</ul>"
+          : "<h3>Log in to BGameWorld</h3><p class='why'>We'll email you a 6-digit code. No password needed.</p>") +
+        "<form novalidate><label class='sr' for='bgwJoinEmail'>Email</label>" +
+        "<input id='bgwJoinEmail' type='email' inputmode='email' autocomplete='email' autocapitalize='off' spellcheck='false' placeholder='Your email' value='" + esc(email) + "'>" +
+        "<button class='go' type='submit'>" + (up ? "Get my code" : "Email me a code") + "</button></form>" +
+        "<p class='msg' role='status' aria-live='polite'></p>" +
+        "<div class='row'><button type='button' data-switch>" + (up ? "Already a member? Log in" : "New here? Join free") + "</button></div>" +
+        (up ? "<p class='fine'>Free, no password. Every game you've played stays with you.</p>" : "");
+      if (note) say(note.t, note.k);
+      q("form").onsubmit = function (e) { e.preventDefault(); sendCode(q("input").value.trim(), false); };
+      q("[data-switch]").onclick = function () { mode = up ? "login" : "signup"; email = q("input").value.trim(); askEmail(); };
+    }
+    function sendCode(addr, again, note) {
+      if (!EMAIL_RE.test(addr)) { say("Enter your email, like name@example.com.", "err"); var i = q("input"); if (i) i.focus(); return; }
+      email = addr; busy(true); say(again ? "Sending a new code..." : "Sending your code...");
+      if (!again) logStep("started", place);
+      var req = mode === "login"
+        ? authFetch("/auth/v1/otp", "POST", { email: addr, create_user: false })
+        : playerToken().then(function (t) { return t ? authFetch("/auth/v1/user", "PUT", { email: addr }, t) : { ok: false, status: 0, j: null }; });
+      req.then(function (r) {
+        busy(false);
+        var m = errText(r), c = errCode(r);
+        if (r.ok) {
+          sentAt = Date.now();
+          logStep(mode === "login" ? "login_sent" : "code_sent", place);
+          return askCode(note || (again ? { t: "We sent a new code.", k: "ok" } : null));
+        }
+        if (mode === "signup" && (c === "email_exists" || /already (been )?registered|already exists/i.test(m))) {
+          mode = "login";
+          return sendCode(addr, true, { t: "You already have an account, so we sent you a code to log in.", k: "ok" });
+        }
+        if (mode === "login" && (c === "otp_disabled" || /signups not allowed|not found/i.test(m))) {
+          mode = "signup";
+          return askEmail({ t: "There's no account with that email yet. Join free here.", k: "err" });
+        }
+        logStep("send_failed", place);
+        say(friendly(r), "err");
+      });
+    }
+    function askCode(note) {
+      box.innerHTML = "<h3>Check your email</h3><p class='why'>We sent a code to <b>" + esc(email) + "</b>. It can take a minute, so check spam too.</p>" +
+        "<form novalidate><label class='sr' for='bgwJoinCode'>Code from the email</label>" +
+        "<input id='bgwJoinCode' class='code' inputmode='numeric' autocomplete='one-time-code' maxlength='10' placeholder='000000'>" +
+        "<button class='go' type='submit'>" + (mode === "login" ? "Log in" : "Join") + "</button></form>" +
+        "<p class='msg' role='status' aria-live='polite'></p>" +
+        "<div class='row'><button type='button' data-again>Send a new code</button><button type='button' data-change>Change email</button></div>" +
+        "<p class='fine'>No code in the email? Tap the button in it instead.</p>";
+      var inp = q("input");
+      setTimeout(function () { try { inp.focus(); } catch (e) { /* hidden */ } }, 40);
+      inp.addEventListener("input", function () { var v = inp.value.replace(/\D/g, ""); if (v !== inp.value) inp.value = v; });
+      q("form").onsubmit = function (e) { e.preventDefault(); verify(inp.value.replace(/\D/g, "")); };
+      q("[data-again]").onclick = function () {
+        var wait = 60000 - (Date.now() - sentAt);
+        if (wait > 0) return say("You can ask for a new code in " + Math.ceil(wait / 1000) + " seconds.", "err");
+        sendCode(email, true);
+      };
+      q("[data-change]").onclick = function () { askEmail(); };
+      if (note) say(note.t, note.k);
+    }
+    function verify(code) {
+      if (code.length < 6) { say("Type the code from the email.", "err"); return; }
+      busy(true); say("Checking...");
+      authFetch("/auth/v1/verify", "POST", { type: mode === "login" ? "email" : "email_change", email: email, token: code }).then(function (r) {
+        busy(false);
+        if (r.ok && r.j && r.j.access_token) {
+          writeSession(r.j);
+          logStep(mode === "login" ? "logged_in" : "joined", place);
+          try { window.dispatchEvent(new CustomEvent("bgw:joined", { detail: { mode: mode } })); } catch (e) { /* old browser */ }
+          if (mode === "login") return status().then(function (st) { done(st && st.name); });
+          return status().then(function (st) { askName(st && st.name); });
+        }
+        logStep("code_wrong", place);
+        say(r.status === 403 || /expired|invalid/i.test(errText(r))
+          ? "That code didn't work. Use the newest email's code, or send a new one."
+          : friendly(r), "err");
+      });
+    }
+    function askName(have) {
+      var name = have || o.name || suggestName();
+      if (!have) rpc("bgw_set_display_name", { p_display_name: name }); // a name straight away; they can change it here
+      box.innerHTML = "<h3>You're in! &#127881;</h3><p class='why'>This is the name other players see on the leaderboards. Change it if you like.</p>" +
+        "<form novalidate><label class='sr' for='bgwJoinName'>Leaderboard name</label>" +
+        "<input id='bgwJoinName' maxlength='20' autocomplete='nickname' spellcheck='false' value='" + esc(name) + "'>" +
+        "<button class='go' type='submit'>Save</button></form><p class='msg' role='status' aria-live='polite'></p>";
+      q("form").onsubmit = function (e) {
+        e.preventDefault();
+        var v = q("input").value.trim();
+        if (!NAME_RE.test(v)) return say("Use 2 to 20 letters or numbers (spaces, dots, dashes and underscores are fine).", "err");
+        if (v === name && have) { logStep("named", place); return done(v); }
+        busy(true);
+        authFetch("/rest/v1/rpc/bgw_set_display_name", "POST", { p_display_name: v }, token()).then(function (r) {
+          busy(false);
+          if (r.ok) { logStep("named", place); return done(v); }
+          say(errText(r) || "Couldn't save that name. Try another.", "err");
+        });
+      };
+    }
+    function done(name) {
+      box.innerHTML = "<h3>Welcome to BGameWorld" + (name ? ", " + esc(name) : "") + "!</h3>" +
+        "<p class='why'>Your profile, badges and leaderboard spot are ready, on every BGameWorld game.</p>" +
+        "<a class='go' href='" + SITE + "/me/'>See my profile</a>";
+      if (o.onDone) o.onDone(name);
+    }
+
+    if (o.bar) bar(); else askEmail();
+    return {
+      // Someone who started joining before: fill in their email, unless they're already typing.
+      resume: function (addr) {
+        var i = q("#bgwJoinEmail");
+        if (!i || i.value || document.activeElement === i || (box.getRootNode && box.getRootNode().activeElement === i)) return;
+        email = addr; o.title = "Finish joining BGameWorld"; o.why = "You started signing up with this email. Get a code and you're in.";
+        askEmail();
+      },
+    };
+  }
+
+  // For pages (bgameworld.com, /me/): the same form in a shadow root inside `el`.
+  function mountJoin(el, o) {
+    if (!el) return null;
+    var root = el.shadowRoot || (el.attachShadow ? el.attachShadow({ mode: "open" }) : el);
+    root.innerHTML = "<style>:host{display:block}*{box-sizing:border-box}div{font:15px/1.45 system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;color:#15171a}" + JOIN_CSS + "</style><div></div>";
+    o = o || {};
+    if (!registered()) logStep("asked", o.place);
+    var box = joinBox(root.querySelector("div"), o);
+    if (!o.email) status().then(function (st) { if (st && st.guest && st.pending_email) box.resume(st.pending_email); });
+    return box;
   }
 
   // ---------- 2. play next ----------
   function pick(st) {
-    var seven = (st && st.seven) || [], today = (st && st.today) || [];
+    var seven = (st && st.seven) || [], today = (st && st.today) || [], fav = (st && st.favs) || [];
     var cand = GAMES.filter(function (g) { return !current || g.art !== current.art; });
     function score(g) {
       var s = Math.random();
       if (today.indexOf(g.art) < 0) s += 2;          // not played today
       if (seven.indexOf(g.art) >= 0) s += 1.5;       // in today's Daily Challenge
+      if (fav.indexOf(g.art) >= 0) s += 1.2;         // a favourite
       return s;
     }
     return cand.map(function (g) { return [score(g), g]; }).sort(function (a, b) { return b[0] - a[0]; }).slice(0, 3).map(function (x) { return x[1]; });
@@ -152,29 +364,23 @@
     var s = null;
     try { s = JSON.parse(store("bgw-wnw-guest") || "null"); } catch (e) { s = null; }
     if (s && s.access_token && s.expires_at * 1000 > Date.now() + 15000) return Promise.resolve(s.access_token);
-    var h = { "Content-Type": "application/json", apikey: SB_KEY };
     var req = s && s.refresh_token
-      ? fetch(SB_URL + "/auth/v1/token?grant_type=refresh_token", { method: "POST", headers: h, body: JSON.stringify({ refresh_token: s.refresh_token }) })
-      : fetch(SB_URL + "/auth/v1/signup", { method: "POST", headers: h, body: "{}" });
-    return req.then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+      ? authFetch("/auth/v1/token?grant_type=refresh_token", "POST", { refresh_token: s.refresh_token })
+      : authFetch("/auth/v1/signup", "POST", {});
+    return req.then(function (r) {
+      var j = r.ok ? r.j : null;
       if (!j || !j.access_token) { try { localStorage.removeItem("bgw-wnw-guest"); } catch (e) {} return null; }
       store("bgw-wnw-guest", JSON.stringify({
         access_token: j.access_token, refresh_token: j.refresh_token,
         expires_at: j.expires_at || Math.floor(Date.now() / 1000) + (j.expires_in || 3600),
       }));
       return j.access_token;
-    }).catch(function () { return null; });
+    });
   }
   function logFinish(e) {
     var game = e && e.detail && e.detail.game;
     if (!game) return;
-    function send(t) {
-      var h = { "Content-Type": "application/json", apikey: SB_KEY };
-      if (t) h.Authorization = "Bearer " + t;
-      fetch(SB_URL + "/rest/v1/rpc/log_finish", {
-        method: "POST", keepalive: true, headers: h, body: JSON.stringify({ p_game: game, p_site: location.hostname }),
-      }).catch(function () {});
-    }
+    function send(t) { authFetch("/rest/v1/rpc/log_finish", "POST", { p_game: game, p_site: location.hostname }, t, true); }
     var t = token();
     if (!t && game === "timeguess") wnwToken().then(send); else send(t);
   }
@@ -191,20 +397,39 @@
     ".acts{display:flex;justify-content:center;gap:14px;margin:18px 0 16px}" +
     ".act{display:flex;flex-direction:column;align-items:center;gap:6px;background:none;border:0;padding:0;font:inherit;font-size:12.5px;color:#4a5262;text-decoration:none;cursor:pointer}" +
     ".act i{display:grid;place-items:center;width:52px;height:52px;border-radius:50%;background:#f1f2f4;font-style:normal;transition:background .15s}.act:hover i{background:#e5e7eb}.act svg{width:22px;height:22px;fill:#2c3340}" +
+    ".act.on i{background:#fff1c2}.act.on svg{fill:#d97706}" +
     ".prog{display:flex;align-items:center;gap:14px;text-align:left;background:#f0f4fa;border:1.5px solid #d5e0f0;border-radius:20px;padding:12px 14px;text-decoration:none;color:#2c3340}" +
     ".prog img{width:52px;height:52px;border-radius:50%;flex:none;background:#14183a}.prog .t{flex:1;display:block}.prog .bar,.prog small{display:block}.prog b{display:block;font-size:15.5px;font-weight:800}" +
     ".prog .bar{height:8px;border-radius:99px;background:#dfe3ea;margin:7px 0 5px;overflow:hidden}.prog .bar u{display:block;height:100%;border-radius:inherit;background:#1d64c8;text-decoration:none}" +
     ".prog small{font-size:13px;color:#5b6170}" +
     ".also{margin:12px 0 0;font-size:13px;color:#6a6f7a}.also a{color:#2c3340;font-weight:700}" +
     "@media (prefers-color-scheme:dark){a.next{background:#2b2414;border-color:#5a4a1c;color:#f5f0fc}a.next small{color:#cbbf9f}a.next .arr{color:#f5f0fc}" +
-    ".act{color:#cdc1e2}.act i{background:#2c2240}.act:hover i{background:#3a2d55}.act svg{fill:#f5f0fc}" +
+    ".act{color:#cdc1e2}.act i{background:#2c2240}.act:hover i{background:#3a2d55}.act svg{fill:#f5f0fc}.act.on i{background:#4a3a12}.act.on svg{fill:#fbbf24}" +
     ".prog{background:#1b2236;border-color:#2c3a5c;color:#f5f0fc}.prog .bar{background:#2c3550}.prog small,.also{color:#a9b3c8}.also a{color:#f5f0fc}}";
   var ICON = {
     share: "<svg viewBox='0 0 24 24'><path d='M18 16.1c-.8 0-1.5.3-2 .8l-7.1-4.2c.1-.2.1-.5.1-.7s0-.5-.1-.7L16 7.2c.5.5 1.2.8 2 .8 1.7 0 3-1.3 3-3s-1.3-3-3-3-3 1.3-3 3c0 .2 0 .5.1.7L8 9.8C7.5 9.3 6.8 9 6 9c-1.7 0-3 1.3-3 3s1.3 3 3 3c.8 0 1.5-.3 2-.8l7.1 4.2c-.1.2-.1.4-.1.6 0 1.6 1.3 2.9 2.9 2.9s2.9-1.3 2.9-2.9-1.2-2.9-2.8-2.9z'/></svg>",
     trophy: "<svg viewBox='0 0 24 24'><path d='M19 5h-2V3H7v2H5c-1.1 0-2 .9-2 2v1c0 2.6 1.9 4.7 4.4 5 .6 1.5 2 2.7 3.6 3v3H8v2h8v-2h-3v-3c1.6-.3 3-1.5 3.6-3 2.5-.3 4.4-2.4 4.4-5V7c0-1.1-.9-2-2-2zM5 8V7h2v3.8C5.8 10.4 5 9.3 5 8zm14 0c0 1.3-.8 2.4-2 2.8V7h2v1z'/></svg>",
     seven: "<svg viewBox='0 0 24 24'><path d='M19 4h-1V2h-2v2H8V2H6v2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 16H5V10h14v10zm0-12H5V6h14v2z'/></svg>",
     home: "<svg viewBox='0 0 24 24'><path d='M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z'/></svg>",
+    star: "<svg viewBox='0 0 24 24'><path d='M12 17.3l6.2 3.7-1.6-7 5.4-4.7-7.1-.6L12 2 9.1 8.7 2 9.3l5.4 4.7-1.6 7z'/></svg>",
+    me: "<svg viewBox='0 0 24 24'><path d='M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z'/></svg>",
   };
+
+  // The guest's sign-up box on the finish card: open with a reason after their first
+  // game ever and on the first game of a return day, otherwise a one-line button.
+  function joinPitch(st, lb, today) {
+    var past = (st && st.past_days) || 0, pending = st && st.pending_email;
+    var rank = lb && lb.me && lb.me.rank, rankLine = rank && rank <= 10 ? " You'd be <b>#" + rank + "</b> on this week's leaderboard." : "";
+    var firstToday = today.length <= 1;
+    if (pending) return { open: true, place: "finish_pending", email: pending, title: "Finish joining BGameWorld",
+      why: "You started signing up. We'll email you a code to finish." + rankLine };
+    if (past === 0 && firstToday) return { open: true, place: "finish_first", title: "Save your first win",
+      why: "Join free and your games, streak and badges are kept on every device." + rankLine };
+    if (past >= 1 && firstToday) return { open: true, place: "finish_return", title: "Welcome back! Day " + (past + 1),
+      why: "You've played on " + (past + 1) + " days. Join free so your streak and badges count." + rankLine };
+    return { open: false, place: "finish_more",
+      barText: rankLine ? "<b>Join free:</b>" + rankLine.replace(" You'd", " you'd") : null };
+  }
 
   function playNext(e) {
     // A game can show its own next step (Word Ladder offers today's ladder after a puzzle from a Pin).
@@ -212,38 +437,54 @@
     if (Date.now() - lastFinish < 10000) return; // one card per finish
     lastFinish = Date.now();
     var guest = !registered();
-    status().then(function (st) {
+    Promise.all([status(), guest ? rpc("bgw_leaderboards") : Promise.resolve(null)]).then(function (res) {
+      var st = res[0], lb = res[1];
       setTimeout(function () {
         if (document.querySelector('[role="dialog"][aria-modal="true"]') && !host) return; // the game's own dialog is up
-        var seven = (st && st.seven) || sevenToday(), today = (st && st.today) || [];
+        var seven = (st && st.seven) || sevenToday(), today = (st && st.today) || [], fav = (st && st.favs) || [];
         if (current && today.indexOf(current.art) < 0) today = today.concat(current.art); // the game they just finished
-        var picks = pick({ seven: seven, today: today }), next = picks[0];
+        var picks = pick({ seven: seven, today: today, favs: fav }), next = picks[0];
         var doneSeven = seven.filter(function (a) { return today.indexOf(a) >= 0; }).length;
         var inSeven = next && seven.indexOf(next.art) >= 0 && today.indexOf(next.art) < 0;
         var shareUrl = (current ? current.url : SITE) + "/?ref=share";
+        var pitch = guest ? joinPitch(st, lb, today) : null, joined = false;
+        var isFav = current && fav.indexOf(current.art) >= 0;
         open(
           "<div class='done'><span class='em' aria-hidden='true'>&#127881;</span><div><h2>Nice one!</h2><p>" +
             (current ? "Today's " + esc(current.name) + " is done." : "Puzzle done.") + " Keep going?</p></div></div>" +
           (next ? "<a class='next' href='" + next.url + "/'><img src='" + SITE + "/art/" + next.guide + "-poster.webp' alt=''>" +
             "<span><b>Play " + esc(next.name) + "</b><small>" + (MINUTES[next.art] || 3) + " min" + (inSeven ? " &middot; Daily Challenge" : "") + "</small></span><span class='arr' aria-hidden='true'>&rarr;</span></a>" : "") +
+          (guest ? "<div data-join></div>" : "") +
           "<div class='acts'>" +
             "<button type='button' class='act' data-share><i>" + ICON.share + "</i>Share</button>" +
+            (guest || !current ? "" : "<button type='button' class='act" + (isFav ? " on" : "") + "' data-fav aria-pressed='" + !!isFav + "' title='Show " + esc(current.name) + " first in your menu'><i>" + ICON.star + "</i>Favourite</button>") +
             "<button type='button' class='act' data-board><i>" + ICON.trophy + "</i>Leaderboard</button>" +
-            "<a class='act' href='" + SITE + "/#challenge'><i>" + ICON.seven + "</i>Daily Challenge</a>" +
-            "<a class='act' href='" + SITE + "/'><i>" + ICON.home + "</i>Home</a>" +
+            (guest ? "<a class='act' href='" + SITE + "/#challenge'><i>" + ICON.seven + "</i>Daily Challenge</a><a class='act' href='" + SITE + "/'><i>" + ICON.home + "</i>Home</a>"
+                   : "<a class='act' href='" + SITE + "/me/'><i>" + ICON.me + "</i>Profile</a>") +
           "</div>" +
-          "<a class='prog' href='" + (guest ? joinUrl() : SITE + "/#challenge") + "'><img src='" + SITE + "/icon.webp' alt=''>" +
+          (guest ? "" : "<a class='prog' href='" + SITE + "/#challenge'><img src='" + SITE + "/icon.webp' alt=''>" +
             "<span class='t'><b>" + (doneSeven >= seven.length ? "Daily Challenge complete!" : "Today's Daily Challenge") + "</b>" +
             "<span class='bar'><u style='width:" + Math.round(doneSeven / (seven.length || 3) * 100) + "%'></u></span>" +
-            "<small>" + doneSeven + " / " + (seven.length || 3) + " games played" + (guest ? " &middot; join free to keep your streak" : "") + "</small></span></a>" +
+            "<small>" + doneSeven + " / " + (seven.length || 3) + " games played</small></span></a>") +
           (picks.length > 1 ? "<p class='also'>Or try " + picks.slice(1).map(function (g) { return "<a href='" + g.url + "/'>" + esc(g.name) + "</a>"; }).join(" or ") + "</p>" : ""),
-          { label: "Play next" },
+          { label: "Play next", onClose: function () { if (pitch && pitch.open && !joined) logStep("dismissed", pitch.place); } },
           function (r, dismiss) {
             r.querySelector(".card").insertAdjacentHTML("afterbegin", "<style>" + NEXT_CSS + "</style>");
+            var jb = r.querySelector("[data-join]");
+            if (jb && pitch) {
+              logStep("asked", pitch.place);
+              joinBox(jb, { place: pitch.place, bar: !pitch.open, barText: pitch.barText, title: pitch.title, why: pitch.why,
+                email: pitch.email, name: st && st.name, onDone: function () { joined = true; } });
+            }
             r.querySelector("[data-board]").onclick = function () {
-              dismiss();
               var el = document.getElementById("leaderboard");
-              if (el) el.scrollIntoView({ behavior: "smooth", block: "start" }); else location.href = SITE + "/#challenge";
+              if (el) { dismiss(); el.scrollIntoView({ behavior: "smooth", block: "start" }); } else location.href = SITE + "/me/#boards";
+            };
+            var fb = r.querySelector("[data-fav]");
+            if (fb) fb.onclick = function () {
+              var on = fb.getAttribute("aria-pressed") !== "true";
+              fb.classList.toggle("on", on); fb.setAttribute("aria-pressed", String(on));
+              rpc("bgw_set_favourite", { p_art: current.art, p_on: on }).then(function (list) { if (list && lastStatus) lastStatus.favs = list; });
             };
             r.querySelector("[data-share]").onclick = function () {
               var b = this, text = "I just played " + (current ? current.name : "today's puzzle") + " on BGameWorld. Free daily puzzles:";
@@ -256,19 +497,6 @@
     });
   }
   window.addEventListener("bgw:finished", playNext);
-
-  // ---------- 3. unconfirmed sign-up reminder ----------
-  function reminder(email) {
-    store("bgw-remind", String(Date.now()));
-    open(
-      "<h2>Finish signing up</h2>" +
-      "<p>We sent a link to <b>" + esc(email) + "</b>. Tap it to finish your BGameWorld account. Check your spam folder too.</p>" +
-      "<a class='primary' href='" + SITE + "/join/?next=" + encodeURIComponent(location.href.split("#")[0]) + "'>Send it again or change email</a>" +
-      "<button class='link' type='button' data-ok>Later</button>",
-      { label: "Finish signing up", sheet: true },
-      function (r, dismiss) { r.querySelector("[data-ok]").onclick = dismiss; }
-    );
-  }
 
   // ---------- more games: a showcase every game places with <div data-bgw-more-games> ----------
   // The game's own plain links stay inside the element as a fallback; this
@@ -304,7 +532,7 @@
     ".pic{position:relative;aspect-ratio:4/3;background:#24123a;overflow:hidden}.pic img{width:100%;height:100%;object-fit:cover;object-position:center 35%;display:block;transition:transform .3s}" +
     "a.card:hover .pic img{transform:scale(1.06)}" +
     ".badge{position:absolute;left:8px;top:8px;font-size:10.5px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;padding:3px 8px;border-radius:999px;background:#fbbf24;color:#3b2300}" +
-    ".badge.done{background:rgba(255,255,255,.9);color:#1e7d4a}" +
+    ".badge.done{background:rgba(255,255,255,.9);color:#1e7d4a}.badge.fav{background:#fff;color:#b45309}" +
     ".body{padding:9px 10px 10px;display:flex;flex-direction:column;gap:3px;flex:1}" +
     ".name{font-weight:800;font-size:14.5px;line-height:1.2}.hook{font-size:12.5px;color:#6a5f7a;line-height:1.3;flex:1}" +
     ".go{margin-top:6px;align-self:flex-start;font-size:12.5px;font-weight:800;color:#fff;background:#1d1530;border-radius:999px;padding:5px 12px}" +
@@ -321,21 +549,21 @@
     var root = el.attachShadow ? el.attachShadow({ mode: "open" }) : null;
     if (!root) return; // very old browser: the game's own links stay
     function draw(st) {
-      var seven = (st && st.seven) || sevenToday(), today = (st && st.today) || [], member = registered();
+      var seven = (st && st.seven) || sevenToday(), today = (st && st.today) || [], fav = (st && st.favs) || [], member = registered();
       var list = GAMES.filter(function (g) { return g.art !== here; }).map(function (g) {
-        var played = today.indexOf(g.art) >= 0, inSeven = seven.indexOf(g.art) >= 0;
-        return { g: g, played: played, inSeven: inSeven, rank: (played ? 0 : 4) + (inSeven ? 2 : 0) + Math.random() };
+        var played = today.indexOf(g.art) >= 0, inSeven = seven.indexOf(g.art) >= 0, isFav = fav.indexOf(g.art) >= 0;
+        return { g: g, played: played, inSeven: inSeven, fav: isFav, rank: (played ? 0 : 4) + (inSeven ? 2 : 0) + (isFav ? 2.5 : 0) + Math.random() };
       }).sort(function (a, b) { return b.rank - a.rank; }).slice(0, 6);
       var left = seven.filter(function (a) { return today.indexOf(a) < 0; }).length;
       var strip = member
         ? (left ? "<a class='seven' href='" + SITE + "/#challenge'><b>&#128293;</b><span>Daily Challenge: " + (seven.length - left) + " of " + seven.length + " done. Finish all three to grow your streak.</span>&rsaquo;</a>"
                 : "<a class='seven' href='" + SITE + "/#challenge'><b>&#127942;</b><span>Daily Challenge complete! See today's leaderboard.</span>&rsaquo;</a>")
-        : "<a class='seven' href='" + joinUrl() + "'><b>&#10022;</b><span>Play the Daily Challenge: 3 games a day. Join free, build a streak.</span>&rsaquo;</a>";
+        : "<a class='seven' href='" + SITE + "/me/'><b>&#10022;</b><span>Join free: your own profile, badges and a spot on the leaderboards.</span>&rsaquo;</a>";
       root.innerHTML = "<style>" + MORE_CSS + "</style><section class='panel' aria-label='More free games'>" +
         "<span class='kick'><i>&#10022;</i> More free puzzles today</span>" +
         "<h3>Play your next game</h3><p class='sub'>New puzzles every day. Free, no download.</p>" + strip +
         "<div class='grid'>" + list.map(function (x) {
-          var badge = x.played ? "<span class='badge done'>&#10003; Played</span>" : x.inSeven ? "<span class='badge'>Daily Challenge</span>" : "";
+          var badge = x.played ? "<span class='badge done'>&#10003; Played</span>" : x.fav ? "<span class='badge fav'>&#9733; Favourite</span>" : x.inSeven ? "<span class='badge'>Daily Challenge</span>" : "";
           return "<a class='card" + (x.played ? " played" : "") + "' href='" + x.g.url + "/'>" +
             "<span class='pic'><img src='" + SITE + "/art/" + x.g.guide + "-poster.webp' alt='' loading='lazy'>" + badge + "</span>" +
             "<span class='body'><span class='name'>" + esc(x.g.name) + "</span><span class='hook'>" + esc(HOOK[x.g.art] || x.g.line) + "</span>" +
@@ -343,7 +571,7 @@
         }).join("") + "</div>" +
         "<a class='all' href='" + SITE + "/'>See all " + GAMES.length + " games on BGameWorld &rarr;</a></section>";
     }
-    draw(null);                 // straight away, then again with what they've played today
+    draw(lastStatus);           // straight away, then again with what they've played today
     status().then(function (st) { if (st) draw(st); });
     window.addEventListener("bgw:finished", function () { setTimeout(function () { status().then(function (st) { if (st) draw(st); }); }, 1500); });
   }
@@ -368,6 +596,7 @@
     ".top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 18px 16px;border-bottom:1px solid #e9eaee}" +
     ".acct{display:inline-flex;align-items:center;gap:10px;background:#111;color:#fff;text-decoration:none;font-weight:800;font-size:16px;padding:12px 20px;border-radius:999px}" +
     ".acct svg{width:20px;height:20px;fill:none;stroke:#fff;stroke-width:2}" +
+    ".login{color:#2c3340;font-size:15px;font-weight:700;text-decoration:underline;text-underline-offset:3px;margin-right:auto}" +
     ".x{width:40px;height:40px;border:0;background:none;border-radius:50%;font-size:28px;line-height:1;color:#6b717c;cursor:pointer}.x:hover{background:#f1f2f4}" +
     ".scroll{flex:1;overflow-y:auto;overscroll-behavior:contain;padding-bottom:24px}" +
     ".sec{display:flex;width:100%;align-items:center;justify-content:space-between;background:none;border:0;border-bottom:1px solid #e9eaee;padding:18px 20px;font:inherit;font-weight:800;font-size:14px;letter-spacing:.08em;text-transform:uppercase;color:#2c3340;cursor:pointer}" +
@@ -382,13 +611,14 @@
     "a.it{display:flex;align-items:center;gap:18px;padding:15px 24px;color:#2c3340;text-decoration:none;font-size:18px}" +
     "a.it:hover{background:#f6f4ef}a.it svg{width:24px;height:24px;flex:none;fill:#555c68}" +
     "a.it.hot{background:#fff6ea;color:#e8860c;font-weight:700}a.it.hot svg{fill:#f59e0b}" +
+    "a.it small{margin-left:auto;font-size:11px;font-weight:800;color:#6d28d9;background:#f1e8ff;border-radius:999px;padding:3px 8px}" +
     ".foot{padding:16px 24px 4px;font-size:13px;color:#8a909c}.foot a{color:#8a909c}" +
     "@media (prefers-reduced-motion:reduce){.panel,.back{transition:none}}";
   var MI = {
     user: "<svg viewBox='0 0 24 24'><path d='M15 19c0-2.2-2.7-4-6-4s-6 1.8-6 4'/><circle cx='9' cy='8' r='4'/><path d='M19 8v6M16 11h6'/></svg>",
+    me: "<svg viewBox='0 0 24 24'><path d='M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z'/></svg>",
     flame: "<svg viewBox='0 0 24 24'><path d='M13.5.7s.7 2.6.7 4.8c0 2-1.3 3.7-3.4 3.7-2 0-3.6-1.7-3.6-3.7v-.3C5.2 7.6 4 10.6 4 14c0 4.4 3.6 8 8 8s8-3.6 8-8C20 8.6 17.4 3.8 13.5.7zM11.7 19c-1.8 0-3.2-1.4-3.2-3.1 0-1.6 1-2.8 2.8-3.1 1.8-.4 3.6-1.2 4.6-2.6.4 1.3.6 2.6.6 4 0 2.6-2.1 4.8-4.8 4.8z'/></svg>",
     trophy: ICON.trophy, home: ICON.home,
-    chart: "<svg viewBox='0 0 24 24'><path d='M5 9.2h3V19H5zM10.6 5h2.8v14h-2.8zm5.6 8H19v6h-2.8z'/></svg>",
     q: "<svg viewBox='0 0 24 24'><path d='M11 18h2v-2h-2v2zm1-16C6.5 2 2 6.5 2 12s4.5 10 10 10 10-4.5 10-10S17.5 2 12 2zm0 18c-4.4 0-8-3.6-8-8s3.6-8 8-8 8 3.6 8 8-3.6 8-8 8zm0-14c-2.2 0-4 1.8-4 4h2c0-1.1.9-2 2-2s2 .9 2 2c0 2-3 1.8-3 5h2c0-2.3 3-2.5 3-5 0-2.2-1.8-4-4-4z'/></svg>",
     book: "<svg viewBox='0 0 24 24'><path d='M18 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zM9 4h2v5l-1-.75L9 9V4zm9 16H6V4h1v9l3-2.25L13 13V4h5v16z'/></svg>",
     bulb: "<svg viewBox='0 0 24 24'><path d='M9 21c0 .5.4 1 1 1h4c.6 0 1-.5 1-1v-1H9v1zm3-19C8.1 2 5 5.1 5 9c0 2.4 1.2 4.5 3 5.7V17c0 .5.4 1 1 1h6c.6 0 1-.5 1-1v-2.3c1.8-1.3 3-3.4 3-5.7 0-3.9-3.1-7-7-7z'/></svg>",
@@ -415,24 +645,30 @@
         (played ? "<em>&#10003; Played</em>" : inChallenge ? "<b>Today</b>" : "") + "</a>";
     }
     function draw(st) {
-      var three = (st && st.seven) || sevenToday(), today = (st && st.today) || [];
-      var challenge = three.map(function (a) { return GAMES.filter(function (g) { return g.art === a; })[0]; }).filter(Boolean);
-      var rest = GAMES.filter(function (g) { return three.indexOf(g.art) < 0; });
+      var three = (st && st.seven) || sevenToday(), today = (st && st.today) || [], fav = (st && st.favs) || [];
+      var byArt = function (a) { return GAMES.filter(function (g) { return g.art === a; })[0]; };
+      var favGames = fav.map(byArt).filter(Boolean);
+      var challenge = three.map(byArt).filter(Boolean);
+      var rest = GAMES.filter(function (g) { return three.indexOf(g.art) < 0 && fav.indexOf(g.art) < 0; });
       var games = root.querySelector(".games");
-      if (games) games.innerHTML = "<p class='lbl'>Today's Daily Challenge</p>" + challenge.map(function (g) { return gameRow(g, today, true); }).join("") +
+      if (games) games.innerHTML =
+        (favGames.length ? "<p class='lbl'>&#9733; Your favourites</p>" + favGames.map(function (g) { return gameRow(g, today, three.indexOf(g.art) >= 0); }).join("") : "") +
+        "<p class='lbl'>Today's Daily Challenge</p>" + challenge.map(function (g) { return gameRow(g, today, true); }).join("") +
         "<p class='lbl'>All games</p>" + rest.map(function (g) { return gameRow(g, today, false); }).join("");
     }
     root.innerHTML = "<style>" + MENU_CSS + "</style><div class='back'></div>" +
       "<nav class='panel' role='dialog' aria-modal='true' aria-label='Menu'>" +
-        "<div class='top'><a class='acct' href='" + (member ? SITE + "/join/" : joinUrl()) + "'>" + MI.user + (member ? "My account" : "Create account") + "</a>" +
+        "<div class='top'>" + (member
+          ? "<a class='acct' href='" + SITE + "/me/'>" + MI.user + "My profile</a>"
+          : "<a class='acct' href='" + SITE + "/me/'>" + MI.user + "Join free</a><a class='login' href='" + joinUrl("login") + "'>Log in</a>") +
         "<button class='x' type='button' aria-label='Close menu'>&times;</button></div>" +
         "<div class='scroll'>" +
           "<button class='sec' type='button' aria-expanded='" + menuOpenGames + "'>Play today's games <i aria-hidden='true'>&#8963;</i></button>" +
           "<div class='games'" + (menuOpenGames ? "" : " hidden") + "></div>" +
           "<a class='cta' href='" + SITE + "/#challenge'>&#11088; Play the Daily Challenge</a>" +
           "<a class='it hot' href='" + SITE + "/#challenge'>" + MI.flame + "Daily Challenge</a>" +
-          "<a class='it' href='" + SITE + "/#challenge'>" + MI.trophy + "Challenge leaderboard</a>" +
-          "<a class='it' href='" + SITE + "/stats/'>" + MI.chart + "My stats</a>" +
+          "<a class='it' href='" + SITE + "/me/'>" + MI.me + "My profile" + (member ? "" : "<small>Members</small>") + "</a>" +
+          "<a class='it' href='" + SITE + "/me/#boards'>" + MI.trophy + "Leaderboards</a>" +
           "<a class='it' href='" + SITE + "/question/'>" + MI.q + "Daily question</a>" +
           "<a class='it' href='" + SITE + "/games/'>" + MI.book + "Game guides</a>" +
           "<a class='it' href='" + SITE + "/tips/'>" + MI.bulb + "Tips</a>" +
@@ -442,7 +678,7 @@
         "</div></nav>";
     document.body.appendChild(menuHost);
     document.documentElement.style.overflow = "hidden";
-    draw(null);
+    draw(lastStatus);
     status().then(function (st) { if (st && menuHost) draw(st); });
     root.querySelector(".x").onclick = closeMenu;
     root.querySelector(".back").onclick = closeMenu;
@@ -457,11 +693,10 @@
   document.addEventListener("keydown", function (e) { if (e.key === "Escape" && menuHost) closeMenu(); });
   window.bgwMenu = { open: openMenu, close: closeMenu, onclose: null };
 
-  // ---------- start ----------
-  setTimeout(function () {
-    if (registered()) { markWelcomed(); return; }
-    if (!welcomed()) return welcome();
-    if (Date.now() - Number(store("bgw-remind") || 0) < DAY) return;
-    status().then(function (st) { if (st && st.guest && st.pending_email && !host) reminder(st.pending_email); });
-  }, location.hostname === "bgameworld.com" ? 1200 : 900);
+  // ---------- for pages ----------
+  window.bgwAccount = {
+    join: mountJoin, member: registered, status: status, rpc: rpc, logStep: logStep, games: GAMES,
+  };
+  try { window.dispatchEvent(new CustomEvent("bgw:account-ready")); } catch (e) { /* old browser */ }
+
 })();

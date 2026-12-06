@@ -1,0 +1,420 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>My Profile | BGameWorld</title>
+<meta name="description" content="Your BGameWorld player profile: badges, Daily Challenge streak, favourite games and the members' leaderboards.">
+<meta name="robots" content="noindex">
+<link rel="canonical" href="https://bgameworld.com/me/">
+<link rel="icon" href="/favicon.ico">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="preconnect" href="https://hkcvtoozpeybwehqtiif.supabase.co" crossorigin>
+<link rel="preload" href="/fonts/zilla-slab-700.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/libre-franklin.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:"Zilla Slab";font-style:normal;font-weight:700;font-display:swap;src:url(/fonts/zilla-slab-700.woff2) format("woff2")}
+@font-face{font-family:"Libre Franklin";font-style:normal;font-weight:100 900;font-display:swap;src:url(/fonts/libre-franklin.woff2) format("woff2")}
+:root{--ink:#121212;--ink-2:#4A4A4A;--ink-3:#6B6B6B;--paper:#FFFFFF;--paper-2:#F4F4F1;--rule:#DCDCD7;--focus:#2860D8;--error:#B3261E;--ok:#1E6B3A;--gold:#F5C54A;
+  --slab:"Zilla Slab",Rockwell,"Roboto Slab",Georgia,serif;--sans:"Libre Franklin","Franklin Gothic Medium","Helvetica Neue",Arial,sans-serif}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 16px/1.55 var(--sans);-webkit-font-smoothing:antialiased}
+::selection{background:#F5C54A;color:var(--ink)}
+:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+main{max-width:760px;margin:0 auto;padding:24px 20px 72px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:28px;padding-bottom:16px;border-bottom:1px solid var(--rule)}
+.top img{width:120px;height:auto;display:block}
+.top a.home{color:var(--ink);font-size:15px;font-weight:600;text-decoration:none}
+.top a.home:hover{text-decoration:underline;text-underline-offset:4px}
+h1{font:700 clamp(34px,8vw,52px)/1 var(--slab);letter-spacing:-.02em;margin:0;overflow-wrap:anywhere}
+h2{font:700 26px/1.1 var(--slab);margin:0 0 6px}
+.sub{margin:0 0 16px;color:var(--ink-2);font-size:15px}
+section{margin-top:44px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 20px;border-radius:999px;border:0;font:600 15px/1 var(--sans);cursor:pointer;white-space:nowrap;text-decoration:none}
+.btn-primary{background:var(--ink);color:#fff}.btn-primary:hover{background:#333}
+.btn-outline{background:var(--paper);color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--ink)}.btn-outline:hover{background:var(--paper-2)}
+.btn-sm{min-height:36px;padding:0 14px;font-size:14px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.linkbtn{background:none;border:0;padding:4px 0;font:600 14px var(--sans);color:var(--ink);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.msg{margin:8px 0 0;font-size:14px;min-height:1px}.msg:empty{margin:0}.msg.err{color:var(--error)}.msg.ok{color:var(--ok)}
+input.field{min-height:46px;border:1.5px solid #8A8A8A;border-radius:8px;padding:0 12px;font:16px var(--sans);color:var(--ink);background:#fff;width:100%;max-width:320px}
+input.field:focus{outline:3px solid var(--focus);outline-offset:1px;border-color:var(--ink)}
+
+/* who */
+.who{display:flex;align-items:center;gap:18px}
+.av{flex:none;width:76px;height:76px;border-radius:50%;display:grid;place-items:center;font:700 36px/1 var(--slab);color:var(--ink);background:var(--tile,#F5C54A);box-shadow:inset 0 0 0 3px rgba(0,0,0,.08)}
+.who .meta{min-width:0;flex:1}
+.who .since{margin:6px 0 0;color:var(--ink-3);font-size:14.5px}
+.tag{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:3px 9px;border-radius:999px;background:var(--paper-2);color:var(--ink-2);vertical-align:middle;margin-left:6px}
+.tag.member{background:#E9F6EE;color:var(--ok)}
+.edit{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.board{display:grid;grid-template-columns:repeat(4,1fr);margin:26px 0 0;border-top:3px solid var(--ink);border-bottom:1px solid var(--rule)}
+.board div{padding:14px 4px;text-align:center;border-left:1px solid var(--rule)}
+.board div:first-child{border-left:0}
+.board dd{margin:0;font:700 clamp(1.5rem,6vw,2.2rem)/1 var(--slab);font-variant-numeric:tabular-nums}
+.board dt{margin-top:6px;font-size:12.5px;font-weight:600;color:var(--ink-3)}
+@media (max-width:420px){.board{grid-template-columns:repeat(2,1fr)}.board div:nth-child(3){border-left:0}.board div:nth-child(n+3){border-top:1px solid var(--rule)}}
+
+/* guest pitch */
+.pitch{margin-top:26px;border:1.5px solid var(--ink);border-radius:14px;padding:20px 18px;background:#FFFBEA}
+.pitch h2{font-size:24px}
+.pitch p{margin:0 0 12px;color:var(--ink-2)}
+
+/* badges */
+.badges{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.badge{position:relative;border:1px solid var(--rule);border-radius:12px;padding:14px 12px 12px;background:var(--paper);display:flex;flex-direction:column;gap:4px}
+.badge .ic{font-size:30px;line-height:1;width:52px;height:52px;display:grid;place-items:center;border-radius:50%;background:var(--paper-2);margin-bottom:4px}
+.badge b{font:700 17px/1.15 var(--slab)}
+.badge span{font-size:13px;color:var(--ink-3);line-height:1.35}
+.badge.got{border-color:var(--ink);box-shadow:3px 3px 0 var(--ink)}
+.badge.got .ic{background:var(--gold)}
+.badge.lock .ic{filter:grayscale(1);opacity:.45}
+.badge.lock b{color:var(--ink-2)}
+.badge .bar{height:6px;border-radius:99px;background:var(--paper-2);overflow:hidden;margin-top:6px}
+.badge .bar i{display:block;height:100%;background:var(--ink);border-radius:inherit}
+.badge .claim{position:absolute;top:10px;right:10px;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;background:var(--ink);color:#fff;border-radius:999px;padding:2px 8px}
+
+/* games */
+.games{list-style:none;margin:0;padding:0;border-top:1px solid var(--rule)}
+.games li{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--rule)}
+.games .tile{flex:none;width:44px;height:44px;border-radius:10px;background:var(--tile);display:grid;place-items:center;font:700 20px/1 var(--slab)}
+.games .nm{flex:1;min-width:0}
+.games .nm b{display:block;font-weight:700;font-size:16px}
+.games .nm small{color:var(--ink-3);font-size:13.5px}
+.star{flex:none;width:44px;height:44px;border-radius:50%;border:0;background:none;cursor:pointer;display:grid;place-items:center}
+.star svg{width:26px;height:26px;fill:none;stroke:var(--ink-3);stroke-width:1.8}
+.star[aria-pressed="true"] svg{fill:#F5A623;stroke:#C77D00}
+.star:hover{background:var(--paper-2)}
+.games a.play{flex:none}
+
+/* leaderboards */
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 14px}
+.tabs button{border:0;border-radius:999px;padding:9px 16px;font:600 14.5px var(--sans);background:var(--paper-2);color:var(--ink);cursor:pointer}
+.tabs button[aria-selected="true"]{background:var(--ink);color:#fff}
+.lb{list-style:none;margin:0;padding:0;border-top:3px solid var(--ink)}
+.lb li{display:grid;grid-template-columns:2.4rem 1fr auto;gap:10px;align-items:center;padding:11px 4px;border-bottom:1px solid var(--rule);font-size:15.5px}
+.lb li .r{font:700 18px/1 var(--slab);text-align:center;color:var(--ink-3)}
+.lb li:nth-child(-n+3) .r{color:var(--ink)}
+.lb li .n{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lb li .s{font-weight:700;font-variant-numeric:tabular-nums}
+.lb li.you{background:#FFF6D6}
+.lb li.none{display:block;color:var(--ink-3);padding:16px 4px}
+.lbnote{margin:12px 0 0;padding:10px 12px;border-radius:8px;background:var(--paper-2);font-size:14.5px}
+.lbnote b{font-weight:700}
+
+/* account */
+.acct p{margin:0 0 10px;color:var(--ink-2)}
+.acct .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px}
+footer{border-top:1px solid var(--rule);margin-top:56px;padding-top:20px;color:var(--ink-3);font-size:15px}
+footer a{color:var(--ink);text-underline-offset:3px}
+.loading{color:var(--ink-3)}
+</style>
+<script src="/shared-auth.js"></script>
+<script src="/account.js" defer></script>
+<script src="/visit.js" defer></script>
+</head>
+<body>
+<main>
+  <div class="top">
+    <a href="/" aria-label="BGameWorld home"><img src="/logo.webp" alt="BGameWorld" width="602" height="348"></a>
+    <a class="home" href="/">&larr; Back to the games</a>
+  </div>
+
+  <div class="who">
+    <span class="av" id="av" aria-hidden="true">?</span>
+    <div class="meta">
+      <h1 id="name">Your profile</h1>
+      <p class="since" id="since">Loading&hellip;</p>
+      <button class="linkbtn" id="editName" type="button" hidden>Change my name</button>
+      <form class="edit" id="nameForm" hidden novalidate>
+        <input class="field" id="nameInput" maxlength="20" autocomplete="nickname" spellcheck="false" aria-label="Leaderboard name">
+        <button class="btn btn-primary btn-sm" type="submit">Save</button>
+        <button class="linkbtn" type="button" id="nameCancel">Cancel</button>
+      </form>
+      <p class="msg" id="nameMsg" role="status" aria-live="polite"></p>
+    </div>
+  </div>
+
+  <dl class="board" aria-label="Your numbers">
+    <div><dd id="sStreak">0</dd><dt>Day streak</dt></div>
+    <div><dd id="sBest">0</dd><dt>Best streak</dt></div>
+    <div><dd id="sPlays">0</dd><dt>Puzzles solved</dt></div>
+    <div><dd id="sDays">0</dd><dt>Days played</dt></div>
+  </dl>
+
+  <div class="pitch" id="pitch" hidden>
+    <h2 id="pitchTitle">Unlock your profile</h2>
+    <p id="pitchText">Make a free account and this page is yours: badges, your favourite games first, and your name on the leaderboards.</p>
+    <div id="joinHere"><a class="btn btn-primary" href="/join/?next=%2Fme%2F">Join free</a></div>
+  </div>
+
+  <section aria-labelledby="badgesTitle">
+    <h2 id="badgesTitle">Badges</h2>
+    <p class="sub" id="badgesSub">Collect them all by playing.</p>
+    <ul class="badges" id="badges"></ul>
+  </section>
+
+  <section aria-labelledby="favTitle">
+    <h2 id="favTitle">Your games</h2>
+    <p class="sub" id="favSub">Star your favourites. They come first in the menu and in "play next".</p>
+    <ul class="games" id="games"></ul>
+  </section>
+
+  <section id="boards" aria-labelledby="boardsTitle">
+    <h2 id="boardsTitle">Leaderboards</h2>
+    <p class="sub">Members only. Puzzles solved count one game a day.</p>
+    <div class="tabs" role="tablist" aria-label="Leaderboards">
+      <button type="button" role="tab" id="tWeek" aria-selected="true">This week</button>
+      <button type="button" role="tab" id="tStreak" aria-selected="false">Streaks</button>
+      <button type="button" role="tab" id="tToday" aria-selected="false">Today's challenge</button>
+    </div>
+    <ol class="lb" id="lb"><li class="none loading">Loading&hellip;</li></ol>
+    <p class="lbnote" id="lbNote" hidden></p>
+  </section>
+
+  <section class="acct" id="acct" aria-labelledby="acctTitle" hidden>
+    <h2 id="acctTitle">Your account</h2>
+    <p id="acctEmail"></p>
+    <p>You log in with a code we email you. You can also set a password if you like.</p>
+    <form class="edit" id="pwForm" novalidate>
+      <input class="field" id="pwInput" type="password" autocomplete="new-password" placeholder="New password (6+ characters)" aria-label="New password">
+      <button class="btn btn-outline btn-sm" type="submit">Set password</button>
+    </form>
+    <p class="msg" id="pwMsg" role="status" aria-live="polite"></p>
+    <div class="row"><button class="btn btn-outline btn-sm" id="signOut" type="button">Sign out</button></div>
+  </section>
+
+  <footer>One free account works on every BGameWorld game. <a href="/privacy/">Privacy policy</a></footer>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+(function () {
+  const $ = id => document.getElementById(id);
+  const sb = window.supabase.createClient("https://hkcvtoozpeybwehqtiif.supabase.co", "sb_publishable_CGTFNipWN_1IeG28m4upSg_n2HSsGai", { auth: window.bgwSharedAuth() });
+  const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = String(text); return n; };
+
+  // Same games and colours as the homepage (index.html) and account.js.
+  const GAMES = [
+    ["wordezy", "Wordezy", "https://wordezy.bgameworld.com", "#7CC4A4"],
+    ["wordsearch", "Wordezy Search", "https://wordezysearch.bgameworld.com", "#F5C54A"],
+    ["scramble", "Wordezy Scramble", "https://wordezyscramble.bgameworld.com", "#F4977A"],
+    ["ladder", "Wordezy Ladder", "https://wordezyladder.bgameworld.com", "#9CC3F0"],
+    ["warmezy", "Warmezy", "https://warmezy.bgameworld.com", "#F7A35C"],
+    ["letterezy", "Letterezy", "https://letterezy.bgameworld.com", "#D9C792"],
+    ["lingoezy", "Lingoezy", "https://lingoezy.bgameworld.com", "#79D0CF"],
+    ["sortezy", "Sortezy", "https://sortezy.bgameworld.com", "#C9A8EC"],
+    ["linkezy", "Linkezy", "https://linkezy.bgameworld.com", "#F28FA2"],
+    ["mergezy", "Mergezy", "https://mergezy.bgameworld.com", "#8FA9F5"],
+    ["timeguess", "When & Where", "https://whenandwhere.bgameworld.com", "#E8B96A"],
+  ].map(([art, name, url, tile]) => ({ art, name, url, tile }));
+
+  // id, icon, name, how to get it, progress (from the profile) [have, need]
+  const BADGES = [
+    ["member", "\u{1F39F}️", "Member", "Join BGameWorld", null],
+    ["first", "⭐", "First win", "Solve your first puzzle", p => [p.plays, 1]],
+    ["ten", "\u{1F51F}", "Getting good", "Solve 10 puzzles", p => [p.plays, 10]],
+    ["fifty", "\u{1F3C5}", "Puzzle pro", "Solve 50 puzzles", p => [p.plays, 50]],
+    ["hundred", "\u{1F4AF}", "Century", "Solve 100 puzzles", p => [p.plays, 100]],
+    ["explorer", "\u{1F9ED}", "Explorer", "Play 5 different games", p => [p.games, 5]],
+    ["world", "\u{1F30D}", "World tour", "Play all 11 games", p => [p.games, 11]],
+    ["allrounder", "\u{1F3AA}", "All-rounder", "Play 5 games in one day", p => [p.best_day, 5]],
+    ["challenge", "\u{1F3AF}", "Hat trick", "Finish a whole Daily Challenge", p => [p.challenges, 1]],
+    ["streak3", "\u{1F525}", "On a roll", "A 3-day Daily Challenge streak", p => [p.best_streak, 3]],
+    ["streak7", "⚡", "Week warrior", "A 7-day Daily Challenge streak", p => [p.best_streak, 7]],
+    ["streak30", "\u{1F451}", "Unstoppable", "A 30-day Daily Challenge streak", p => [p.best_streak, 30]],
+    ["regular", "\u{1F4C5}", "Regular", "Play on 7 different days", p => [p.days, 7]],
+    ["devoted", "\u{1F49C}", "Devoted", "Play on 30 different days", p => [p.days, 30]],
+    ["sharp", "\u{1F9E0}", "Sharp mind", "Solve Wordezy in 3 guesses or fewer", null],
+    ["par", "\u{1FA9C}", "Right on par", "Solve Wordezy Ladder in par, no hints", null],
+  ];
+  const TILES = GAMES.map(g => g.tile);
+  const hash = s => { let h = 0; for (const c of String(s)) h = (h * 31 + c.codePointAt(0)) >>> 0; return h; };
+  const STAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 17.3l6.2 3.7-1.6-7 5.4-4.7-7.1-.6L12 2 9.1 8.7 2 9.3l5.4 4.7-1.6 7z"/></svg>';
+
+  let prof = null, member = false, favs = [], boards = null, today = null, tab = "week";
+
+  function step(name) { sb.rpc("log_signup_step", { p_step: name, p_place: "profile", p_site: location.hostname }).then(() => {}, () => {}); }
+
+  function drawWho(user) {
+    const p = prof || {};
+    const name = p.name || (member ? "Player" : "Guest player");
+    $("name").textContent = name;
+    if (member) $("name").append(el("span", "tag member", "Member")); else $("name").append(el("span", "tag", "Guest"));
+    $("av").textContent = (name.match(/[\p{L}\p{N}]/u) || ["?"])[0].toUpperCase();
+    $("av").style.setProperty("--tile", TILES[hash(name) % TILES.length]);
+    const since = p.since ? new Date(p.since).toLocaleDateString(undefined, { month: "long", year: "numeric" }) : null;
+    $("since").textContent = member ? (since ? "Member since " + since : "Member") :
+      p.plays ? `Playing as a guest since ${since}. Your games aren't saved to an account yet.` : "Playing as a guest.";
+    $("editName").hidden = !member;
+    $("sStreak").textContent = p.streak || 0;
+    $("sBest").textContent = p.best_streak || 0;
+    $("sPlays").textContent = p.plays || 0;
+    $("sDays").textContent = p.days || 0;
+    $("acct").hidden = !member;
+    if (member && user) $("acctEmail").textContent = "Signed in as " + user.email + ".";
+  }
+
+  function drawPitch() {
+    $("pitch").hidden = member;
+    if (member) return;
+    const p = prof || {}, got = BADGES.filter(b => b[0] !== "member" && p.badges && p.badges[b[0]]).length;
+    const rank = boards && boards.me && boards.me.rank;
+    if (p.plays) {
+      $("pitchTitle").textContent = "Claim your profile";
+      $("pitchText").textContent = `You've solved ${p.plays} puzzle${p.plays === 1 ? "" : "s"} on ${p.days} day${p.days === 1 ? "" : "s"}` +
+        (got ? ` and unlocked ${got} badge${got === 1 ? "" : "s"}` : "") + "." +
+        (rank && rank <= 20 ? ` You'd be #${rank} on this week's leaderboard.` : "") +
+        " Join free to keep it all, on every device.";
+    }
+  }
+
+  function drawBadges() {
+    const p = prof || {}, have = (p.badges) || {};
+    const list = $("badges"); list.replaceChildren();
+    let n = 0;
+    BADGES.forEach(([id, icon, name, how, prog]) => {
+      const got = !!have[id];
+      if (got) n++;
+      const li = el("li", "badge " + (got ? "got" : "lock"));
+      const ic = el("span", "ic", icon); ic.setAttribute("aria-hidden", "true");
+      li.append(ic, el("b", "", name), el("span", "", how));
+      if (got && !member && id !== "member") li.append(el("i", "claim", "Join to keep"));
+      if (!got && prog) {
+        const [a, b] = prog(p), pct = Math.min(100, Math.round((a || 0) / b * 100));
+        if (pct > 0) { const bar = el("span", "bar"); const i = el("i"); i.style.width = pct + "%"; bar.append(i); li.append(bar); li.append(el("span", "", `${Math.min(a, b)} of ${b}`)); }
+      }
+      li.setAttribute("aria-label", `${name}: ${how}. ${got ? "Unlocked" : "Locked"}.`);
+      list.append(li);
+    });
+    $("badgesSub").textContent = member ? `${n} of ${BADGES.length} unlocked. Collect them all by playing.`
+      : "Badges are for members. Join free and the ones you've earned are yours.";
+  }
+
+  function drawGames() {
+    const p = prof || {}, per = p.per_game || {};
+    const list = $("games"); list.replaceChildren();
+    const order = GAMES.slice().sort((a, b) => (favs.includes(b.art) - favs.includes(a.art)) || ((per[b.art] || 0) - (per[a.art] || 0)));
+    order.forEach(g => {
+      const li = el("li");
+      const t = el("span", "tile", g.name[0]); t.style.setProperty("--tile", g.tile); t.setAttribute("aria-hidden", "true");
+      const nm = el("span", "nm"); nm.append(el("b", "", g.name), el("small", "", per[g.art] ? `Played on ${per[g.art]} day${per[g.art] === 1 ? "" : "s"}` : "Not played yet"));
+      const on = favs.includes(g.art);
+      const st = el("button", "star"); st.type = "button"; st.innerHTML = STAR;
+      st.setAttribute("aria-pressed", String(on));
+      st.setAttribute("aria-label", (on ? "Remove " : "Add ") + g.name + (on ? " from" : " to") + " favourites");
+      st.onclick = () => toggleFav(g, st);
+      const a = el("a", "btn btn-outline btn-sm play", "Play"); a.href = g.url + "/";
+      li.append(t, nm, st, a);
+      list.append(li);
+    });
+    $("favSub").textContent = member ? "Star your favourites. They come first in the menu and in “play next”."
+      : "Members can star their favourite games so they come first everywhere.";
+  }
+
+  async function toggleFav(g, btn) {
+    if (!member) {
+      $("pitch").scrollIntoView({ behavior: "smooth", block: "center" });
+      step("opened");
+      return;
+    }
+    const on = btn.getAttribute("aria-pressed") !== "true";
+    btn.setAttribute("aria-pressed", String(on));
+    const { data, error } = await sb.rpc("bgw_set_favourite", { p_art: g.art, p_on: on });
+    if (error) { btn.setAttribute("aria-pressed", String(!on)); return; }
+    favs = data || [];
+  }
+
+  function drawBoard() {
+    const ol = $("lb"); ol.replaceChildren();
+    const note = $("lbNote"); note.hidden = true;
+    let rows = [], fmt = () => "";
+    if (tab === "week") { rows = (boards && boards.week) || []; fmt = r => `${r.score} puzzle${r.score === 1 ? "" : "s"}`; }
+    if (tab === "streak") { rows = (boards && boards.streaks) || []; fmt = r => `\u{1F525} ${r.streak} day${r.streak === 1 ? "" : "s"}`; }
+    if (tab === "today") { rows = (today && today.board) || []; fmt = r => `${r.done}/${(today.games || []).length || 3}` + (r.streak ? `  \u{1F525}${r.streak}` : ""); }
+    if (!rows.length) { ol.append(el("li", "none", boards || today ? "No one on this board yet. Be the first!" : "Couldn't load the leaderboards. Refresh to try again.")); }
+    rows.forEach((r, i) => {
+      const li = el("li", r.you ? "you" : "");
+      li.append(el("span", "r", i + 1), el("span", "n", r.name), el("span", "s", fmt(r)));
+      ol.append(li);
+    });
+    const me = boards && boards.me;
+    if (!member) {
+      note.hidden = false;
+      note.textContent = "";
+      const rank = me && me.rank;
+      if (tab === "week" && rank) { note.append("You'd be "); note.append(el("b", "", "#" + rank)); note.append(" this week with " + me.score + " puzzle" + (me.score === 1 ? "" : "s") + ". Join free to get on the board."); }
+      else note.textContent = "Only members are on the leaderboards. Join free to get your name up there.";
+    } else if (tab === "week" && me && !rows.some(r => r.you)) {
+      note.hidden = false;
+      note.textContent = me.score ? `You've solved ${me.score} puzzle${me.score === 1 ? "" : "s"} this week. Keep going to reach the top 20.` : "Solve a puzzle this week to get on the board.";
+    } else if (tab === "streak" && !rows.some(r => r.you)) {
+      note.hidden = false;
+      note.textContent = "Finish all three Daily Challenge games two days in a row to start a streak.";
+    }
+  }
+  function setTab(t) {
+    tab = t;
+    [["week", "tWeek"], ["streak", "tStreak"], ["today", "tToday"]].forEach(([k, id]) => $(id).setAttribute("aria-selected", String(k === t)));
+    drawBoard();
+  }
+  $("tWeek").onclick = () => setTab("week");
+  $("tStreak").onclick = () => setTab("streak");
+  $("tToday").onclick = () => setTab("today");
+
+  // name
+  $("editName").onclick = () => { $("nameForm").hidden = false; $("editName").hidden = true; $("nameInput").value = (prof && prof.name) || ""; $("nameInput").focus(); };
+  $("nameCancel").onclick = () => { $("nameForm").hidden = true; $("editName").hidden = false; $("nameMsg").textContent = ""; };
+  $("nameForm").onsubmit = async e => {
+    e.preventDefault();
+    const v = $("nameInput").value.trim(), m = $("nameMsg");
+    if (!/^[A-Za-z0-9 _.\-]{2,20}$/.test(v)) { m.className = "msg err"; m.textContent = "Use 2 to 20 letters or numbers (spaces, dots, dashes and underscores are fine)."; return; }
+    const { error } = await sb.rpc("bgw_set_display_name", { p_display_name: v });
+    if (error) { m.className = "msg err"; m.textContent = error.message; return; }
+    m.className = "msg ok"; m.textContent = "Saved.";
+    prof.name = v; $("nameForm").hidden = true; drawWho(); $("editName").hidden = false;
+  };
+  // password
+  $("pwForm").onsubmit = async e => {
+    e.preventDefault();
+    const v = $("pwInput").value, m = $("pwMsg");
+    if (v.length < 6) { m.className = "msg err"; m.textContent = "Use at least 6 characters."; return; }
+    const { error } = await sb.auth.updateUser({ password: v });
+    m.className = "msg " + (error ? "err" : "ok");
+    m.textContent = error ? (/reauth|recent/i.test(error.message) ? "For safety, log in again with a code first, then set your password." : error.message) : "Password saved. You can log in with it or with a code.";
+    if (!error) $("pwInput").value = "";
+  };
+  $("signOut").onclick = async () => { await sb.auth.signOut(); location.href = "/"; };
+
+  function mountJoin() {
+    if (member || $("joinHere").dataset.done) return;
+    $("joinHere").dataset.done = "1";
+    window.bgwAccount.join($("joinHere"), {
+      place: "profile", title: "Join free", why: "Email, then a 6-digit code. No password.",
+      name: prof && prof.name, onDone: () => setTimeout(load, 600),
+    });
+  }
+
+  async function load() {
+    const { data: { session } } = await sb.auth.getSession();
+    const user = session && session.user;
+    member = !!(user && !user.is_anonymous);
+    const [p, b, t] = await Promise.all([
+      user ? sb.rpc("bgw_profile").then(r => r.data, () => null) : null,
+      sb.rpc("bgw_leaderboards").then(r => r.data, () => null),
+      sb.rpc("daily_seven").then(r => r.data, () => null),
+    ]);
+    prof = p || { plays: 0, days: 0, badges: {} };
+    favs = (prof.favs) || [];
+    boards = b; today = t;
+    drawWho(user); drawPitch(); drawBadges(); drawGames(); drawBoard();
+    if (!member) { if (window.bgwAccount) mountJoin(); else window.addEventListener("bgw:account-ready", mountJoin, { once: true }); }
+    if (location.hash === "#boards") $("boards").scrollIntoView();
+  }
+  load();
+})();
+</script>
+</body>
+</html>

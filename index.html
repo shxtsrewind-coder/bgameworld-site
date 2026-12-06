@@ -392,7 +392,7 @@ footer{margin-top:20px;border-top:1px solid var(--line);background:rgba(10,5,18,
       </nav>
       <div class="nav-right">
         <button class="chal" id="openChallenge" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg><span>Today's challenge</span></button>
-        <a class="me" href="/stats/"><svg class="moon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg><span>My stats</span><i class="av" aria-hidden="true">B</i></a>
+        <a class="me" href="/me/"><svg class="moon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg><span>My profile</span><i class="av" aria-hidden="true">B</i></a>
       </div>
     </div>
 
@@ -504,7 +504,7 @@ footer{margin-top:20px;border-top:1px solid var(--line);background:rgba(10,5,18,
         <li><a href="/games/">Game guides</a></li>
         <li><a href="/tips/">Puzzle tips</a></li>
         <li><a href="#faq">FAQ</a></li>
-        <li><a href="/stats/">My stats</a></li>
+        <li><a href="/me/">My profile</a></li>
         <li><a href="/about/">About</a></li>
         <li><a href="/contact/">Contact</a></li>
         <li><a href="/privacy/">Privacy</a></li>
@@ -689,7 +689,7 @@ $("footGames").innerHTML = GAMES.map(g => `<li><a href="${g.url}">${g.name}</a><
     <li><button type="button" id="newsBoard" style="--tint:#B26BFF"><i>🏆</i><span><b>Today's leaderboard</b>See who's top of the Daily Challenge.</span></button></li>
     <li><a href="/games/" style="--tint:#3B82F6"><i>📖</i><span><b>Game guides</b>Rules and tips for all ${GAMES.length} games.</span></a></li>
     <li><a href="/tips/" style="--tint:#10B981"><i>💡</i><span><b>Puzzle tips</b>Strategies for word and logic puzzles.</span></a></li>
-    <li><a href="/stats/" style="--tint:#E8A33D"><i>📈</i><span><b>Your stats</b>Streaks and scores, kept on this device.</span></a></li>`;
+    <li><a href="/me/" style="--tint:#E8A33D"><i>📈</i><span><b>Your profile</b>Badges, streaks, favourite games and leaderboards.</span></a></li>`;
   $("newsBoard").onclick = () => $("openChallenge").click();
 
   // category filter: the tabs and the chips filter the All games row together
@@ -803,11 +803,22 @@ $("footGames").innerHTML = GAMES.map(g => `<li><a href="${g.url}">${g.name}</a><
   function meBox(d) {
     const me = d && d.me;
     if (!me || !me.member) {
-      $("sevenMe").innerHTML = `<a class="btn btn-primary" href="${JOIN}">Join free to play</a>` +
-        `<a class="seven-login" href="/join/?mode=login&next=${encodeURIComponent("/#challenge")}">I have an account</a>` +
+      // Guests join right here (bgameworld.com/account.js): email, then a code from the email.
+      // Drawn once, so coming back from the email app doesn't wipe the code they're typing.
+      if ($("sevenMe").dataset.guest === "1") return;
+      $("sevenMe").dataset.guest = "1";
+      $("sevenMe").innerHTML = `<div id="sevenJoin"><a class="btn btn-primary" href="${JOIN}">Join free to play</a>` +
+        `<a class="seven-login" href="/join/?mode=login&next=${encodeURIComponent("/#challenge")}">I have an account</a></div>` +
         `<p class="seven-note">Every game stays free for guests. The Daily Challenge, its streak and leaderboard are for members.</p>`;
+      const mount = () => window.bgwAccount.join($("sevenJoin"), {
+        place: "home_challenge", title: "Join free to play the Daily Challenge",
+        why: "Three games a day, a streak to grow, your name on the leaderboard, and badges to collect.",
+        onDone: () => { member = true; tiles(); },
+      });
+      if (window.bgwAccount) mount(); else window.addEventListener("bgw:account-ready", mount, { once: true });
       return;
     }
+    delete $("sevenMe").dataset.guest;
     const n = done.size, streak = me.streak || 0, total = todaysGames.length || 3, all = n >= total;
     $("sevenMe").innerHTML =
       `<div class="streak${streak ? " on" : ""}"><span class="flame" aria-hidden="true">&#128293;</span><b>${streak}</b><span>day streak</span></div>` +

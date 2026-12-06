@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Join BGameWorld | Free account for every game</title>
-<meta name="description" content="One free BGameWorld account for every game: your name on the leaderboards, streaks saved on every device, and the members-only Daily Challenge.">
+<meta name="description" content="One free BGameWorld account for every game: your own profile and badges, your name on the leaderboards, favourite games first and the members-only Daily Challenge.">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#1a0e29">
 <meta name="color-scheme" content="dark">
@@ -44,6 +44,8 @@ input[aria-invalid="true"]{border-color:var(--bad)}
 .small{font-size:13.5px;color:var(--ink-3);margin:14px 0 0;text-align:center}
 .linkbtn{border:0;background:none;color:var(--ink-2);font:inherit;font-size:14px;text-decoration:underline;cursor:pointer;padding:6px}
 .row{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin-top:10px}
+input.code{letter-spacing:.3em;text-align:center;font-size:24px;font-weight:800;font-variant-numeric:tabular-nums}
+.btn.ghost{margin-top:10px}
 [hidden]{display:none!important}
 :focus-visible{outline:3px solid var(--focus);outline-offset:2px}
 </style>
@@ -62,9 +64,10 @@ input[aria-invalid="true"]{border-color:var(--bad)}
     <h1 id="title">Join BGameWorld</h1>
     <p class="lede" id="lede">One free account for every BGameWorld game.</p>
     <ul class="perks" id="perks">
-      <li>Play the members-only Daily Challenge (3 games a day) and build a streak</li>
-      <li>Your name on every game's leaderboard</li>
-      <li>Your progress saved on every device</li>
+      <li>Your own player profile, with badges to collect</li>
+      <li>Your name on the leaderboards</li>
+      <li>Your favourite games first, everywhere</li>
+      <li>The Daily Challenge, with your streak saved on every device</li>
     </ul>
     <div class="tabs" role="tablist" aria-label="Account">
       <button type="button" role="tab" id="tabSignup" aria-selected="true">Create account</button>
@@ -76,31 +79,40 @@ input[aria-invalid="true"]{border-color:var(--bad)}
         <input id="name" maxlength="20" autocomplete="nickname" placeholder="e.g. WordWizard" spellcheck="false">
       </div>
       <label for="email">Email</label>
-      <input id="email" type="email" autocomplete="email" inputmode="email" placeholder="you@example.com">
-      <label for="pw">Password</label>
-      <input id="pw" type="password" autocomplete="new-password" placeholder="At least 6 characters">
-      <button class="btn" id="go" type="submit">Create free account</button>
+      <input id="email" type="email" autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false" placeholder="you@example.com">
+      <div id="pwRow" hidden>
+        <label for="pw">Password</label>
+        <input id="pw" type="password" autocomplete="current-password">
+      </div>
+      <button class="btn" id="go" type="submit">Get my code</button>
       <p class="msg" id="msg" role="status" aria-live="polite"></p>
     </form>
+    <p class="small" id="howRow">No password needed: we email you a 6-digit code.</p>
+    <p class="small" id="pwToggleRow" hidden><button class="linkbtn" type="button" id="pwToggle">Log in with my password instead</button></p>
     <p class="small" id="forgotRow" hidden><button class="linkbtn" type="button" id="forgot">Forgot your password?</button></p>
-    <p class="small" id="keep">Your games, scores and streaks so far stay with you.</p>
+    <p class="small" id="keep">Free. Your games, scores and streaks so far stay with you.</p>
   </section>
 
-  <!-- waiting for the email link -->
-  <section id="checkView" hidden>
+  <!-- the code from the email -->
+  <section id="codeView" hidden>
     <h1>Check your email</h1>
-    <p class="lede">We sent a link to <b id="checkEmail"></b>. Tap it to finish, and you'll come straight back to your game.</p>
-    <p class="lede">Can't find it? Look in your spam or promotions folder. It comes from <b>Supabase Auth</b>.</p>
-    <a class="btn" id="checkBack" href="/">Keep playing</a>
-    <div class="row"><button class="linkbtn" type="button" id="resend">Send the link again</button><button class="linkbtn" type="button" id="other">Use a different email</button></div>
-    <p class="msg" id="checkMsg" role="status" aria-live="polite"></p>
+    <p class="lede">We sent a code to <b id="codeEmail"></b>. It can take a minute. Look in spam or promotions too.</p>
+    <form id="codeForm" novalidate>
+      <label for="code">Code from the email</label>
+      <input id="code" class="code" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="000000">
+      <button class="btn" id="codeGo" type="submit">Join</button>
+      <p class="msg" id="codeMsg" role="status" aria-live="polite"></p>
+    </form>
+    <div class="row"><button class="linkbtn" type="button" id="resend">Send a new code</button><button class="linkbtn" type="button" id="other">Use a different email</button></div>
+    <p class="small">No code in the email? Tap the button in it instead.</p>
   </section>
 
   <!-- signed in -->
   <section id="inView" hidden>
     <h1 id="inTitle">You're signed in</h1>
     <p class="lede" id="inLede"></p>
-    <a class="btn" id="inGo" href="/#challenge">Play the Daily Challenge</a>
+    <a class="btn" id="inGo" href="/me/">See my profile</a>
+    <a class="btn ghost" id="inPlay" href="/#challenge">Play the Daily Challenge</a>
     <div class="row"><button class="linkbtn" type="button" id="signout">Sign out</button></div>
   </section>
 
@@ -123,6 +135,7 @@ input[aria-invalid="true"]{border-color:var(--bad)}
   var sb = window.supabase.createClient("https://hkcvtoozpeybwehqtiif.supabase.co", "sb_publishable_CGTFNipWN_1IeG28m4upSg_n2HSsGai", { auth: window.bgwSharedAuth() });
   var $ = function (id) { return document.getElementById(id); };
   var q = new URLSearchParams(location.search);
+  var EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
   // Where to go afterwards: only our own sites.
   var next = "/";
@@ -135,38 +148,85 @@ input[aria-invalid="true"]{border-color:var(--bad)}
     } catch (e) { /* ignore */ }
   })();
   var nextAbs = new URL(next, location.origin).href;
-  $("back").href = next; $("checkBack").href = next;
+  var home = next === "/" || next === location.origin + "/";
+  $("back").href = next;
 
-  var mode = q.get("mode") === "login" ? "login" : "signup";
-  function show(view) { ["formView", "checkView", "inView", "resetView"].forEach(function (v) { $(v).hidden = v !== view; }); }
+  // Each step of signing up, for the admin page (the database keeps one of each a day).
+  function step(name) {
+    try { return Promise.race([sb.rpc("log_signup_step", { p_step: name, p_place: "join_page", p_site: location.hostname }).then(function () {}, function () {}), new Promise(function (r) { setTimeout(r, 1500); })]); }
+    catch (e) { return Promise.resolve(); }
+  }
+
+  var mode = q.get("mode") === "login" ? "login" : "signup", usePw = false;
+  var codeMode = "signup", codeEmail = "", sentAt = 0;
+  function show(view) { ["formView", "codeView", "inView", "resetView"].forEach(function (v) { $(v).hidden = v !== view; }); }
   function say(el, text, kind) { el.textContent = text || ""; el.className = "msg" + (kind ? " " + kind : ""); }
   function setMode(m) {
     mode = m;
     var up = m === "signup";
+    if (up) usePw = false;
     $("tabSignup").setAttribute("aria-selected", up); $("tabLogin").setAttribute("aria-selected", !up);
-    $("nameRow").hidden = !up; $("forgotRow").hidden = up; $("keep").hidden = !up;
+    $("nameRow").hidden = !up; $("keep").hidden = !up; $("perks").hidden = !up;
+    $("pwRow").hidden = !usePw; $("forgotRow").hidden = !usePw; $("pwToggleRow").hidden = up;
+    $("howRow").hidden = usePw;
+    $("pwToggle").textContent = usePw ? "Email me a code instead" : "Log in with my password instead";
     $("title").textContent = up ? "Join BGameWorld" : "Welcome back";
     $("lede").textContent = up ? "One free account for every BGameWorld game." : "Log in to your BGameWorld account.";
-    $("perks").hidden = !up;
-    $("go").textContent = up ? "Create free account" : "Log in";
-    $("pw").autocomplete = up ? "new-password" : "current-password";
+    $("go").textContent = up ? "Get my code" : usePw ? "Log in" : "Email me a code";
     say($("msg"), "");
   }
   $("tabSignup").onclick = function () { setMode("signup"); };
   $("tabLogin").onclick = function () { setMode("login"); };
+  $("pwToggle").onclick = function () { usePw = !usePw; setMode("login"); (usePw ? $("pw") : $("email")).focus(); };
   setMode(mode);
 
   function friendly(e) {
-    var m = String((e && e.message) || "");
-    if (/invalid login credentials/i.test(m)) return "That email and password don't match. Check them, or create an account.";
-    if (/already (been )?registered|already exists|email_exists/i.test(m)) { setMode("login"); return "That email already has an account. Log in instead."; }
-    if (/email not confirmed/i.test(m)) return "Confirm your email first: open the link we sent you, then log in.";
-    if (/rate limit|too many|seconds/i.test(m)) return "Too many tries. Wait a minute and try again.";
+    var m = String((e && e.message) || ""), c = String((e && e.code) || "");
+    if (/invalid login credentials/i.test(m)) return "That email and password don't match. Try a code instead.";
+    if (c === "over_email_send_rate_limit" || /email rate limit/i.test(m)) return "Lots of people are joining right now. Try again in a few minutes.";
+    if (/security purposes|seconds|rate limit|too many/i.test(m)) return "Please wait a minute, then try again.";
+    if (/expired|invalid/i.test(m) && /token|otp|code/i.test(m)) return "That code didn't work. Use the newest email's code, or send a new one.";
     if (/fetch|network/i.test(m)) return "Couldn't reach the server. Check your connection and try again.";
     return m || "Something went wrong. Please try again.";
   }
+  function exists(e) { var m = String((e && e.message) || ""); return (e && e.code === "email_exists") || /already (been )?registered|already exists/i.test(m); }
+  function noAccount(e) { var m = String((e && e.message) || ""); return (e && e.code === "otp_disabled") || /signups not allowed|not found/i.test(m); }
 
-  function checkEmail(email) { $("checkEmail").textContent = email; show("checkView"); }
+  function showCode(m, email, note) {
+    codeMode = m; codeEmail = email; sentAt = Date.now();
+    $("codeEmail").textContent = email; $("code").value = "";
+    $("codeGo").textContent = m === "login" ? "Log in" : "Join";
+    say($("codeMsg"), note ? note.t : "", note ? note.k : "");
+    show("codeView");
+    setTimeout(function () { $("code").focus(); }, 50);
+  }
+  async function sendLogin(email, note) {
+    var r = await sb.auth.signInWithOtp({ email: email, options: { shouldCreateUser: false, emailRedirectTo: nextAbs } });
+    if (r.error) {
+      if (noAccount(r.error)) { setMode("signup"); $("email").value = email; show("formView"); say($("msg"), "There's no account with that email yet. Create one here.", "err"); return false; }
+      throw r.error;
+    }
+    step("login_sent");
+    showCode("login", email, note);
+    return true;
+  }
+  async function sendSignup(name, email) {
+    // Upgrade this browser's guest account in place, so every score and streak so far is kept.
+    var s = (await sb.auth.getSession()).data.session;
+    if (!s) { var a = await sb.auth.signInAnonymously(); if (a.error) throw a.error; }
+    else if (!s.user.is_anonymous) { refresh(); return; }
+    if (name) {
+      var n = await sb.rpc("bgw_set_display_name", { p_display_name: name });
+      if (n.error) { var e = new Error(n.error.message); e.field = "name"; throw e; }
+    }
+    var up = await sb.auth.updateUser({ email: email }, { emailRedirectTo: nextAbs });
+    if (up.error) {
+      if (exists(up.error)) return sendLogin(email, { t: "You already have an account, so we sent you a code to log in.", k: "ok" });
+      throw up.error;
+    }
+    step("code_sent");
+    showCode("signup", email);
+  }
 
   async function refresh() {
     var s = (await sb.auth.getSession()).data.session;
@@ -177,12 +237,22 @@ input[aria-invalid="true"]{border-color:var(--bad)}
       try { var r = await sb.from("portal_profiles").select("display_name").eq("id", u.id).maybeSingle(); name = r.data && r.data.display_name; } catch (e) {}
       $("inTitle").textContent = name ? "You're in, " + name + "!" : "You're signed in";
       $("inLede").textContent = "Signed in as " + u.email + ". Your account works on every BGameWorld game.";
-      $("inGo").href = next === location.origin + "/" || next === "/" ? "/#challenge" : next;
-      $("inGo").textContent = $("inGo").href.indexOf("#challenge") >= 0 ? "Play the Daily Challenge" : "Back to your game";
+      $("inPlay").href = home ? "/#challenge" : next;
+      $("inPlay").textContent = home ? "Play the Daily Challenge" : "Back to your game";
       return show("inView");
     }
-    if (u && u.new_email) return checkEmail(u.new_email);
     show("formView");
+    if (u && mode === "signup") {
+      step("asked");
+      try {
+        var p = await sb.from("portal_profiles").select("display_name").eq("id", u.id).maybeSingle();
+        if (p.data && p.data.display_name && !$("name").value) $("name").value = p.data.display_name;
+      } catch (e) {}
+      if (u.new_email && !$("email").value) {
+        $("email").value = u.new_email;
+        $("lede").textContent = "You started signing up. Get a code and you're in.";
+      }
+    }
   }
 
   $("form").onsubmit = async function (ev) {
@@ -191,45 +261,59 @@ input[aria-invalid="true"]{border-color:var(--bad)}
     ["name", "email", "pw"].forEach(function (i) { $(i).removeAttribute("aria-invalid"); });
     function bad(id, text) { $(id).setAttribute("aria-invalid", "true"); $(id).focus(); say(msg, text, "err"); }
     if (mode === "signup" && !/^[A-Za-z0-9 _.\-]{2,20}$/.test(name)) return bad("name", "Choose a name of 2 to 20 letters or numbers (spaces, dots, dashes and underscores are fine).");
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return bad("email", "Enter your email address, like name@example.com.");
-    if (pw.length < 6) return bad("pw", "Use a password of at least 6 characters.");
-    $("go").disabled = true; say(msg, mode === "signup" ? "Creating your account..." : "Logging in...");
+    if (!EMAIL_RE.test(email)) return bad("email", "Enter your email address, like name@example.com.");
+    if (mode === "login" && usePw && !pw) return bad("pw", "Type your password, or get a code instead.");
+    $("go").disabled = true;
+    say(msg, mode === "login" && usePw ? "Logging in..." : "Sending your code...");
     try {
-      if (mode === "login") {
+      if (mode === "login" && usePw) {
         var r = await sb.auth.signInWithPassword({ email: email, password: pw });
         if (r.error) throw r.error;
-        location.href = next === "/" || next === location.origin + "/" ? "/#challenge" : next;
+        location.href = home ? "/#challenge" : next;
         return;
       }
-      // Sign up: upgrade this browser's guest account in place, so every score
-      // and streak so far is kept. No guest account yet? Make one first.
-      var s = (await sb.auth.getSession()).data.session;
-      if (!s) {
-        var a = await sb.auth.signInAnonymously();
-        if (a.error) throw a.error;
-      }
-      var n = await sb.rpc("bgw_set_display_name", { p_display_name: name });
-      if (n.error) { $("go").disabled = false; return bad("name", n.error.message); }
-      var up = await sb.auth.updateUser({ email: email, password: pw }, { emailRedirectTo: nextAbs });
-      if (up.error) throw up.error;
-      checkEmail(email);
+      if (mode === "login") { await sendLogin(email); return; }
+      step("started");
+      await sendSignup(name, email);
     } catch (e) {
+      if (mode === "signup") step("send_failed");
+      if (e && e.field === "name") return bad("name", e.message);
       say(msg, friendly(e), "err");
     } finally {
       $("go").disabled = false;
     }
   };
 
-  $("resend").onclick = async function () {
-    var email = $("checkEmail").textContent;
-    say($("checkMsg"), "Sending...");
-    var r = await sb.auth.updateUser({ email: email }, { emailRedirectTo: nextAbs });
-    say($("checkMsg"), r.error ? friendly(r.error) : "Sent. Check your inbox and spam folder.", r.error ? "err" : "ok");
+  $("code").addEventListener("input", function () { var v = this.value.replace(/\D/g, ""); if (v !== this.value) this.value = v; });
+  $("codeForm").onsubmit = async function (ev) {
+    ev.preventDefault();
+    var code = $("code").value.replace(/\D/g, "");
+    if (code.length < 6) { $("code").focus(); return say($("codeMsg"), "Type the code from the email.", "err"); }
+    $("codeGo").disabled = true; say($("codeMsg"), "Checking...");
+    var r = await sb.auth.verifyOtp({ email: codeEmail, token: code, type: codeMode === "login" ? "email" : "email_change" });
+    $("codeGo").disabled = false;
+    if (r.error) { step("code_wrong"); return say($("codeMsg"), friendly(r.error), "err"); }
+    await step(codeMode === "login" ? "logged_in" : "joined"); // counted before we leave the page
+    if (!home) { location.href = next; return; }
+    refresh();
   };
-  $("other").onclick = function () { setMode("signup"); show("formView"); $("email").focus(); };
+  $("resend").onclick = async function () {
+    var wait = 60000 - (Date.now() - sentAt);
+    if (wait > 0) return say($("codeMsg"), "You can ask for a new code in " + Math.ceil(wait / 1000) + " seconds.", "err");
+    say($("codeMsg"), "Sending a new code...");
+    try {
+      if (codeMode === "login") await sendLogin(codeEmail, { t: "We sent a new code.", k: "ok" });
+      else {
+        var up = await sb.auth.updateUser({ email: codeEmail }, { emailRedirectTo: nextAbs });
+        if (up.error) throw up.error;
+        showCode("signup", codeEmail, { t: "We sent a new code.", k: "ok" });
+      }
+    } catch (e) { say($("codeMsg"), friendly(e), "err"); }
+  };
+  $("other").onclick = function () { setMode(codeMode); show("formView"); $("email").value = ""; $("email").focus(); };
   $("forgot").onclick = async function () {
     var email = $("email").value.trim();
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { $("email").setAttribute("aria-invalid", "true"); $("email").focus(); return say($("msg"), "Type your email above first, then tap this again.", "err"); }
+    if (!EMAIL_RE.test(email)) { $("email").setAttribute("aria-invalid", "true"); $("email").focus(); return say($("msg"), "Type your email above first, then tap this again.", "err"); }
     var r = await sb.auth.resetPasswordForEmail(email, { redirectTo: location.origin + "/join/" });
     say($("msg"), r.error ? friendly(r.error) : "We sent a link to reset your password. Check your inbox and spam folder.", r.error ? "err" : "ok");
   };

@@ -300,6 +300,27 @@ img.pin,.pin.none{width:40px;height:60px;object-fit:cover;border-radius:6px;back
     if(fb)fb.onchange=function(){filters.bots=fb.checked;renderTab()};
   }
 
+  // Sign-ups: each step of joining (account.js, /join/, /me/ log them with log_signup_step), people not clicks.
+  var PLACES={finish_first:"After their first game ever",finish_return:"First game on a return day",finish_more:"After another game (one-line button)",
+    finish_pending:"After a game (had started joining)",reminder:"Reminder to finish joining",home_challenge:"Homepage: Daily Challenge",join_page:"Join page",profile:"Profile page"};
+  function signupCard(S,days){
+    if(!S)return '<div class="card"><div class="card-head"><h2>Sign-ups</h2></div><div class="empty">Sign-ups could not be loaded. Try Refresh.</div></div>';
+    var st=S.steps||{},asked=st.asked||0;
+    function pct(n){return asked?Math.round((n||0)/asked*100)+"% of those asked":"&nbsp;"}
+    var h='<div class="card"><div class="card-head"><h2>Sign-ups</h2><span class="muted">Last '+days+' days, counted in people</span></div>';
+    h+='<div class="card-body"><div class="kpis">'+kpi("Asked to join",asked,"Saw a sign-up box")+kpi("Typed their email",st.started,pct(st.started))+
+      kpi("Got a code",st.code_sent,pct(st.code_sent))+kpi("Joined",st.joined,pct(st.joined))+'</div>';
+    h+='<p class="muted">Wrong code: '+fmt(st.code_wrong)+' &middot; Email not sent: '+fmt(st.send_failed)+' &middot; Closed without joining: '+fmt(st.dismissed)+
+      ' &middot; Logged in with a code: '+fmt(st.logged_in)+'<br>Members: '+fmt(S.members_total)+' ('+fmt(S.members_new)+' new in these days) &middot; Started joining before and never finished: '+fmt(S.pending)+'</p></div>';
+    h+=table([{t:"Where they were asked"},{t:"Asked",num:1},{t:"Typed email",num:1},{t:"Got a code",num:1},{t:"Joined",num:1}],
+      (S.places||[]).map(function(p){return '<tr>'+td(esc(PLACES[p.place]||p.place))+td(fmt(p.asked),1)+td(fmt(p.started),1)+td(fmt(p.code_sent),1)+td('<b>'+fmt(p.joined)+'</b>',1)+'</tr>'}),
+      "No sign-up steps yet. They show up here as soon as guests see the new sign-up box.");
+    h+='<div class="card-head" style="border-top:1px solid var(--rule-2)"><h2>Sign-ups by day</h2><span class="muted">Newest first</span></div>';
+    h+=table([{t:"Day"},{t:"Asked",num:1},{t:"Typed email",num:1},{t:"Got a code",num:1},{t:"Wrong code",num:1},{t:"Joined",num:1},{t:"New members",num:1}],
+      (S.days||[]).map(function(r){return '<tr>'+td(esc(r.day))+td(fmt(r.asked),1)+td(fmt(r.started),1)+td(fmt(r.code_sent),1)+td(fmt(r.code_wrong),1)+td(fmt(r.joined),1)+td('<b>'+fmt(r.members)+'</b>',1)+'</tr>'}),
+      "No days yet.");
+    return h+'</div>'}
+
   function render(d){
     data=d;
     var names={"wordezy-ladder-link":"Wordezy Ladder (a Pin's puzzle)"};d.games.forEach(function(g){names[g.slug]=g.name});gameName=function(s){return names[s]||s};
@@ -310,6 +331,7 @@ img.pin,.pin.none{width:40px;height:60px;object-fit:cover;border-radius:6px;back
       kpi("Active players, 7 days",t.active_players_7d,"People who finished at least one game")+
       kpi("Registered players",t.registered_users,"Signed up with an email")+'</div>';
     h+='<div class="card"><div class="card-head"><h2>Games played per day</h2><span class="muted">Last '+d.range_days+' days</span></div><div class="card-body">'+chart(d.daily)+'</div></div>';
+    h+=signupCard(d.signups,Math.min(d.range_days,30));
     h+='<div class="card"><div class="tabs" id="tabs" role="tablist"></div><div id="panel"></div></div>';
     h+='<p class="foot">Days are in UTC. A player is one account: guests get one automatically the first time they play. '+
        'Locations are approximate, from the address a player last signed in from. Data-centre locations are marked as bots and hidden unless you choose to show them. '+
@@ -324,7 +346,7 @@ img.pin,.pin.none{width:40px;height:60px;object-fit:cover;border-radius:6px;back
   async function load(){
     $("aerr").textContent="";
     var days=parseInt($("range").value,10);
-    var both=await Promise.all([sb.rpc("admin_activity_overview",{p_days:days}),sb.rpc("admin_traffic_sources",{p_days:days})]);
+    var both=await Promise.all([sb.rpc("admin_activity_overview",{p_days:days}),sb.rpc("admin_traffic_sources",{p_days:days}),sb.rpc("admin_signup_funnel",{p_days:Math.min(days,30)})]);
     var r=both[0];
     if(r.error){
       $("body").innerHTML="";
@@ -333,6 +355,7 @@ img.pin,.pin.none{width:40px;height:60px;object-fit:cover;border-radius:6px;back
     }
     $("stamp").textContent="Updated "+new Date(r.data.generated_at).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"});
     r.data.traffic=both[1].error?null:both[1].data;
+    r.data.signups=both[2].error?null:both[2].data;
     render(r.data);
   }
 
