@@ -20,6 +20,8 @@
 //      src/shorts.json, uploaded at their times once the channel is connected.
 //   8. Instagram (src/instagram.js): puzzle carousels (puzzle, then answer) and
 //      puzzle Reels from src/instagram.json, once INSTAGRAM_TOKEN is set.
+//   9. Fan pages (src/fanpage.js): celebrity fan Pages (Mr. Bean first) with themed puzzles and polls
+//      from src/fanposts.json, once that Page's ID and token are set (MRBEAN_PAGE_ID, MRBEAN_PAGE_TOKEN).
 //
 // To pause posting: in the SOCIAL KV namespace, set the key PAUSED to 1.
 // Delete the key (or set it to 0) to resume.
@@ -32,6 +34,7 @@ import { youtubeRoute, youtubeDue, youtubeStatus } from "./youtube.js";
 import { instagramDue, instagramStatus } from "./instagram.js";
 import { printablesRoute, PRINTABLES_HOST } from "./printables.js";
 import { splitLink, commentLink, restoreCaption } from "./fblink.js";
+import { fanpageDue, fanpageStatus } from "./fanpage.js";
 
 const GRAPH = "https://graph.facebook.com/v26.0";
 const SITE = "https://bgameworld.com";
@@ -64,7 +67,7 @@ export default {
 
   async scheduled(event, env, ctx) {
     const now = Date.now();
-    ctx.waitUntil(Promise.all([postDue(env, now), tiktokDue(env, now), reelsDue(env, now), pinterestDue(env, now), youtubeDue(env, now), instagramDue(env, now)]));
+    ctx.waitUntil(Promise.all([postDue(env, now), tiktokDue(env, now), reelsDue(env, now), pinterestDue(env, now), youtubeDue(env, now), instagramDue(env, now), fanpageDue(env, now)]));
   },
 };
 
@@ -161,6 +164,7 @@ async function status(env, url) {
   out.tiktok = await tiktokStatus(env, now);
   out.youtube = await youtubeStatus(env, now, span);
   out.instagram = await instagramStatus(env, now, span);
+  out.fanpages = await fanpageStatus(env, now, span);
   return new Response(JSON.stringify(out, null, 2), {
     headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" },
   });

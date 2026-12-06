@@ -14,6 +14,7 @@
   //   PINTEREST_APP_ID, PINTEREST_APP_SECRET, PINTEREST_SETUP_KEY  (see src/pinterest.js)
   //   YOUTUBE_CLIENT_ID, YOUTUBE_CLIENT_SECRET, YOUTUBE_SETUP_KEY  (see src/youtube.js)
   //   INSTAGRAM_TOKEN  60-day token from the Meta app dashboard; refreshed automatically (see src/instagram.js)
+  //   MRBEAN_PAGE_ID, MRBEAN_PAGE_TOKEN  the Mr. Bean fan Page and its never-expiring Page token (see src/fanpage.js)
   //
   // Build step (run by Cloudflare before deploy): none.
   // Deploy step: `npx wrangler deploy`

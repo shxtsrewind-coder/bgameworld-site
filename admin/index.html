@@ -418,6 +418,8 @@ img.thumb{width:40px;height:40px;border-radius:9px;object-fit:cover;background:#
         next:null,until:null,errors:vids.filter(function(v){return v.last_error}),missed:0,authError:s.pinterest.auth_error,
         note:(s.pinterest.mode&&s.pinterest.mode!=="production"?"Test mode until Pinterest approves Standard access. ":"")+(function(n){return n?n+" video"+(n>1?"s":"")+" waiting":""})(vids.filter(function(v){return v.state==="queued"}).length)})}
     if(s.tiktok)summarise("tiktok","TikTok drafts",s.tiktok.posts,{on:s.tiktok.connected,paused:s.tiktok.paused,until:null,authError:s.tiktok.auth_error,note:s.tiktok.connected?"":"Not connected (on hold)"});
+    Object.keys(s.fanpages||{}).forEach(function(k){var f=s.fanpages[k];
+      summarise("fan-"+k,f.name,f.posts,{on:f.configured,paused:f.paused,until:f.scheduled_until,note:f.configured?"Themed puzzles and polls; puzzle links in the first comment":"Not connected yet: add its Page ID and token in Cloudflare"})});
     return out}
   function daysLeft(until){if(!until)return null;var u=String(until).slice(0,10),t=new Date().toISOString().slice(0,10);return Math.round((Date.parse(u+"T00:00:00Z")-Date.parse(t+"T00:00:00Z"))/864e5)}
   function alerts(){
@@ -433,7 +435,9 @@ img.thumb{width:40px;height:40px;border-radius:9px;object-fit:cover;background:#
       if(c.missed)a.push(["warn","&#9888;","<b>"+esc(c.name)+"</b>: "+c.missed+" post"+(c.missed>1?"s were":" was")+" missed in the last two days."]);
     });
     // Facebook links go in the Page's first comment; if Facebook refuses, the link goes back in the caption (src/fblink.js).
-    if(social){var fbc=(social.posts||[]).concat((social.reels&&social.reels.reels)||[]).filter(function(x){return x.facebook&&x.facebook.comment_error});
+    if(social){var fbc=(social.posts||[]).concat((social.reels&&social.reels.reels)||[]);
+      Object.keys(social.fanpages||{}).forEach(function(k){fbc=fbc.concat(social.fanpages[k].posts||[])});
+      fbc=fbc.filter(function(x){return x.facebook&&x.facebook.comment_error});
       if(fbc.length){var ce=fbc[fbc.length-1].facebook.comment_error;
         a.push(["bad","&#128172;","<b>Facebook won't let the Page comment the game link</b> on "+fbc.length+" recent post"+(fbc.length>1?"s":"")+" ("+esc(String(ce.message||"").slice(0,120))+"). Photo posts got the link back in their caption instead. Ask Claude to fix the Facebook permission."])}}
     if(adScan)adScan.pages.forEach(function(p){p.slots.forEach(function(s){if(!s.ok)a.push(["warn","&#128176;","An ad space on <b>"+esc(p.label)+"</b> isn't set up yet (it still has a placeholder ID), so it can't show ads. <a href=\"#ads\">See Advertisements</a>"])})});

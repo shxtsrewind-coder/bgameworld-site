@@ -22,6 +22,9 @@ Needs Python 3 with playwright, numpy and Pillow, plus Node 22+ (it runs Scrambl
   account: PDFs, pages and Pins under printables/, served at printables.bgameworld.com by src/printables.js,
   Pins scheduled in src/printpins.json and published from printables.bgameworld.com/feed/<board>.xml.
 - `challenge.py`: the Daily Seven posts, e.g. `python3 challenge.py 2026-11-27 2026-12-10`.
+- `fanpage.py`: the Mr. Bean fan page: 2 Mr. Bean-themed puzzles and 1 picture poll a day (no Mr. Bean pictures or
+  clips), images in social/fan/, schedule in src/fanposts.json, posted by src/fanpage.js. Facebook links always go in
+  the Page's first comment, never in the post (src/fblink.js).
 
 Outputs: `social/fb/<id>.png` (1080x1350), `social/pin/<id>.jpg` (1000x1500), `a/<id>/index.html`,
 and new rows in `src/posts.json` and `src/pins.json`.

@@ -208,7 +208,7 @@ h1{{margin:0;font:700 46px/1.02 "Zilla Slab",serif;letter-spacing:-.02em}}
 def post_html(p, kind="fb", cta=None, cls="", css=""):
     """kind sets the size (fb 4:5, pin 2:3); cta, cls and css let other platforms reuse the card (instagram.py)."""
     g = game(p["game"])
-    cta = cta or ("Play free: link in the post" if kind == "fb" else "Tap to play free")
+    cta = cta or ("Play free: link in the comments" if kind == "fb" else "Tap to play free")  # Facebook links go in the first comment
     zoom = p.get("zoom", 1)
     return f"""<!doctype html><html><head><meta charset="utf-8"><style>{FONT}{VIS_CSS}{POST_CSS}{css}</style></head><body>
 <div class="post {kind} {cls}" style="--tile:{g['color']}">
