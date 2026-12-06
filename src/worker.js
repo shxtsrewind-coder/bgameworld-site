@@ -31,6 +31,7 @@ import { pinterestRoute, pinterestDue, pinterestStatus } from "./pinterest.js";
 import { youtubeRoute, youtubeDue, youtubeStatus } from "./youtube.js";
 import { instagramDue, instagramStatus } from "./instagram.js";
 import { printablesRoute, PRINTABLES_HOST } from "./printables.js";
+import { splitLink, commentLink, restoreCaption } from "./fblink.js";
 
 const GRAPH = "https://graph.facebook.com/v26.0";
 const SITE = "https://bgameworld.com";
@@ -81,20 +82,28 @@ async function postDue(env, now) {
     await env.SOCIAL.put(key, "posting", { expirationTtl: 3600 });
 
     try {
+      // The link goes in the Page's first comment, not the caption (src/fblink.js says why).
+      const full = tagLinks(p.caption, "fb");
+      const { caption, link } = splitLink(full);
       const body = new URLSearchParams({
         url: `${SITE}/social/fb/${p.id}.png`,
-        message: tagLinks(p.caption, "fb"),
+        message: caption,
         access_token: env.FB_PAGE_TOKEN,
       });
       const res = await fetch(`${GRAPH}/${env.FB_PAGE_ID}/photos`, { method: "POST", body });
       const data = await res.json().catch(() => ({}));
 
       if (res.ok && (data.post_id || data.id)) {
-        await env.SOCIAL.put(key, JSON.stringify({
-          post_id: data.post_id || data.id,
-          posted_at: new Date().toISOString(),
-        }));
+        const postId = data.post_id || data.id;
+        const rec = { post_id: postId, posted_at: new Date().toISOString() };
+        await env.SOCIAL.put(key, JSON.stringify(rec));
         await env.SOCIAL.delete(`err:${p.id}`);
+        if (link) {
+          Object.assign(rec, await commentLink(postId, link, env.FB_PAGE_TOKEN));
+          // Never leave a post without a way to the game: if the comment failed, the link goes back in the caption.
+          if (rec.comment_error) Object.assign(rec, await restoreCaption(postId, full, env.FB_PAGE_TOKEN));
+          await env.SOCIAL.put(key, JSON.stringify(rec));
+        }
       } else {
         // Release the claim so the next run retries (inside the 6-hour window).
         await env.SOCIAL.delete(key);

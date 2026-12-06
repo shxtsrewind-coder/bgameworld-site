@@ -432,6 +432,10 @@ img.thumb{width:40px;height:40px;border-radius:9px;object-fit:cover;background:#
       if(c.errors.length)a.push(["bad","&#9888;","<b>"+esc(c.name)+"</b>: "+c.errors.length+" recent post"+(c.errors.length>1?"s":"")+" failed. Latest: "+esc(String((c.errors[c.errors.length-1].last_error||{}).message||(c.errors[c.errors.length-1].last_error||{}).error||"error").slice(0,140))]);
       if(c.missed)a.push(["warn","&#9888;","<b>"+esc(c.name)+"</b>: "+c.missed+" post"+(c.missed>1?"s were":" was")+" missed in the last two days."]);
     });
+    // Facebook links go in the Page's first comment; if Facebook refuses, the link goes back in the caption (src/fblink.js).
+    if(social){var fbc=(social.posts||[]).concat((social.reels&&social.reels.reels)||[]).filter(function(x){return x.facebook&&x.facebook.comment_error});
+      if(fbc.length){var ce=fbc[fbc.length-1].facebook.comment_error;
+        a.push(["bad","&#128172;","<b>Facebook won't let the Page comment the game link</b> on "+fbc.length+" recent post"+(fbc.length>1?"s":"")+" ("+esc(String(ce.message||"").slice(0,120))+"). Photo posts got the link back in their caption instead. Ask Claude to fix the Facebook permission."])}}
     if(adScan)adScan.pages.forEach(function(p){p.slots.forEach(function(s){if(!s.ok)a.push(["warn","&#128176;","An ad space on <b>"+esc(p.label)+"</b> isn't set up yet (it still has a placeholder ID), so it can't show ads. <a href=\"#ads\">See Advertisements</a>"])})});
     var S=data.signups;if(S&&S.steps&&S.steps.send_failed)a.push(["warn","&#9993;","<b>"+fmt(S.steps.send_failed)+"</b> sign-up email"+(S.steps.send_failed>1?"s":"")+" couldn't be sent (email limit). Sending from your own domain fixes this. <a href=\"#settings\">See Settings</a>"]);
     return a}

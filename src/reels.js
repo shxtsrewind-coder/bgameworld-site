@@ -12,6 +12,7 @@
 //
 // Schedule and captions: src/reels.json. Pause Reels only: KV key REELS_PAUSED = 1.
 import reels from "./reels.json";
+import { splitLink, commentLink } from "./fblink.js";
 
 const GRAPH = "https://graph.facebook.com/v26.0";
 const RUPLOAD = "https://rupload.facebook.com/video-upload/v26.0";
@@ -31,9 +32,10 @@ export async function reelsDue(env, now) {
     const key = `rl:${r.id}`;
     let rec = JSON.parse((await env.SOCIAL.get(key)) || "null");
 
-    // Follow up on Reels published in the last day, for the status page.
+    // Follow up on Reels published in the last day: status for the status page, and the link comment
+    // (Facebook may refuse comments until the Reel has finished processing, so it's tried again).
     if (rec && rec.stage === "published") {
-      if (!rec.final && now - at <= 24 * 60 * 60 * 1000) await followUp(env, key, rec, token, now);
+      if ((!rec.final || needsComment(r, rec)) && now - at <= 24 * 60 * 60 * 1000) await followUp(env, key, rec, token, now, r);
       continue;
     }
     if (at > now || now - at > WINDOW_MS) continue;
@@ -58,12 +60,16 @@ export async function reelsDue(env, now) {
         rec = { stage: "uploaded", video_id: s.data.video_id, t: now };
         await env.SOCIAL.put(key, JSON.stringify(rec));
       }
+      // The link goes in the Page's first comment (src/fblink.js): links in a Reel's description can't be tapped.
+      const { caption } = splitLink(tagLinks(r.caption, r.id));
       const f = await post(`${GRAPH}/${env.FB_PAGE_ID}/video_reels`, {
-        access_token: token, video_id: rec.video_id, upload_phase: "finish", video_state: "PUBLISHED", description: r.caption,
+        access_token: token, video_id: rec.video_id, upload_phase: "finish", video_state: "PUBLISHED", description: caption,
       });
       if (f.data.success) {
-        await env.SOCIAL.put(key, JSON.stringify({ stage: "published", video_id: rec.video_id, published_at: new Date(now).toISOString(), post_id: f.data.post_id }));
+        const done = { stage: "published", video_id: rec.video_id, published_at: new Date(now).toISOString(), post_id: f.data.post_id };
+        await env.SOCIAL.put(key, JSON.stringify(done));
         await env.SOCIAL.delete(`rlerr:${r.id}`);
+        await addComment(env, key, done, token, r);
       } else {
         await fail(env, r.id, "finish", f, now);   // stays "uploaded"; the next run tries to publish again
       }
@@ -74,7 +80,27 @@ export async function reelsDue(env, now) {
   }
 }
 
-async function followUp(env, key, rec, token, now) {
+// Tag the Reel's links so the admin page can count visits per Reel (Traffic, "Pins and posts").
+function tagLinks(text, id) {
+  const tag = `utm_source=facebook&utm_medium=social&utm_campaign=reel&utm_content=${encodeURIComponent(id || "reel")}`;
+  return String(text).replace(/https:\/\/([a-z0-9-]+\.)?bgameworld\.com[^\s]*/g, (u) => (u.includes("?") ? u : `${u.replace(/\/?$/, "/")}?${tag}`));
+}
+const COMMENT_TRIES = 4;
+function needsComment(r, rec) {
+  return !rec.comment_id && (rec.comment_tries || 0) < COMMENT_TRIES && !!splitLink(r.caption).link;
+}
+async function addComment(env, key, rec, token, r) {
+  const { link } = splitLink(tagLinks(r.caption, r.id));
+  if (!link || rec.comment_id) return;
+  const c = await commentLink(rec.video_id, link, token);
+  rec.comment_tries = (rec.comment_tries || 0) + 1;
+  if (c.comment_id) { rec.comment_id = c.comment_id; delete rec.comment_error; } else rec.comment_error = c.comment_error;
+  await env.SOCIAL.put(key, JSON.stringify(rec));
+}
+
+async function followUp(env, key, rec, token, now, r) {
+  if (r && needsComment(r, rec)) await addComment(env, key, rec, token, r);
+  if (rec.final) return;
   const res = await fetch(`${GRAPH}/${rec.video_id}?fields=status&access_token=${encodeURIComponent(token)}`);
   const d = await res.json().catch(() => ({}));
   if (!d.status) return;
@@ -116,7 +142,8 @@ export async function reelsStatus(env, now, span = 2 * 86400000) {
     const row = { id: r.id, at: r.at, state };
     if (r.level) row.level = r.level;
     if (r.title) row.title = r.title;
-    if (rec && rec.stage === "published") row.facebook = { video_id: rec.video_id, published_at: rec.published_at, video_status: rec.video_status, publish_status: rec.publish_status, processing_error: rec.processing_error };
+    if (rec && rec.stage === "published") row.facebook = { video_id: rec.video_id, published_at: rec.published_at, video_status: rec.video_status, publish_status: rec.publish_status, processing_error: rec.processing_error,
+      comment_id: rec.comment_id, comment_error: rec.comment_error };
     if (err) row.last_error = JSON.parse(err);
     out.reels.push(row);
   }
