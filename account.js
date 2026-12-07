@@ -10,6 +10,10 @@
       event), suggest other games (favourites and today's Daily Challenge first).
    3. Someone who started signing up but never finished finds their email already
       filled in, wherever they're asked next, so a fresh code is one tap away.
+   4. The daily puzzle email: first-time guests are offered "a new puzzle every day" by email
+      (joining is how they confirm the address); other sign-up boxes have an opt-in tick box,
+      and members get a one-tap "turn it on" on the finish card. Sent by the site's Worker
+      (src/dailymail.js); bgw_set_daily_email turns it on or off.
    Every step of signing up is counted for the admin page (log_signup_step).
    Pages can use window.bgwAccount.join(element, options) to show the same form. */
 (function () {
@@ -135,13 +139,15 @@
     ".join .row{display:flex;gap:14px;flex-wrap:wrap;margin-top:8px}" +
     ".join .row button{border:0;background:none;padding:4px 0;font:inherit;font-size:13.5px;color:#5b6170;text-decoration:underline;cursor:pointer}" +
     ".join .fine{font-size:12.5px;color:#6f6a7c;margin:8px 0 0}" +
+    ".join label.opt{display:flex;align-items:center;gap:9px;margin:10px 0 0;font-size:14px;color:#3f2a66;cursor:pointer;line-height:1.3}" +
+    ".join label.opt input{flex:none;width:20px;height:20px;min-width:0;padding:0;margin:0;border:0;border-radius:4px;background:none;-webkit-appearance:checkbox;appearance:auto;accent-color:#7c3aed;color-scheme:light}" +
     ".join .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}" +
     ".join.bar{padding:0;background:none;border:0}" +
     ".join .jbar{display:flex;align-items:center;gap:12px;width:100%;text-align:left;font:inherit;font-size:14px;color:#3f2a66;background:linear-gradient(160deg,#f7f1ff,#fdf1f8);border:1.5px solid #e6d6fb;border-radius:16px;padding:12px 14px;cursor:pointer}" +
     ".join .jbar b{color:#6d28d9}.join .jbar span{flex:1}.join .jbar i{font-style:normal;font-size:22px;color:#6d28d9}" +
     "@media (prefers-color-scheme:dark){.join,.join .jbar{background:linear-gradient(160deg,#2a1745,#33193d);border-color:#4b2f6e}.join h3{color:#f5f0fc}" +
     ".join p.why,.join .jbar{color:#d9cdee}.join .jbar b,.join .jbar i{color:#d8b4fe}.join ul.perk li{background:#1d1229;border-color:#4b2f6e;color:#e9d8ff}" +
-    ".join input{background:#120b1c;color:#f5f0fc;border-color:#5a4580}.join .msg,.join .row button,.join .fine{color:#b9acd0}.join .msg.err{color:#ff9b93}.join .msg.ok{color:#5be49b}}";
+    ".join input{background:#120b1c;color:#f5f0fc;border-color:#5a4580}.join label.opt{color:#e9d8ff}.join label.opt input{color-scheme:dark}.join .msg,.join .row button,.join .fine{color:#b9acd0}.join .msg.err{color:#ff9b93}.join .msg.ok{color:#5be49b}}";
   var CSS = ":host{all:initial}" +
     "*{box-sizing:border-box}" +
     ".back{position:fixed;inset:0;z-index:2147483000;background:rgba(12,6,22,.62);display:flex;align-items:center;justify-content:center;padding:16px;font:15px/1.45 system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;color:#15171a;animation:fade .2s ease-out}" +
@@ -196,9 +202,11 @@
 
   // Draws the steps into `box` (an element whose root has JOIN_CSS).
   // o: place (for the funnel), title, why (trusted HTML), email, mode ("signup"/"login"),
-  //    bar (start as a one-line button), barText (trusted HTML), name (the guest's current name), onDone(name)
+  //    bar (start as a one-line button), barText (trusted HTML), name (the guest's current name), onDone(name),
+  //    daily (offer the daily puzzle email: joining confirms the address and turns it on; otherwise it's a tick box)
   function joinBox(box, o) {
     var place = o.place || "card", mode = o.mode === "login" ? "login" : "signup", email = o.email || "", sentAt = 0;
+    var daily = !!o.daily, wantDaily = daily, subOk = null;
     box.classList.add("join");
     function q(sel) { return box.querySelector(sel); }
     function say(text, kind) { var m = q(".msg"); if (m) { m.textContent = text || ""; m.className = "msg" + (kind ? " " + kind : ""); } }
@@ -206,23 +214,31 @@
 
     function bar() {
       box.classList.add("bar");
-      box.innerHTML = "<button type='button' class='jbar'><span>" + (o.barText || "<b>Join free:</b> keep your streak, collect badges and get on the leaderboards") +
+      box.innerHTML = "<button type='button' class='jbar'><span>" + (o.barText || (daily ? "<b>Free:</b> a new puzzle in your inbox every day"
+          : "<b>Join free:</b> keep your streak, collect badges and get on the leaderboards")) +
         "</span><i aria-hidden='true'>&rsaquo;</i></button>";
       q(".jbar").onclick = function () { logStep("opened", place); box.classList.remove("bar"); askEmail(); var i = q("input"); if (i) i.focus(); };
     }
     function askEmail(note) {
       var up = mode === "signup";
-      box.innerHTML = (up
+      box.innerHTML = (up && daily
+          ? "<h3>" + esc(o.title || "Get a new puzzle every day") + "</h3><p class='why'>" + (o.why ||
+              "One short email a day with today's word ladder and the day's games. Free, and you can unsubscribe in one tap.") + "</p>"
+          : up
           ? "<h3>" + esc(o.title || "Join BGameWorld free") + "</h3>" + (o.why ? "<p class='why'>" + o.why + "</p>" : "") +
             (o.compact ? "" : "<ul class='perk'>" + PERKS.map(function (p) { return "<li>" + esc(p) + "</li>"; }).join("") + "</ul>")
           : "<h3>Log in to BGameWorld</h3><p class='why'>We'll email you a 6-digit code. No password needed.</p>") +
         "<form novalidate><label class='sr' for='bgwJoinEmail'>Email</label>" +
         "<input id='bgwJoinEmail' type='email' inputmode='email' autocomplete='email' autocapitalize='off' spellcheck='false' placeholder='Your email' value='" + esc(email) + "'>" +
-        "<button class='go' type='submit'>" + (up ? (o.compact ? "Join free" : "Get my code") : "Email me a code") + "</button></form>" +
+        "<button class='go' type='submit'>" + (up ? (daily ? "Get the daily puzzle" : o.compact ? "Join free" : "Get my code") : "Email me a code") + "</button></form>" +
+        (up && !daily ? "<label class='opt'><input type='checkbox' data-daily" + (wantDaily ? " checked" : "") + "> Also email me a new puzzle every day</label>" : "") +
         "<p class='msg' role='status' aria-live='polite'></p>" +
         "<div class='row'><button type='button' data-switch>" + (up ? "Already a member? Log in" : "New here? Join free") + "</button></div>" +
-        (up && !o.compact ? "<p class='fine'>Free, no password. Every game you've played stays with you.</p>" : "");
+        (up && daily ? "<p class='fine'>We'll email you a 6-digit code to confirm it's you. No password.</p>"
+          : up && !o.compact ? "<p class='fine'>Free, no password. Every game you've played stays with you.</p>" : "");
       if (note) say(note.t, note.k);
+      var cb = q("[data-daily]");
+      if (cb) cb.onchange = function () { wantDaily = cb.checked; };
       q("form").onsubmit = function (e) { e.preventDefault(); sendCode(q("input").value.trim(), false); };
       q("[data-switch]").onclick = function () { mode = up ? "login" : "signup"; email = q("input").value.trim(); askEmail(); };
     }
@@ -282,8 +298,10 @@
           writeSession(r.j);
           logStep(mode === "login" ? "logged_in" : "joined", place);
           try { window.dispatchEvent(new CustomEvent("bgw:joined", { detail: { mode: mode } })); } catch (e) { /* old browser */ }
-          if (mode === "login") return status().then(function (st) { done(st && st.name); });
-          return status().then(function (st) { askName(st && st.name); });
+          return subscribe().then(function () {
+            if (mode === "login") return status().then(function (st) { done(st && st.name); });
+            return status().then(function (st) { askName(st && st.name); });
+          });
         }
         logStep("code_wrong", place);
         say(r.status === 403 || /expired|invalid/i.test(errText(r))
@@ -291,10 +309,23 @@
           : friendly(r), "err");
       });
     }
+    // Turns on the daily email if they asked for it. subOk: true (on), false (asked, but it failed), null (not asked).
+    function subscribe() {
+      if (!wantDaily) return Promise.resolve(null);
+      return rpc("bgw_set_daily_email", { p_on: true, p_place: place }).then(function (r) {
+        subOk = !!(r && r.on);
+        if (subOk) logStep("subscribed", place);
+        return subOk;
+      });
+    }
+    var SUB_FAIL = "<p class='msg err'>We couldn't switch on the daily email just now. You can turn it on from your profile.</p>";
     function askName(have) {
       var name = have || o.name || suggestName();
       if (!have) rpc("bgw_set_display_name", { p_display_name: name }); // a name straight away; they can change it here
-      box.innerHTML = "<h3>You're in! &#127881;</h3><p class='why'>This is the name other players see on the leaderboards. Change it if you like.</p>" +
+      box.innerHTML = (subOk
+          ? "<h3>You're on the list! &#127881;</h3><p class='why'>Your first puzzle email arrives tomorrow. You're a BGameWorld member now too: this is the name other players see on the leaderboards.</p>"
+          : "<h3>You're in! &#127881;</h3><p class='why'>This is the name other players see on the leaderboards. Change it if you like.</p>") +
+        (subOk === false ? SUB_FAIL : "") +
         "<form novalidate><label class='sr' for='bgwJoinName'>Leaderboard name</label>" +
         "<input id='bgwJoinName' maxlength='20' autocomplete='nickname' spellcheck='false' value='" + esc(name) + "'>" +
         "<button class='go' type='submit'>Save</button></form><p class='msg' role='status' aria-live='polite'></p>";
@@ -312,8 +343,12 @@
       };
     }
     function done(name) {
-      box.innerHTML = "<h3>Welcome to BGameWorld" + (name ? ", " + esc(name) : "") + "!</h3>" +
-        "<p class='why'>Your profile, badges and leaderboard spot are ready, on every BGameWorld game.</p>" +
+      box.innerHTML = (subOk
+          ? "<h3>You're on the list" + (name ? ", " + esc(name) : "") + "!</h3>" +
+            "<p class='why'>Your first puzzle email arrives tomorrow. Your profile, badges and leaderboard spot are ready too.</p>"
+          : "<h3>Welcome to BGameWorld" + (name ? ", " + esc(name) : "") + "!</h3>" +
+            "<p class='why'>Your profile, badges and leaderboard spot are ready, on every BGameWorld game.</p>") +
+        (subOk === false ? SUB_FAIL : "") +
         "<a class='go' href='" + SITE + "/me/'>See my profile</a>";
       if (o.onDone) o.onDone(name);
     }
@@ -328,12 +363,14 @@
       // Someone who started joining before: fill in their email, unless they're already typing.
       resume: function (addr) {
         if (!untouched()) return;
-        email = addr; o.title = "Finish joining BGameWorld"; o.why = "You started signing up with this email. Get a code and you're in.";
+        email = addr; o.title = "Finish joining BGameWorld";
+        o.why = daily ? "You started signing up with this email. Get a code to finish, and your daily puzzle starts tomorrow."
+          : "You started signing up with this email. Get a code and you're in.";
         askEmail();
       },
       // A better reason once we know more about the guest (their rank, a return visit).
       retitle: function (title, why) {
-        if (!untouched() || mode !== "signup") return;
+        if (!untouched() || mode !== "signup" || daily) return;
         o.title = title; o.why = why;
         if (!box.classList.contains("bar")) askEmail();
       },
@@ -346,6 +383,7 @@
     var root = el.shadowRoot || (el.attachShadow ? el.attachShadow({ mode: "open" }) : el);
     root.innerHTML = "<style>:host{display:block}*{box-sizing:border-box}div{font:15px/1.45 system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;color:#15171a}" + JOIN_CSS + "</style><div></div>";
     o = o || {};
+    if (o.daily) o.smart = false;
     if (!registered()) whenSeen(el, function () { logStep("asked", o.place); });
     var box = joinBox(root.querySelector("div"), o);
     if (!o.email) {
@@ -430,6 +468,10 @@
     "a.next img{width:58px;height:58px;border-radius:14px;object-fit:cover;flex:none;background:#24123a}" +
     "a.next b{display:block;font-size:19px;font-weight:800}a.next small{display:block;font-size:14px;color:#6a6f7a;margin-top:2px}a.next .arr{margin-left:auto;font-size:22px;color:#2c3340}" +
     ".acts{display:flex;justify-content:center;gap:14px;margin:18px 0 16px}" +
+    ".mailme{display:flex;align-items:center;gap:12px;width:100%;text-align:left;font:inherit;background:#eef5ff;border:1.5px solid #cddff8;border-radius:16px;padding:12px 14px;margin:12px 0 0;cursor:pointer;color:#1d2a40}" +
+    ".mailme .em{font-size:24px;line-height:1}.mailme b{display:block;font-size:14.5px}.mailme small{display:block;font-size:12.5px;color:#5b6170}" +
+    ".mailme i{font-style:normal;margin-left:auto;font-weight:800;font-size:14px;color:#1d4ed8;white-space:nowrap}.mailme:disabled{cursor:default}" +
+    "@media (prefers-color-scheme:dark){.mailme{background:#16233a;border-color:#2c4266;color:#eef3fb}.mailme small{color:#a9b3c8}.mailme i{color:#93c5fd}}" +
     ".act{display:flex;flex-direction:column;align-items:center;gap:6px;background:none;border:0;padding:0;font:inherit;font-size:12.5px;color:#4a5262;text-decoration:none;cursor:pointer}" +
     ".act i{display:grid;place-items:center;width:52px;height:52px;border-radius:50%;background:#f1f2f4;font-style:normal;transition:background .15s}.act:hover i{background:#e5e7eb}.act svg{width:22px;height:22px;fill:#2c3340}" +
     ".act.on i{background:#fff1c2}.act.on svg{fill:#d97706}" +
@@ -458,12 +500,11 @@
     var firstToday = today.length <= 1;
     if (pending) return { open: true, place: "finish_pending", email: pending, title: "Finish joining BGameWorld",
       why: "You started signing up. We'll email you a code to finish." + rankLine };
-    if (past === 0 && firstToday) return { open: true, place: "finish_first", title: "Save your first win",
-      why: "Join free and your games, streak and badges are kept on every device." + rankLine };
+    if (past === 0 && firstToday) return { open: true, place: "finish_first", daily: true, title: "Get a new puzzle every day",
+      why: "Liked that? Get one short email a day with today's word ladder and the day's games. Free, and you can unsubscribe in one tap." };
     if (past >= 1 && firstToday) return { open: true, place: "finish_return", title: "Welcome back! Day " + (past + 1),
       why: "You've played on " + (past + 1) + " days. Join free so your streak and badges count." + rankLine };
-    return { open: false, place: "finish_more",
-      barText: rankLine ? "<b>Join free:</b>" + rankLine.replace(" You'd", " you'd") : null };
+    return { open: false, place: "finish_more", daily: true, barText: "<b>Free:</b> a new puzzle in your inbox every day" };
   }
 
   function playNext(e) {
@@ -472,8 +513,12 @@
     if (Date.now() - lastFinish < 10000) return; // one card per finish
     lastFinish = Date.now();
     var guest = !registered();
-    Promise.all([status(), guest ? rpc("bgw_leaderboards") : Promise.resolve(null)]).then(function (res) {
-      var st = res[0], lb = res[1];
+    Promise.all([status(), guest ? rpc("bgw_leaderboards") : rpc("bgw_daily_email_status")]).then(function (res) {
+      var st = res[0], lb = guest ? res[1] : null, mail = guest ? null : res[1];
+      // Members who haven't got the daily email: one tap to turn it on, offered at most once a day.
+      var day = new Date().toISOString().slice(0, 10);
+      var offerMail = !!(mail && mail.email && !mail.on && store("bgw-mailask") !== day);
+      if (offerMail) store("bgw-mailask", day);
       setTimeout(function () {
         if (document.querySelector('[role="dialog"][aria-modal="true"]') && !host) return; // the game's own dialog is up
         var seven = (st && st.seven) || sevenToday(), today = (st && st.today) || [], fav = (st && st.favs) || [];
@@ -490,6 +535,8 @@
           (next ? "<a class='next' href='" + next.url + "/'><img src='" + SITE + "/art/" + next.guide + "-poster.webp' alt=''>" +
             "<span><b>Play " + esc(next.name) + "</b><small>" + (MINUTES[next.art] || 3) + " min" + (inSeven ? " &middot; Daily Challenge" : "") + "</small></span><span class='arr' aria-hidden='true'>&rarr;</span></a>" : "") +
           (guest ? "<div data-join></div>" : "") +
+          (offerMail ? "<button type='button' class='mailme' data-mailme><span class='em' aria-hidden='true'>&#128236;</span>" +
+            "<span><b>Get a new puzzle by email every day</b><small>One short email. Unsubscribe in one tap.</small></span><i>Turn on</i></button>" : "") +
           "<div class='acts'>" +
             "<button type='button' class='act' data-share><i>" + ICON.share + "</i>Share</button>" +
             (guest || !current ? "" : "<button type='button' class='act" + (isFav ? " on" : "") + "' data-fav aria-pressed='" + !!isFav + "' title='Show " + esc(current.name) + " first in your menu'><i>" + ICON.star + "</i>Favourite</button>") +
@@ -508,9 +555,19 @@
             var jb = r.querySelector("[data-join]");
             if (jb && pitch) {
               logStep("asked", pitch.place);
-              joinBox(jb, { place: pitch.place, bar: !pitch.open, barText: pitch.barText, title: pitch.title, why: pitch.why,
+              joinBox(jb, { place: pitch.place, bar: !pitch.open, barText: pitch.barText, title: pitch.title, why: pitch.why, daily: pitch.daily,
                 email: pitch.email, name: st && st.name, onDone: function () { joined = true; } });
             }
+            var mb = r.querySelector("[data-mailme]");
+            if (mb) mb.onclick = function () {
+              mb.disabled = true; mb.querySelector("i").textContent = "...";
+              rpc("bgw_set_daily_email", { p_on: true, p_place: "finish_member" }).then(function (x) {
+                if (x && x.on) {
+                  logStep("subscribed", "finish_member");
+                  mb.innerHTML = "<span class='em' aria-hidden='true'>&#9989;</span><span><b>You're on the list!</b><small>Your first puzzle email arrives tomorrow.</small></span>";
+                } else { mb.disabled = false; mb.querySelector("i").textContent = "Try again"; }
+              });
+            };
             r.querySelector("[data-board]").onclick = function () {
               var el = document.getElementById("leaderboard");
               if (el) { dismiss(); el.scrollIntoView({ behavior: "smooth", block: "start" }); } else location.href = SITE + "/me/#boards";
@@ -616,15 +673,19 @@
     findJoin();
   }
   // A game can place the join form itself, e.g. on its own end screen:
-  // <div data-bgw-join data-place="ladder_link" data-title="..." data-why="..."></div>. Guests only.
+  // <div data-bgw-join data-place="ladder_link" data-offer="daily" data-title="..." data-why="..."></div>. Guests only.
+  // data-offer="daily" offers the daily puzzle email (the Pin ladder's end screen always does).
   function findJoin() {
     var els = document.querySelectorAll("[data-bgw-join]:not([data-bgw-done])");
     for (var i = 0; i < els.length; i++) {
       var el = els[i];
       el.setAttribute("data-bgw-done", "1");
       if (registered()) { el.hidden = true; continue; }
-      mountJoin(el, { place: el.getAttribute("data-place") || "inline", title: el.getAttribute("data-title") || "Nice solve! Start a streak",
-        why: esc(el.getAttribute("data-why") || "Join free with just your email: your wins count toward a streak, badges and the leaderboard. No password."),
+      var pl = el.getAttribute("data-place") || "inline", dly = el.getAttribute("data-offer") === "daily" || pl === "ladder_link";
+      mountJoin(el, { place: pl, daily: dly,
+        title: el.getAttribute("data-title") || (dly ? null : "Nice solve! Start a streak"),
+        why: el.getAttribute("data-why") ? esc(el.getAttribute("data-why")) : dly ? null
+          : "Join free with just your email: your wins count toward a streak, badges and the leaderboard. No password.",
         bar: el.getAttribute("data-bar") === "1", compact: el.getAttribute("data-compact") !== "0", smart: el.getAttribute("data-smart") !== "0" });
     }
   }

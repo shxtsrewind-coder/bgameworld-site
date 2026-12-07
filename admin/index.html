@@ -382,7 +382,7 @@ img.thumb{width:40px;height:40px;border-radius:9px;object-fit:cover;background:#
 
   // Sign-ups: each step of joining (account.js, /join/, /me/ log them with log_signup_step), people not clicks.
   var PLACES={finish_first:"After their first game ever",finish_return:"First game on a return day",finish_more:"After another game (one-line button)",
-    finish_pending:"After a game (had started joining)",ladder_link:"After a Pin's ladder (Wordezy Ladder)",reminder:"Reminder to finish joining",home_challenge:"Homepage: Daily Challenge",join_page:"Join page",profile:"Profile page"};
+    finish_pending:"After a game (had started joining)",ladder_link:"After a Pin's ladder (Wordezy Ladder)",reminder:"Reminder to finish joining",home_challenge:"Homepage: Daily Challenge",join_page:"Join page",profile:"Profile page",finish_member:"Members: finish card (email only)",email:"Unsubscribe link"};
   function signupFunnel(S){
     var st=S.steps||{},asked=st.asked||0;
     function of(n){return asked?Math.round((n||0)/asked*100)+"% of those asked":"&nbsp;"}
@@ -443,6 +443,13 @@ img.thumb{width:40px;height:40px;border-radius:9px;object-fit:cover;background:#
           [ph?ph+" photo post"+(ph>1?"s":"")+" (the link went back in the caption)":"",rl?rl+" Reel"+(rl>1?"s":"")+" (no link added)":""].filter(Boolean).join(", ")+
           ". The Page token needs the <b>pages_manage_engagement</b> permission: make a new token and replace FB_PAGE_TOKEN in Cloudflare."])}}
     if(adScan)adScan.pages.forEach(function(p){p.slots.forEach(function(s){if(!s.ok)a.push(["warn","&#128176;","An ad space on <b>"+esc(p.label)+"</b> isn't set up yet (it still has a placeholder ID), so it can't show ads. <a href=\"#ads\">See Advertisements</a>"])})});
+    var MS=data.mail,MX=social&&social.mail;
+    if(MS&&MX){var mt=(MX.days||[])[0]||{};
+      if(MS.subscribed&&!(MX.configured.resend&&MX.configured.supabase))a.push(["bad","&#128236;","<b>"+fmt(MS.subscribed)+"</b> "+(MS.subscribed>1?"people have":"person has")+" asked for the daily puzzle email, but it can't send yet: add "+
+        [MX.configured.resend?"":"<b>RESEND_API_KEY</b>",MX.configured.supabase?"":"<b>SUPABASE_SERVICE_KEY</b>"].filter(Boolean).join(" and ")+" in Cloudflare (Workers &rarr; bgameworld-site &rarr; Settings &rarr; Variables, type Secret)."]);
+      if(mt.error)a.push(["bad","&#128236;","<b>Today's puzzle email</b> hit a problem: "+esc(String(mt.error.message||"error").slice(0,160))+" It tries again every 30 minutes."]);
+      if(mt.capped)a.push(["warn","&#128236;","<b>"+fmt(mt.waiting)+"</b> subscriber"+(mt.waiting>1?"s":"")+" didn't get today's email: the daily limit ("+fmt(MX.daily_cap)+") was reached. Resend's free plan allows 100 emails a day; upgrade it, then raise MAIL_DAILY_CAP."]);
+      var ll=daysLeft(MX.ladders_until);if(ll!==null&&ll<=30)a.push(["warn","&#128236;","The daily email's ladders run out "+(ll<=0?"today":"in "+ll+" days")+". Ask Claude to run tools/mail/ladders.ts."])}
     var S=data.signups;if(S&&S.steps&&S.steps.send_failed)a.push(["warn","&#9993;","<b>"+fmt(S.steps.send_failed)+"</b> sign-up email"+(S.steps.send_failed>1?"s":"")+" couldn't be sent (email limit). Sending from your own domain fixes this. <a href=\"#settings\">See Settings</a>"]);
     return a}
   function alertsHtml(list){return list.length?'<div class="alerts">'+list.map(function(x){return '<div class="alert '+x[0]+'"><span class="ic">'+x[1]+'</span><span>'+x[2]+'</span></div>'}).join("")+'</div>':""}
@@ -531,17 +538,33 @@ img.thumb{width:40px;height:40px;border-radius:9px;object-fit:cover;background:#
     var days=(S.days||[]).slice().reverse();
     var h='<div class="kpis">'+kpi("Members",S.members_total,"+"+fmt(S.members_new)+" in the last "+Math.min(data.range_days,30)+" days")+
       kpi("Joined",(S.steps||{}).joined||0,"With the new code sign-up")+kpi("Sign-up rate",pct((S.steps||{}).joined,(S.steps||{}).asked),"Of guests asked to join")+
-      kpi("Unfinished sign-ups",S.pending||0,"Started, never finished")+'</div>';
+      kpi("Daily email",data.mail?data.mail.subscribed:"–",data.mail?"+"+fmt(data.mail.new_7d)+" in 7 days":"Subscribers")+'</div>';
     h+=card("Sign-up steps","Last "+Math.min(data.range_days,30)+" days, counted in people",signupFunnel(S));
+    h+=mailCard();
     h+=card("New members per day","Last "+Math.min(data.range_days,30)+" days",'<div class="card-body">'+chart(days,"members","new members")+'</div>');
-    h+=card("Where guests were asked","Which spot works best",table([{t:"Where they were asked"},{t:"Asked",num:1},{t:"Typed email",num:1},{t:"Got a code",num:1},{t:"Joined",num:1},{t:"Joined %",num:1}],
-      (S.places||[]).map(function(p){return '<tr>'+td(esc(PLACES[p.place]||p.place))+td(fmt(p.asked),1)+td(fmt(p.started),1)+td(fmt(p.code_sent),1)+td('<b>'+fmt(p.joined)+'</b>',1)+td(pct(p.joined,p.asked),1)+'</tr>'}),
+    h+=card("Where guests were asked","Which spot works best",table([{t:"Where they were asked"},{t:"Asked",num:1},{t:"Typed email",num:1},{t:"Got a code",num:1},{t:"Joined",num:1},{t:"Joined %",num:1},{t:"Daily email",num:1}],
+      (S.places||[]).map(function(p){return '<tr>'+td(esc(PLACES[p.place]||p.place))+td(fmt(p.asked),1)+td(fmt(p.started),1)+td(fmt(p.code_sent),1)+td('<b>'+fmt(p.joined)+'</b>',1)+td(pct(p.joined,p.asked),1)+td(fmt(p.subscribed||0),1)+'</tr>'}),
       "No sign-up steps yet. They show up as soon as guests see the sign-up box."));
     h+=card("Sign-ups by day","Newest first",table([{t:"Day"},{t:"Asked",num:1},{t:"Typed email",num:1},{t:"Got a code",num:1},{t:"Wrong code",num:1},{t:"Joined",num:1},{t:"New members",num:1}],
       (S.days||[]).map(function(r){return '<tr>'+td(esc(r.day===data.today?"Today":day(r.day)))+td(fmt(r.asked),1)+td(fmt(r.started),1)+td(fmt(r.code_sent),1)+td(fmt(r.code_wrong),1)+td(fmt(r.joined),1)+td('<b>'+fmt(r.members)+'</b>',1)+'</tr>'}),
       "No days yet."));
     h+='<p class="foot">Guests sign up with their email and a 6-digit code, inside the card after a game, on the homepage Daily Challenge, on their profile page or on the join page. <b>New members</b> also counts people who joined with the old email link.</p>';
     return h}
+
+  // The daily puzzle email (src/dailymail.js): subscribers from Supabase, sending from the Worker's status.
+  function mailCard(){
+    var M=data.mail,X=social&&social.mail;
+    if(!M)return card("Daily puzzle email","",'<div class="empty">Couldn\'t load the subscribers. Try Refresh.</div>');
+    var setup=!X?'<span class="muted">Loading&hellip;</span>':(X.configured.resend&&X.configured.supabase)?'<span class="badge good">Sending</span>'+(X.paused?' <span class="badge warn">Paused</span>':''):
+      '<span class="badge bad">Not set up</span> <span class="muted">Add '+[X.configured.resend?"":"RESEND_API_KEY",X.configured.supabase?"":"SUPABASE_SERVICE_KEY"].filter(Boolean).join(" and ")+' in Cloudflare, type Secret.</span>';
+    var rows=X?(X.days||[]).map(function(r){return '<tr>'+td(esc(r.day===data.today?"Today":day(r.day)))+td(fmt(r.sent||0),1)+td(r.error?'<span class="badge bad">'+esc(String(r.error.message||"error").slice(0,90))+'</span>':r.capped?'<span class="badge warn">'+fmt(r.waiting)+' over the limit</span>':r.done?'<span class="badge good">Done</span>':'<span class="muted">–</span>')+'</tr>'}):[];
+    var places=Object.keys(M.places||{}).sort(function(a,b){return M.places[b]-M.places[a]}).map(function(k){return esc(PLACES[k]||k)+": <b>"+fmt(M.places[k])+"</b>"}).join(" &middot; ");
+    return card("Daily puzzle email",'<a href="/api/mail/preview" target="_blank" rel="noopener">Preview today\'s email</a>',
+      '<div class="card-body"><p>'+setup+'</p><p><b>'+fmt(M.subscribed)+'</b> subscribed, '+fmt(M.unsubscribed)+' unsubscribed, '+fmt(M.sent_today)+' sent today.'+
+      (X?' Sent from '+X.hour_utc+':00 UTC, up to '+fmt(X.daily_cap)+' a day. Ladders ready until '+esc(day(X.ladders_until))+'.':'')+'</p>'+
+      (places?'<p class="muted">Where they asked for it: '+places+'</p>':'')+'</div>'+
+      (rows.length?table([{t:"Day"},{t:"Sent",num:1},{t:"Status"}],rows,""):""));
+  }
 
   function games(){
     var G=gamesBySlug();
@@ -695,7 +718,7 @@ img.thumb{width:40px;height:40px;border-radius:9px;object-fit:cover;background:#
   async function loadSocial(){
     try{var r=await fetch("/api/social/status",{cache:"no-store"});social=r.ok?await r.json():null}catch(e){social=null}
     if(!social)social={posts:[]};
-    if(current==="ads"||current==="overview")renderView();renderNav();
+    if(current==="ads"||current==="overview"||current==="registrations")renderView();renderNav();
   }
   async function scanAds(full){
     var out={pub:null,adsTxtOk:false,pages:[]};
@@ -785,7 +808,7 @@ img.thumb{width:40px;height:40px;border-radius:9px;object-fit:cover;background:#
   async function load(){
     $("aerr").textContent="";
     var days=parseInt($("range").value,10);
-    var all=await Promise.all([sb.rpc("admin_activity_overview",{p_days:days}),sb.rpc("admin_traffic_sources",{p_days:days}),sb.rpc("admin_signup_funnel",{p_days:Math.min(days,30)})]);
+    var all=await Promise.all([sb.rpc("admin_activity_overview",{p_days:days}),sb.rpc("admin_traffic_sources",{p_days:days}),sb.rpc("admin_signup_funnel",{p_days:Math.min(days,30)}),sb.rpc("admin_mail_stats")]);
     var r=all[0];
     if(r.error){
       $("view").innerHTML="";
@@ -795,6 +818,7 @@ img.thumb{width:40px;height:40px;border-radius:9px;object-fit:cover;background:#
     var d=r.data;
     d.traffic=all[1].error?null:all[1].data;
     d.signups=all[2].error?null:all[2].data;
+    d.mail=all[3].error?null:all[3].data;
     // Never show a silent 0: say which part didn't load and why.
     var failed=[[all[1],"Visits and traffic"],[all[2],"Sign-ups"]].filter(function(x){return x[0].error}).map(function(x){return x[1]+" couldn't load ("+x[0].error.message+")"});
     $("aerr").textContent=failed.length?failed.join(". ")+". Press Refresh to try again.":"";

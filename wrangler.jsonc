@@ -15,6 +15,8 @@
   //   YOUTUBE_CLIENT_ID, YOUTUBE_CLIENT_SECRET, YOUTUBE_SETUP_KEY  (see src/youtube.js)
   //   INSTAGRAM_TOKEN  60-day token from the Meta app dashboard; refreshed automatically (see src/instagram.js)
   //   MRBEAN_PAGE_ID, MRBEAN_PAGE_TOKEN  the Mr. Bean fan Page and its never-expiring Page token (see src/fanpage.js)
+  //   RESEND_API_KEY  Resend API key (sending access, mail.bgameworld.com) for the daily puzzle email (see src/dailymail.js)
+  //   SUPABASE_SERVICE_KEY  the Supabase secret (service_role) key, so the daily email can read who asked for it
   //
   // Build step (run by Cloudflare before deploy): none.
   // Deploy step: `npx wrangler deploy`

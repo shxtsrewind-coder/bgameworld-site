@@ -107,6 +107,10 @@ input.field:focus{outline:3px solid var(--focus);outline-offset:1px;border-color
 /* account */
 .acct p{margin:0 0 10px;color:var(--ink-2)}
 .acct .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px}
+.mailpref{margin:4px 0 18px;padding:14px 16px;border:1.5px solid #d9d4c7;border-radius:12px;background:#fff}
+.mailpref label{display:flex;gap:12px;align-items:flex-start;cursor:pointer}
+.mailpref input{flex:none;width:22px;height:22px;margin:2px 0 0;accent-color:#1f7a4d}
+.mailpref b{display:block;font-size:16px;color:var(--ink)}.mailpref small{display:block;font-size:14px;color:var(--ink-2);margin-top:2px}
 footer{border-top:1px solid var(--rule);margin-top:56px;padding-top:20px;color:var(--ink-3);font-size:15px}
 footer a{color:var(--ink);text-underline-offset:3px}
 .loading{color:var(--ink-3)}
@@ -177,6 +181,10 @@ footer a{color:var(--ink);text-underline-offset:3px}
   <section class="acct" id="acct" aria-labelledby="acctTitle" hidden>
     <h2 id="acctTitle">Your account</h2>
     <p id="acctEmail"></p>
+    <div class="mailpref" id="email">
+      <label><input type="checkbox" id="mailOn"><span><b>Daily puzzle email</b><small>A new puzzle in your inbox every day: today's word ladder and the day's games. Unsubscribe any time.</small></span></label>
+      <p class="msg" id="mailMsg" role="status" aria-live="polite"></p>
+    </div>
     <p>You log in with a code we email you. You can also set a password if you like.</p>
     <form class="edit" id="pwForm" novalidate>
       <input class="field" id="pwInput" type="password" autocomplete="new-password" placeholder="New password (6+ characters)" aria-label="New password">
@@ -387,6 +395,19 @@ footer a{color:var(--ink);text-underline-offset:3px}
     if (!error) $("pwInput").value = "";
   };
   $("signOut").onclick = async () => { await sb.auth.signOut(); location.href = "/"; };
+  // daily puzzle email (src/dailymail.js sends it)
+  async function drawMail() {
+    const { data } = await sb.rpc("bgw_daily_email_status");
+    $("mailOn").checked = !!(data && data.on);
+  }
+  $("mailOn").onchange = async () => {
+    const on = $("mailOn").checked, m = $("mailMsg");
+    m.className = "msg"; m.textContent = "Saving...";
+    const { data, error } = await sb.rpc("bgw_set_daily_email", { p_on: on, p_place: "profile" });
+    if (error || !data) { $("mailOn").checked = !on; m.className = "msg err"; m.textContent = "Couldn't save that. Please try again."; return; }
+    if (on) sb.rpc("log_signup_step", { p_step: "subscribed", p_place: "profile", p_site: location.hostname });
+    m.className = "msg ok"; m.textContent = on ? "On. Your first puzzle email arrives tomorrow." : "Off. You won't get the daily email any more.";
+  };
 
   function mountJoin() {
     if (member || $("joinHere").dataset.done) return;
@@ -411,7 +432,9 @@ footer a{color:var(--ink);text-underline-offset:3px}
     boards = b; today = t;
     drawWho(user); drawPitch(); drawBadges(); drawGames(); drawBoard();
     if (!member) { if (window.bgwAccount) mountJoin(); else window.addEventListener("bgw:account-ready", mountJoin, { once: true }); }
+    if (member) drawMail();
     if (location.hash === "#boards") $("boards").scrollIntoView();
+    if (location.hash === "#email" && member) $("email").scrollIntoView({ block: "center" });
   }
   load();
 })();

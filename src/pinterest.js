@@ -201,6 +201,25 @@ async function accessToken(env, now) {
   return d.access_token;
 }
 
+// ---------------------------------------------------------------- the profile, for "Follow on Pinterest" buttons
+// KV key PINTEREST_PROFILE (a username or a full pinterest.com address) overrides it; otherwise the
+// connected account's username, looked up once a week.
+export async function pinterestProfileUrl(env, now) {
+  const set = (await env.SOCIAL.get("PINTEREST_PROFILE")) || "";
+  if (set) return /^https:\/\/([a-z]+\.)?pinterest\.[a-z.]+\//.test(set) ? set : `https://www.pinterest.com/${encodeURIComponent(set.replace(/^@/, ""))}/`;
+  const cached = await env.SOCIAL.get("pi:profile");
+  if (cached) return cached;
+  if (!configured(env)) return null;
+  const token = await accessToken(env, now).catch(() => null);
+  if (!token) return null;
+  const r = await fetch(`${api(env)}/user_account`, { headers: { authorization: `Bearer ${token}` } }).catch(() => null);
+  const d = r && r.ok ? await r.json().catch(() => null) : null;
+  if (!d || !d.username) return null;
+  const url = `https://www.pinterest.com/${encodeURIComponent(d.username)}/`;
+  await env.SOCIAL.put("pi:profile", url, { expirationTtl: 7 * 86400 });
+  return url;
+}
+
 // ---------------------------------------------------------------- status (no tokens)
 export async function pinterestStatus(env) {
   const out = { configured: configured(env), mode: mode(env), connected: false, paused: (await env.SOCIAL.get("PINTEREST_PAUSED")) === "1", videos: [] };
