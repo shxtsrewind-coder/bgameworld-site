@@ -21,10 +21,11 @@ body{margin:0;background:var(--paper);color:var(--ink);font:400 17px/1.65 var(--
 ::selection{background:#F5C54A;color:var(--ink)}
 :focus-visible{outline:3px solid var(--focus);outline-offset:3px}
 main{max-width:720px;margin:0 auto;padding:28px 20px 72px}
-.top{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:40px;padding-bottom:16px;border-bottom:1px solid var(--rule)}
+.top{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px 16px;margin-bottom:36px;padding-bottom:16px;border-bottom:1px solid var(--rule)}
 .top img{width:120px;height:auto;display:block}
-.top a.home{color:var(--ink);font-size:15px;font-weight:600;text-decoration:none}
-.top a.home:hover{text-decoration:underline;text-underline-offset:4px}
+.top nav{display:flex;flex-wrap:wrap;gap:4px 18px}
+.top nav a{color:var(--ink);font-size:15px;font-weight:600;text-decoration:none}
+.top nav a:hover,.top nav a[aria-current]{text-decoration:underline;text-underline-offset:4px}
 h1{font:700 clamp(40px,9vw,60px)/1 var(--slab);letter-spacing:-.02em;margin:0 0 12px}
 .updated{color:var(--ink-3);font-size:15px;margin:0 0 32px;padding-bottom:20px;border-bottom:3px solid var(--ink)}
 h2{font:700 24px/1.2 var(--slab);color:var(--ink);margin:44px 0 12px;scroll-margin-top:24px}
@@ -36,7 +37,9 @@ strong{color:var(--ink);font-weight:600}
 a{color:var(--ink);text-underline-offset:3px}
 .box{border:1px solid var(--rule);border-radius:12px;padding:18px 20px;background:var(--paper-2);margin:0 0 14px}
 .box p:last-child{margin-bottom:0}
-footer{border-top:1px solid var(--rule);margin-top:56px;padding-top:20px;color:var(--ink-3);font-size:15px}
+footer{border-top:1px solid var(--rule);margin-top:56px;padding-top:20px;color:var(--ink-3);font-size:15px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 20px}
+footer nav{display:flex;flex-wrap:wrap;gap:4px 16px}
+footer a{color:var(--ink-3)}
 </style>
 <script src="/visit.js" defer></script>
 </head>
@@ -44,18 +47,18 @@ footer{border-top:1px solid var(--rule);margin-top:56px;padding-top:20px;color:v
 <main>
   <div class="top">
     <a href="/" aria-label="BGameWorld home"><img src="/logo.webp" alt="BGameWorld" width="602" height="348"></a>
-    <a class="home" href="/">&larr; Back to the games</a>
+    <nav aria-label="Site"><a href="/">Games</a><a href="/games/">Guides</a><a href="/tips/">Tips</a><a href="/about/">About</a><a href="/contact/">Contact</a></nav>
   </div>
 
   <h1>Privacy Policy</h1>
-  <p class="updated">Last updated 27 November 2026</p>
+  <p class="updated">Last updated 7 December 2026</p>
 
   <p>This policy covers bgameworld.com and the games it hosts, such as Wordezy, Sortezy, Warmezy, Mergezy, Letterezy and When &amp; Where. It explains what information we keep, why, and how to have it deleted.</p>
 
   <h2>What we collect</h2>
   <ul>
     <li><strong>An anonymous player account.</strong> When you play, the game creates one for you automatically, with no name or email needed. It lets us save your progress, streaks and scores.</li>
-    <li><strong>Your email and password, only if you choose to save your account</strong> so you can keep your progress across devices. Passwords are handled by our login provider and we never see them.</li>
+    <li><strong>Your email address, only if you choose to save your account</strong> so you can keep your progress across devices. We email you a one-time code to confirm it's yours. If you also set a password, it's handled by our login provider and we never see it.</li>
     <li><strong>A display name and country, if you set them.</strong> These can appear next to your scores on leaderboards.</li>
     <li><strong>Your game results</strong>, such as guesses, scores, times, streaks and anything you create in a game (for example a drawing you submit).</li>
     <li><strong>Settings stored on your device.</strong> Some preferences and progress are kept in your browser's storage.</li>
@@ -71,6 +74,7 @@ footer{border-top:1px solid var(--rule);margin-top:56px;padding-top:20px;color:v
   <ul>
     <li><strong>Supabase</strong> stores player accounts and game data.</li>
     <li><strong>Cloudflare</strong> hosts the website.</li>
+    <li><strong>Resend</strong> delivers the emails we send you, such as your sign-in code.</li>
     <li><strong>Google, through Google AdSense</strong>, shows ads on the site. See "Advertising &amp; cookies" below.</li>
   </ul>
 
@@ -79,7 +83,7 @@ footer{border-top:1px solid var(--rule);margin-top:56px;padding-top:20px;color:v
     <p>BGameWorld shows ads served by Google through Google AdSense, including Google and its partners such as Google Ad Manager. These partners may use cookies, device identifiers and similar technology to show ads based on your visits to this and other websites, and to measure how ads perform.</p>
     <p>Google's use of advertising cookies lets it and its partners serve ads based on your visit to this site and other sites on the internet. You can opt out of personalized advertising by visiting Google's <a href="https://adssettings.google.com" target="_blank" rel="noopener">Ads Settings</a>, or opt out of a third-party vendor's use of cookies for personalized advertising by visiting <a href="https://www.aboutads.info/choices" target="_blank" rel="noopener">www.aboutads.info</a>.</p>
     <p>We don't control these cookies ourselves &mdash; they're set directly by Google and its advertising partners, and their own privacy policies explain how they handle your data. See Google's <a href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noopener">how Google uses information from sites that use our services</a> for details.</p>
-    <p>If you're in the UK, EU or a similar jurisdiction, you'll be asked for consent before any personalized-ad cookie is set, and you can change your choice at any time from the consent banner.</p>
+    <p>If you're in the European Economic Area, the UK or Switzerland, Google's consent message asks for your choice before any personalised-ad cookie is set, and you can change it at any time with the "Privacy and cookie settings" link it adds to the page.</p>
   </div>
 
   <h2>Our social media apps</h2>
@@ -101,7 +105,10 @@ footer{border-top:1px solid var(--rule);margin-top:56px;padding-top:20px;color:v
   <h2>Changes</h2>
   <p>If we change this policy, we'll update the date at the top of this page.</p>
 
-  <footer>&copy; 2026 BGameWorld &middot; <a href="/">bgameworld.com</a> &middot; <a href="/terms/">Terms</a></footer>
+  <footer>
+    <span>&copy; 2026 BGameWorld</span>
+    <nav aria-label="Footer"><a href="/games/">Game guides</a><a href="/tips/">Puzzle tips</a><a href="/about/">About</a><a href="/contact/">Contact</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a></nav>
+  </footer>
 </main>
 </body>
 </html>

@@ -52,7 +52,7 @@ ARTICLES = [
  "slug": "word-ladder-puzzles-history-and-strategy",
  "title": "Word ladders: where they came from and how to solve them",
  "desc": "The Victorian word game that became the modern word ladder, and practical strategies for reaching the target word in as few steps as possible.",
- "game": ("Wordezy Ladder", "https://wordezy-ladder.bgameworld.com", "/games/wordezy-ladder/"),
+ "game": ("Wordezy Ladder", "https://wordezyladder.bgameworld.com", "/games/wordezy-ladder/"),
  "lede": "A word ladder asks you to turn one word into another by changing a single letter at a time, with every step a real word. It is one of the oldest word puzzles still played today, and one of the most satisfying to get right.",
  "sections": [
   ("A puzzle from the 1870s", [
@@ -89,7 +89,7 @@ ARTICLES = [
  "slug": "word-search-tips-find-words-faster",
  "title": "Ten habits that make you faster at word searches",
  "desc": "Practical scanning techniques for word search puzzles, from hunting rare letters to reading the grid backwards.",
- "game": ("Wordezy Search", "https://wordezy-search.bgameworld.com", "/games/wordezy-search/"),
+ "game": ("Wordezy Search", "https://wordezysearch.bgameworld.com", "/games/wordezy-search/"),
  "lede": "Word searches look like a test of patience, but fast solvers rely on a few simple habits. Here are ten that make the biggest difference, whether you are racing the clock or just want to finish without getting stuck on the last word.",
  "sections": [
   ("1. Scan for rare letters first", [
@@ -164,7 +164,7 @@ ARTICLES = [
  "slug": "how-to-unscramble-words-anagram-tips",
  "title": "How to unscramble words: techniques that actually work",
  "desc": "Simple, reliable methods for solving anagram and word scramble puzzles, from spotting endings to rearranging tiles.",
- "game": ("Wordezy Scramble", "https://wordezy-scramble.bgameworld.com", "/games/wordezy-scramble/"),
+ "game": ("Wordezy Scramble", "https://wordezyscramble.bgameworld.com", "/games/wordezy-scramble/"),
  "lede": "Some people see the answer to a word scramble instantly. Most of us need a method. The good news is that a few techniques solve the large majority of scrambles quickly, and they get faster with practice.",
  "sections": [
   ("Start with the ending", [
@@ -243,7 +243,7 @@ ARTICLES = [
  "slug": "how-to-date-an-old-photograph",
  "title": "How to date an old photograph: clues hiding in plain sight",
  "desc": "The visual clues that help you guess when and where an old photo was taken, from clothing and cars to the photograph itself.",
- "game": ("When & Where", "https://when-and-where.bgameworld.com", "/games/when-and-where/"),
+ "game": ("When & Where", "https://whenandwhere.bgameworld.com", "/games/when-and-where/"),
  "lede": "Every photograph carries clues about when and where it was taken. Historians, archivists and family researchers use the same small set of clues again and again, and once you know them you will start noticing them everywhere.",
  "sections": [
   ("Start with the photograph itself", [
