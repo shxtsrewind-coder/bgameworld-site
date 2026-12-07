@@ -214,14 +214,14 @@
       var up = mode === "signup";
       box.innerHTML = (up
           ? "<h3>" + esc(o.title || "Join BGameWorld free") + "</h3>" + (o.why ? "<p class='why'>" + o.why + "</p>" : "") +
-            "<ul class='perk'>" + PERKS.map(function (p) { return "<li>" + esc(p) + "</li>"; }).join("") + "</ul>"
+            (o.compact ? "" : "<ul class='perk'>" + PERKS.map(function (p) { return "<li>" + esc(p) + "</li>"; }).join("") + "</ul>")
           : "<h3>Log in to BGameWorld</h3><p class='why'>We'll email you a 6-digit code. No password needed.</p>") +
         "<form novalidate><label class='sr' for='bgwJoinEmail'>Email</label>" +
         "<input id='bgwJoinEmail' type='email' inputmode='email' autocomplete='email' autocapitalize='off' spellcheck='false' placeholder='Your email' value='" + esc(email) + "'>" +
-        "<button class='go' type='submit'>" + (up ? "Get my code" : "Email me a code") + "</button></form>" +
+        "<button class='go' type='submit'>" + (up ? (o.compact ? "Join free" : "Get my code") : "Email me a code") + "</button></form>" +
         "<p class='msg' role='status' aria-live='polite'></p>" +
         "<div class='row'><button type='button' data-switch>" + (up ? "Already a member? Log in" : "New here? Join free") + "</button></div>" +
-        (up ? "<p class='fine'>Free, no password. Every game you've played stays with you.</p>" : "");
+        (up && !o.compact ? "<p class='fine'>Free, no password. Every game you've played stays with you.</p>" : "");
       if (note) say(note.t, note.k);
       q("form").onsubmit = function (e) { e.preventDefault(); sendCode(q("input").value.trim(), false); };
       q("[data-switch]").onclick = function () { mode = up ? "login" : "signup"; email = q("input").value.trim(); askEmail(); };
@@ -318,14 +318,24 @@
       if (o.onDone) o.onDone(name);
     }
 
+    function untouched() {
+      var i = q("#bgwJoinEmail");
+      if (box.classList.contains("bar")) return true;
+      return !!i && !i.value && document.activeElement !== i && !(box.getRootNode && box.getRootNode().activeElement === i);
+    }
     if (o.bar) bar(); else askEmail();
     return {
       // Someone who started joining before: fill in their email, unless they're already typing.
       resume: function (addr) {
-        var i = q("#bgwJoinEmail");
-        if (!i || i.value || document.activeElement === i || (box.getRootNode && box.getRootNode().activeElement === i)) return;
+        if (!untouched()) return;
         email = addr; o.title = "Finish joining BGameWorld"; o.why = "You started signing up with this email. Get a code and you're in.";
         askEmail();
+      },
+      // A better reason once we know more about the guest (their rank, a return visit).
+      retitle: function (title, why) {
+        if (!untouched() || mode !== "signup") return;
+        o.title = title; o.why = why;
+        if (!box.classList.contains("bar")) askEmail();
       },
     };
   }
@@ -336,10 +346,35 @@
     var root = el.shadowRoot || (el.attachShadow ? el.attachShadow({ mode: "open" }) : el);
     root.innerHTML = "<style>:host{display:block}*{box-sizing:border-box}div{font:15px/1.45 system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;color:#15171a}" + JOIN_CSS + "</style><div></div>";
     o = o || {};
-    if (!registered()) logStep("asked", o.place);
+    if (!registered()) whenSeen(el, function () { logStep("asked", o.place); });
     var box = joinBox(root.querySelector("div"), o);
-    if (!o.email) status().then(function (st) { if (st && st.guest && st.pending_email) box.resume(st.pending_email); });
+    if (!o.email) {
+      // Wait a moment so the game they just finished is counted, then pick the best reason to join.
+      setTimeout(function () {
+        Promise.all([status(), o.smart ? rpc("bgw_leaderboards") : Promise.resolve(null)]).then(function (res) {
+          var st = res[0], lb = res[1];
+          if (st && st.guest && st.pending_email) return box.resume(st.pending_email);
+          if (!o.smart || !st || !st.guest) return;
+          var rank = lb && lb.me && lb.me.rank, past = st.past_days || 0;
+          if (rank && rank <= 20) box.retitle("You'd be #" + rank + " on this week's leaderboard",
+            "Join free with just your email to put your name up there and start a streak. No password.");
+          else if (past >= 1) box.retitle("Welcome back! Day " + (past + 1),
+            "Join free to keep your streak going and collect badges. Just your email, no password.");
+        });
+      }, o.smart ? 1500 : 0);
+    }
     return box;
+  }
+  // Runs fn once, when at least half of el has been on screen for a second (or straight away without IntersectionObserver).
+  function whenSeen(el, fn) {
+    if (!window.IntersectionObserver) return fn();
+    var timer = null, done = false;
+    var io = new IntersectionObserver(function (es) {
+      var on = es.some(function (e) { return e.isIntersecting && e.intersectionRatio >= 0.5; });
+      if (on && !timer && !done) timer = setTimeout(function () { done = true; io.disconnect(); fn(); }, 1000);
+      if (!on && timer) { clearTimeout(timer); timer = null; }
+    }, { threshold: [0, 0.5, 1] });
+    io.observe(el);
   }
 
   // ---------- 2. play next ----------
@@ -588,8 +623,9 @@
       var el = els[i];
       el.setAttribute("data-bgw-done", "1");
       if (registered()) { el.hidden = true; continue; }
-      mountJoin(el, { place: el.getAttribute("data-place") || "inline", title: el.getAttribute("data-title") || "Save your progress: join free",
-        why: esc(el.getAttribute("data-why") || "Join free and your games, streak and badges are kept on every device."), bar: el.getAttribute("data-bar") === "1" });
+      mountJoin(el, { place: el.getAttribute("data-place") || "inline", title: el.getAttribute("data-title") || "Nice solve! Start a streak",
+        why: esc(el.getAttribute("data-why") || "Join free with just your email: your wins count toward a streak, badges and the leaderboard. No password."),
+        bar: el.getAttribute("data-bar") === "1", compact: el.getAttribute("data-compact") !== "0", smart: el.getAttribute("data-smart") !== "0" });
     }
   }
   findMore();
