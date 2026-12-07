@@ -7,3 +7,4 @@ art/when-and-where-source.jpg
 .impeccable/config.local.json
 __pycache__/
 *.pyc
+.wrangler/
