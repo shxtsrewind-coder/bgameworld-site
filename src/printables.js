@@ -23,6 +23,13 @@ export async function printablesRoute(request, env, url) {
   }
   const feed = url.pathname.match(/^\/feed\/([a-z-]+)\.xml$/);
   if (feed) return rss(feed[1], Date.now());
+  // Pinterest's claim file (printables/pinterest-<code>.html) must answer at exactly this address. Cloudflare
+  // would redirect "x.html" to "x", which Pinterest's check doesn't follow, so serve it here without one.
+  const claim = url.pathname.match(/^\/(pinterest-[a-z0-9]+)\.html$/);
+  if (claim) {
+    const file = await env.ASSETS.fetch(new Request(new URL(`/printables/${claim[1]}`, url), request));
+    if (file.ok) return new Response(file.body, { status: 200, headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" } });
+  }
   const own = await env.ASSETS.fetch(new Request(new URL(`/printables${url.pathname}${url.search}`, url), request));
   if (own.status === 404) return env.ASSETS.fetch(request);           // shared files: fonts, logo, visit.js, favicon
   const loc = own.headers.get("location");
