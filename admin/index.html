@@ -438,8 +438,10 @@ img.thumb{width:40px;height:40px;border-radius:9px;object-fit:cover;background:#
     if(social){var fbc=(social.posts||[]).concat((social.reels&&social.reels.reels)||[]);
       Object.keys(social.fanpages||{}).forEach(function(k){fbc=fbc.concat(social.fanpages[k].posts||[])});
       fbc=fbc.filter(function(x){return x.facebook&&x.facebook.comment_error});
-      if(fbc.length){var ce=fbc[fbc.length-1].facebook.comment_error;
-        a.push(["bad","&#128172;","<b>Facebook won't let the Page comment the game link</b> on "+fbc.length+" recent post"+(fbc.length>1?"s":"")+" ("+esc(String(ce.message||"").slice(0,120))+"). Photo posts got the link back in their caption instead. Ask Claude to fix the Facebook permission."])}}
+      if(fbc.length){var ce=fbc[fbc.length-1].facebook.comment_error,rl=fbc.filter(function(x){return /^rv-/.test(x.id)}).length,ph=fbc.length-rl;
+        a.push(["bad","&#128172;","<b>Facebook won't let the Page comment the game link</b> ("+esc(String(ce.message||"").slice(0,120))+"): "+
+          [ph?ph+" photo post"+(ph>1?"s":"")+" (the link went back in the caption)":"",rl?rl+" Reel"+(rl>1?"s":"")+" (no link added)":""].filter(Boolean).join(", ")+
+          ". The Page token needs the <b>pages_manage_engagement</b> permission: make a new token and replace FB_PAGE_TOKEN in Cloudflare."])}}
     if(adScan)adScan.pages.forEach(function(p){p.slots.forEach(function(s){if(!s.ok)a.push(["warn","&#128176;","An ad space on <b>"+esc(p.label)+"</b> isn't set up yet (it still has a placeholder ID), so it can't show ads. <a href=\"#ads\">See Advertisements</a>"])})});
     var S=data.signups;if(S&&S.steps&&S.steps.send_failed)a.push(["warn","&#9993;","<b>"+fmt(S.steps.send_failed)+"</b> sign-up email"+(S.steps.send_failed>1?"s":"")+" couldn't be sent (email limit). Sending from your own domain fixes this. <a href=\"#settings\">See Settings</a>"]);
     return a}
