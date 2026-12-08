@@ -442,6 +442,14 @@ img.thumb{width:40px;height:40px;border-radius:9px;object-fit:cover;background:#
         a.push(["bad","&#128172;","<b>Facebook won't let the Page comment the game link</b> ("+esc(String(ce.message||"").slice(0,120))+"): "+
           [ph?ph+" photo post"+(ph>1?"s":"")+" (the link went back in the caption)":"",rl?rl+" Reel"+(rl>1?"s":"")+" (no link added)":""].filter(Boolean).join(", ")+
           ". The Page token needs the <b>pages_manage_engagement</b> permission: make a new token and replace FB_PAGE_TOKEN in Cloudflare."])}}
+    // Instagram and YouTube put the game link in the first comment too (src/instagram.js, src/youtube.js).
+    if(social&&social.instagram){var igc=(social.instagram.posts||[]).filter(function(x){return x.comment_error});
+      if(igc.length)a.push(["bad","&#128172;","<b>Instagram won't let the account comment the game link</b> ("+esc(String(igc[igc.length-1].comment_error.message||"").slice(0,120))+") on "+igc.length+" post"+(igc.length>1?"s":"")+
+        ". The posts went up; only the link comment is missing. The Instagram token needs the <b>instagram_business_manage_comments</b> permission: in the Meta app open Instagram &rarr; API setup with Instagram login, generate a new token and replace INSTAGRAM_TOKEN in Cloudflare."])}
+    if(social&&social.youtube&&social.youtube.connected){var Y=social.youtube;
+      if(Y.can_comment===false)a.push(["warn","&#128172;","<b>YouTube Shorts still carry their links in the description.</b> To move them to the first comment, open your YouTube connect link again (bgameworld.com/api/youtube/connect?key= followed by your YOUTUBE_SETUP_KEY) and allow every permission it asks for."]);
+      var ytc=(Y.shorts||[]).filter(function(x){return x.comment_error&&x.comment!=="posted"});
+      if(ytc.length)a.push(["bad","&#128172;","<b>YouTube didn't take the link comment</b> on "+ytc.length+" Short"+(ytc.length>1?"s":"")+" ("+esc(String(ytc[ytc.length-1].comment_error.message||"").slice(0,120))+"). Each Short tries 3 times, 30 minutes apart, then puts its links back in the description."])}
     if(adScan)adScan.pages.forEach(function(p){p.slots.forEach(function(s){if(!s.ok)a.push(["warn","&#128176;","An ad space on <b>"+esc(p.label)+"</b> isn't set up yet (it still has a placeholder ID), so it can't show ads. <a href=\"#ads\">See Advertisements</a>"])})});
     var MS=data.mail,MX=social&&social.mail;
     if(MS&&MX){var mt=(MX.days||[])[0]||{};

@@ -15,11 +15,21 @@
 // Each Short in src/shorts.json is uploaded as a public video at its time (within 6 hours, so an
 // outage never dumps a backlog). The video files are this site's own /social/shorts/ and
 // /social/reels/ files. Pause: KV key YOUTUBE_PAUSED = 1 (or PAUSED for everything).
+//
+// Links go in the channel's first comment, like Facebook and Instagram: the description says
+// "link in the comments 👇" and the channel comments the link lines right after the upload
+// (src/fblink.js splitLink). Commenting needs the youtube.force-ssl permission, which connections
+// made before 8 Dec 2026 don't have: until the connect link is opened again, Shorts keep their links
+// in the description. If a comment still fails after 3 tries (30 minutes apart), the links go back
+// in the description, so no Short is left without them.
 import shorts from "./shorts.json";
+import { splitLink } from "./fblink.js";
 
 const SITE = "https://bgameworld.com";
 const REDIRECT = `${SITE}/api/youtube/callback`;
-const SCOPES = "https://www.googleapis.com/auth/youtube.upload https://www.googleapis.com/auth/youtube.readonly";
+const SCOPES = "https://www.googleapis.com/auth/youtube.upload https://www.googleapis.com/auth/youtube.readonly https://www.googleapis.com/auth/youtube.force-ssl";
+const COMMENT_TRIES = 3;
+const canComment = (a) => Boolean(a && String(a.scope || "").includes("youtube.force-ssl"));
 const TOKEN_URL = "https://oauth2.googleapis.com/token";
 const WINDOW_MS = 6 * 60 * 60 * 1000;
 const CLAIM_MS = 20 * 60 * 1000;
@@ -57,11 +67,12 @@ async function callback(env, url) {
   if (!d.refresh_token) return page(400, "Connect again", "Google didn't give a lasting connection. Go to myaccount.google.com/permissions, remove the BGameWorld app, then open the connect link again.");
   if (!String(d.scope || "").includes("youtube.upload")) return page(400, "Upload permission missing", "Open the connect link again and tick the box that lets the app manage your YouTube videos.");
   const now = Date.now();
-  await env.SOCIAL.put("yt:auth", JSON.stringify({ refresh_token: d.refresh_token, access_token: d.access_token, expires_at: now + (d.expires_in || 3600) * 1000, connected_at: new Date(now).toISOString() }));
+  await env.SOCIAL.put("yt:auth", JSON.stringify({ refresh_token: d.refresh_token, access_token: d.access_token, expires_at: now + (d.expires_in || 3600) * 1000, connected_at: new Date(now).toISOString(), scope: d.scope || "" }));
   await env.SOCIAL.delete("yt:err:auth");
   const ch = await channelInfo(d.access_token);
   if (ch) await env.SOCIAL.put("yt:channel", JSON.stringify(ch));
-  return page(200, "YouTube is connected", ch ? `Shorts will post to “${ch.title}”. You can close this page.` : "Shorts will post to the channel you picked. You can close this page.");
+  const links = String(d.scope || "").includes("youtube.force-ssl") ? " Each Short's links go in its first comment." : " Comments weren't allowed, so links stay in the description: open the connect link again and allow everything to move them to the first comment.";
+  return page(200, "YouTube is connected", (ch ? `Shorts will post to “${ch.title}”.` : "Shorts will post to the channel you picked.") + links + " You can close this page.");
 }
 
 async function testUpload(env, url) {
@@ -85,6 +96,7 @@ export async function youtubeDue(env, now) {
   if (!configured(env)) return;
   if ((await env.SOCIAL.get("PAUSED")) === "1" || (await env.SOCIAL.get("YOUTUBE_PAUSED")) === "1") return;
   if (!(await env.SOCIAL.get("yt:auth"))) return;
+  await pendingComments(env, now);
   for (const s of shorts) {
     const at = Date.parse(s.at);
     if (at > now || now - at > WINDOW_MS) continue;
@@ -105,8 +117,11 @@ async function upload(env, s, now) {
     const file = await env.ASSETS.fetch(new Request(`${SITE}/${s.file}`));
     if (!file.ok) return fail(env, s, "read video", `video file missing (${file.status})`, now);
     const bytes = await file.arrayBuffer();
+    // With comment permission the links move to the first comment; without it they stay in the description.
+    const auth = JSON.parse((await env.SOCIAL.get("yt:auth")) || "null");
+    const { caption, link } = canComment(auth) ? splitLink(s.description) : { caption: s.description, link: "" };
     const meta = {
-      snippet: { title: s.title, description: s.description, tags: s.tags, categoryId: "20", defaultLanguage: "en", defaultAudioLanguage: "en" },
+      snippet: { title: s.title, description: caption, tags: s.tags, categoryId: "20", defaultLanguage: "en", defaultAudioLanguage: "en" },
       status: { privacyStatus: "public", selfDeclaredMadeForKids: false, embeddable: true },
     };
     const start = await fetch("https://www.googleapis.com/upload/youtube/v3/videos?uploadType=resumable&part=snippet,status", {
@@ -120,13 +135,63 @@ async function upload(env, s, now) {
     const put = await fetch(loc, { method: "PUT", headers: { "content-type": "video/mp4" }, body: bytes });
     const v = await put.json().catch(() => ({}));
     if (!put.ok || !v.id) return fail(env, s, "upload", v.error ? (v.error.message || JSON.stringify(v.error)) : `upload returned ${put.status}`, now);
-    await env.SOCIAL.put(key, JSON.stringify({ video_id: v.id, posted_at: new Date(now).toISOString(), upload_status: v.status && v.status.uploadStatus }));
+    const rec = { video_id: v.id, posted_at: new Date(now).toISOString(), upload_status: v.status && v.status.uploadStatus };
+    if (link) rec.comment_pending = link;
+    await env.SOCIAL.put(key, JSON.stringify(rec));
     await env.SOCIAL.delete(`yt:err:${s.id}`);
     await env.SOCIAL.delete(`yt:claim:${s.id}`);
+    if (link) await commentOn(env, s, rec, token, now);
     return { video_id: v.id };
   } catch (e) {
     return fail(env, s, "upload", String(e && e.message ? e.message : e), now);
   }
+}
+
+// ---------------------------------------------------------------- the first comment
+// Shorts uploaded in the last 6 hours whose link comment hasn't gone up yet get another try.
+async function pendingComments(env, now) {
+  for (const s of shorts) {
+    const at = Date.parse(s.at);
+    if (at > now || now - at > WINDOW_MS) continue;
+    const raw = await env.SOCIAL.get(`yt:s:${s.id}`);
+    if (!raw) continue;
+    const rec = JSON.parse(raw);
+    if (!rec.comment_pending || (rec.comment_tried_at && now - Date.parse(rec.comment_tried_at) < 25 * 60 * 1000)) continue;
+    const token = await accessToken(env, now);
+    if (!token) return;
+    await commentOn(env, s, rec, token, now);
+  }
+}
+
+async function commentOn(env, s, rec, token, now) {
+  const res = await fetch("https://www.googleapis.com/youtube/v3/commentThreads?part=snippet", {
+    method: "POST",
+    headers: { authorization: `Bearer ${token}`, "content-type": "application/json; charset=UTF-8" },
+    body: JSON.stringify({ snippet: { videoId: rec.video_id, topLevelComment: { snippet: { textOriginal: rec.comment_pending } } } }),
+  });
+  const d = res.ok ? await res.json().catch(() => ({})) : null;
+  rec.comment_tried_at = new Date(now).toISOString();
+  if (d && d.id) {
+    rec.comment_id = d.id;
+    delete rec.comment_pending; delete rec.comment_error;
+  } else {
+    rec.comment_tries = (rec.comment_tries || 0) + 1;
+    rec.comment_error = { at: rec.comment_tried_at, message: d ? "YouTube didn't return a comment id" : await googleError(res) };
+    if (rec.comment_tries >= COMMENT_TRIES) {                  // give up: put the links back in the description
+      Object.assign(rec, await restoreDescription(token, rec.video_id, s));
+      delete rec.comment_pending;
+    }
+  }
+  await env.SOCIAL.put(`yt:s:${s.id}`, JSON.stringify(rec));
+}
+
+async function restoreDescription(token, videoId, s) {
+  const res = await fetch("https://www.googleapis.com/youtube/v3/videos?part=snippet", {
+    method: "PUT",
+    headers: { authorization: `Bearer ${token}`, "content-type": "application/json; charset=UTF-8" },
+    body: JSON.stringify({ id: videoId, snippet: { title: s.title, description: s.description, tags: s.tags, categoryId: "20", defaultLanguage: "en", defaultAudioLanguage: "en" } }),
+  });
+  return res.ok ? { link_in_description: true } : { restore_error: await googleError(res) };
 }
 
 async function fail(env, s, step, message, now) {
@@ -159,6 +224,7 @@ async function accessToken(env, now) {
     return null;
   }
   a.access_token = d.access_token; a.expires_at = now + (d.expires_in || 3600) * 1000; a.refreshed_at = new Date(now).toISOString();
+  if (d.scope) a.scope = d.scope;                 // what this connection may do (comments need youtube.force-ssl)
   await env.SOCIAL.put("yt:auth", JSON.stringify(a));
   return a.access_token;
 }
@@ -174,6 +240,8 @@ async function channelInfo(token) {
 export async function youtubeStatus(env, now, span = 2 * 86400000) {
   const a = JSON.parse((await env.SOCIAL.get("yt:auth")) || "null");
   const out = { configured: configured(env), connected: Boolean(a), paused: (await env.SOCIAL.get("YOUTUBE_PAUSED")) === "1", shorts: [] };
+  // true: links go in the first comment; false: reconnect to allow comments; null: not known until the next token refresh
+  if (a) out.can_comment = a.scope === undefined ? null : canComment(a);
   const ch = await env.SOCIAL.get("yt:channel");
   if (ch) out.channel = JSON.parse(ch);
   const ae = await env.SOCIAL.get("yt:err:auth");
@@ -190,7 +258,12 @@ export async function youtubeStatus(env, now, span = 2 * 86400000) {
     const err = await env.SOCIAL.get(`yt:err:${s.id}`);
     let state = done ? "posted" : at > now ? "scheduled" : now - at <= WINDOW_MS ? "due" : "missed";
     const row = { id: s.id, at: s.at, state, title: s.title };
-    if (done) { const r = JSON.parse(done); row.url = `https://youtube.com/shorts/${r.video_id}`; row.posted_at = r.posted_at; }
+    if (done) {
+      const r = JSON.parse(done); row.url = `https://youtube.com/shorts/${r.video_id}`; row.posted_at = r.posted_at;
+      row.comment = r.comment_id ? "posted" : r.comment_pending ? "pending" : r.link_in_description ? "links put back in the description" : undefined;
+      if (r.comment_error) row.comment_error = r.comment_error;
+      if (r.restore_error) row.restore_error = r.restore_error;
+    }
     if (err) row.last_error = JSON.parse(err);
     out.shorts.push(row);
   }

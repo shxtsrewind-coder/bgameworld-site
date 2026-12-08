@@ -14,6 +14,10 @@
 //   carousel  two JPEG slides from /social/ig/ (the puzzle, then the answer)
 //   image     one JPEG from /social/ig/ (the Daily Seven)
 //   reel      a puzzle Short from /social/shorts/
+// Straight after publishing, the account comments the item's "comment" (the game link) on its own post,
+// so the link is the first comment, as on Facebook. That needs the instagram_business_manage_comments
+// permission on the token; if Instagram refuses, the post stays up (its caption still names bgameworld.com),
+// and the error shows on /api/social/status and the admin page.
 // Instagram fetches the files from this site, then processes them; a Reel can take a minute or
 // two, so a post may finish on the next 30-minute run. Pause: KV key INSTAGRAM_PAUSED = 1 (or PAUSED).
 import items from "./instagram.json";
@@ -68,7 +72,19 @@ async function step(env, token, acct, it, now) {
   const pub = await post(`/${acct.user_id}/media_publish`, { creation_id: c.id }, token);
   let permalink = null;
   try { permalink = (await get(`/${pub.id}?fields=permalink`, token)).permalink || null; } catch (_) {}
-  await done(env, it, { media_id: pub.id, permalink });
+  const rec = { media_id: pub.id, permalink };
+  if (it.comment) Object.assign(rec, await firstComment(token, pub.id, it.comment));
+  await done(env, it, rec);
+}
+
+// The game link as the account's own first comment. Returns { comment_id } or { comment_error }.
+async function firstComment(token, mediaId, text) {
+  try {
+    const r = await post(`/${mediaId}/comments`, { message: text }, token);
+    return r.id ? { comment_id: r.id } : { comment_error: { at: new Date().toISOString(), message: "Instagram didn't return a comment id" } };
+  } catch (e) {
+    return { comment_error: { at: new Date().toISOString(), message: String(e && e.message || e) } };
+  }
 }
 
 async function done(env, it, r) {
@@ -158,7 +174,11 @@ export async function instagramStatus(env, now, span = 2 * 86400000) {
     const waiting = await env.SOCIAL.get(`ig:c:${it.id}`);
     const state = s ? "posted" : waiting ? "processing" : at > now ? "scheduled" : now - at <= WINDOW_MS ? "due" : "missed";
     const row = { id: it.id, at: it.at, kind: it.kind, state };
-    if (s) { const r = JSON.parse(s); row.url = r.permalink; row.posted_at = r.posted_at; }
+    if (s) {
+      const r = JSON.parse(s); row.url = r.permalink; row.posted_at = r.posted_at;
+      if (r.comment_id) row.comment = "posted";
+      if (r.comment_error) row.comment_error = r.comment_error;
+    }
     if (err) row.last_error = JSON.parse(err);
     out.posts.push(row);
   }
