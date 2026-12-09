@@ -6,9 +6,9 @@ go out through the RSS feeds at printables.bgameworld.com/feed/<board>.xml (src/
 
     python3 printables.py         # builds everything under printables/ and writes src/printpins.json
 
-The second Pinterest account has to claim printables.bgameworld.com (the first account has bgameworld.com),
-because Pinterest only auto-publishes feed items that link to the account's own claimed site.
-Put its Pinterest claim code in VERIFY below.
+Pinterest only auto-publishes feeds from a site the account has claimed, and printables.bgameworld.com couldn't
+be claimed (the first account has bgameworld.com), so the Pins go up by CSV bulk upload instead, which needs no
+claim: bulk_csv() re-dates src/printpins.json and writes the CSV for Settings > Import content.
 """
 import json, random, re, shutil, tempfile, pathlib, datetime as dt
 from playwright.sync_api import sync_playwright
@@ -478,3 +478,52 @@ def pins():
 
 if __name__ == "__main__":
     main()
+
+
+# ------------------------------------------------------------------ Pinterest bulk upload (no claimed website needed)
+# Pinterest only auto-publishes RSS feeds from a claimed site, and printables.bgameworld.com couldn't be
+# claimed, so the Pins go up through Settings > Import content > Upload .csv instead: up to 200 Pins per file,
+# each with its own publish time. Columns as Pinterest's bulk upload guide gives them.
+CSV_COLS = ["Title", "Media URL", "Pinterest board", "Thumbnail", "Description", "Link", "Publish date", "Keywords"]
+SEASON_FIRST = ("christmas", "nutcracker", "holiday")          # these go out first, before Christmas
+
+def fix_case(t):
+    for w in ("Christmas", "New Year's Eve", "Nutcracker", "Santa"): t = re.sub(re.escape(w), w, t, flags=re.I)
+    return t
+
+def keywords(p):
+    theme = p.get("theme", "").lower()
+    kind = {"search": "word search", "scramble": "word scramble", "ladder": "word ladder"}[p["kind"]]
+    ks = [f"{theme} {kind}", f"printable {kind}", f"free printable {kind}", f"{kind} with answer key", f"{theme} activity"]
+    if p["level"] == "kids": ks += [f"{kind} for kids", "kids printable", "classroom activity"]
+    if p["level"] == "large": ks += [f"large print {kind}", "large print puzzles"]
+    return ", ".join(dict.fromkeys(ks))
+
+def bulk_csv(path, first="2026-12-10T14:00", hours=(8, 14, 20)):
+    """Re-dates src/printpins.json (Christmas sheets first, 3 a day) and writes the Pinterest bulk-upload CSV."""
+    import csv
+    pins_ = json.load(open(SITE / "src" / "printpins.json"))
+    by_slug = {p["slug"]: p for p in P}
+    def sheet(x): return by_slug[x["id"][3:-2]]
+    early = [x for x in pins_ if any(s in x["id"] for s in SEASON_FIRST)]
+    late = [x for x in pins_ if x not in early]
+    def spread(xs):                       # a sheet's two designs as far apart as possible: all A designs, then all B
+        return sorted(xs, key=lambda x: (x["id"].endswith("-b"), xs.index(x)))
+    order = spread(early) + spread(late)
+    t = dt.datetime.fromisoformat(first)
+    times = []
+    while len(times) < len(order):
+        if t.hour in hours and t >= dt.datetime.fromisoformat(first): times.append(t)
+        t += dt.timedelta(hours=1)
+    rows = []
+    for x, at in zip(order, times):
+        x["at"] = at.strftime("%Y-%m-%dT%H:%M:00Z")
+        p = sheet(x)
+        rows.append({"Title": x["title"][:100], "Media URL": x["image"], "Pinterest board": BOARDS[x["board"]][0], "Thumbnail": "",
+                     "Description": fix_case(x["description"])[:500], "Link": x["link"], "Publish date": at.strftime("%Y-%m-%dT%H:%M:00"), "Keywords": keywords(p)})
+    pins_.sort(key=lambda x: x["at"])
+    (SITE / "src" / "printpins.json").write_text(json.dumps(pins_, indent=1, ensure_ascii=False))
+    with open(path, "w", newline="", encoding="utf-8") as f:
+        w = csv.DictWriter(f, fieldnames=CSV_COLS); w.writeheader(); w.writerows(rows)
+    assert len(rows) <= 200 and all((OUT / "pins" / r["Media URL"].rsplit("/", 1)[1]).exists() for r in rows)
+    return rows

@@ -5,6 +5,8 @@
 // items that link to the account's own claimed site; the first account has claimed bgameworld.com.
 //   printables.bgameworld.com/<path>          -> /printables/<path>, else the shared file (/fonts, /visit.js, /logo.webp)
 //   printables.bgameworld.com/feed/<board>.xml -> Pins from src/printpins.json whose time has come
+//     (not in use: Pinterest only reads feeds from a claimed site, so these Pins go up by CSV bulk upload,
+//      tools/social/printables.py bulk_csv(); don't connect the feed as well, or every Pin posts twice)
 //   bgameworld.com/printables/<path>          -> 301 to the subdomain, so there's one address per page
 import pins from "./printpins.json";
 
