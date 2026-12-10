@@ -15,6 +15,14 @@ def build():
     for p in pins:   # Pins win: their title is written to be read on its own
         out[p["id"]] = {**out.get(p["id"], {}), "title": p["title"], "game": p.get("game"), "board": p.get("board"),
                         "pinned": p["at"][:10], "image": f"/social/pin/{p['id']}.jpg" if (SITE / "social/pin" / f"{p['id']}.jpg").exists() else out.get(p["id"], {}).get("image")}
+    for p in json.load(open(SITE / "src/printpins.json")):          # Pinterest account 2 (printables, CSV upload)
+        out[p["id"]] = {"title": p["title"], "game": "Pinterest 2 · printable", "board": p["board"], "pinned": p["at"][:10], "image": p["image"]}
+    extra = SITE / "tools/social/data/pinaccounts/pins.json"           # Pinterest accounts 3-5 (pinaccounts.py)
+    if extra.exists():
+        for p in json.load(open(extra)):
+            acct = p["id"][1]
+            out[p["id"]] = {"title": p["title"], "game": f"Pinterest {acct} · {p['kind'].replace('lingo', 'quiz')}", "board": p["board"],
+                            "pinned": p["at"][:10], "image": p["media"].replace("https://bgameworld.com", "")}
     (SITE / "social/pins.json").write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")))
     return len(out)
 
