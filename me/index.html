@@ -275,6 +275,7 @@ footer a{color:var(--ink);text-underline-offset:3px}
       $("pitchText").textContent = `You've solved ${p.plays} puzzle${p.plays === 1 ? "" : "s"} on ${p.days} day${p.days === 1 ? "" : "s"}` +
         (got ? ` and unlocked ${got} badge${got === 1 ? "" : "s"}` : "") + "." +
         (rank && rank <= 20 ? ` You'd be #${rank} on this week's leaderboard.` : "") +
+        (p.days >= 2 ? " Right now it's saved only in this browser: clear it or switch phones and it's gone." : "") +
         " Join free to keep it all, on every device.";
     }
   }

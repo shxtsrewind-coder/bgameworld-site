@@ -493,7 +493,8 @@
   };
 
   // The guest's sign-up box on the finish card: open with a reason after their first
-  // game ever and on the first game of a return day, otherwise a one-line button.
+  // game ever and on the first game of a return day (with a lost-progress warning),
+  // otherwise a one-line button.
   function joinPitch(st, lb, today) {
     var past = (st && st.past_days) || 0, pending = st && st.pending_email;
     var rank = lb && lb.me && lb.me.rank, rankLine = rank && rank <= 10 ? " You'd be <b>#" + rank + "</b> on this week's leaderboard." : "";
@@ -502,8 +503,16 @@
       why: "You started signing up. We'll email you a code to finish." + rankLine };
     if (past === 0 && firstToday) return { open: true, place: "finish_first", daily: true, title: "Get a new puzzle every day",
       why: "Liked that? Get one short email a day with today's word ladder and the day's games. Free, and you can unsubscribe in one tap." };
-    if (past >= 1 && firstToday) return { open: true, place: "finish_return", title: "Welcome back! Day " + (past + 1),
-      why: "You've played on " + (past + 1) + " days. Join free so your streak and badges count." + rankLine };
+    // Loss aversion: once a guest has played on 2+ days, say plainly that all of it lives
+    // only in this browser. Shown on the first finish of the day, and once more that day
+    // on a later finish if the first one was skipped.
+    var dayKey = new Date().toISOString().slice(0, 10), lossSeen = store("bgw_loss_seen") === dayKey;
+    if (past >= 1 && (firstToday || !lossSeen)) {
+      store("bgw_loss_seen", dayKey);
+      return { open: true, place: firstToday ? "finish_return" : "finish_loss",
+        title: "Your " + (past + 1) + " days of play live only on this device",
+        why: "As a guest, your streak, stats and badges are saved in this browser only. Clear it or switch phones and they're gone. Join free in 30 seconds to keep them on every device." + rankLine };
+    }
     return { open: false, place: "finish_more", daily: true, barText: "<b>Free:</b> a new puzzle in your inbox every day" };
   }
 
