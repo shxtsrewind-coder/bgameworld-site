@@ -1,5 +1,5 @@
 """Three more Pinterest accounts (3, 4 and 5), each with its own Pins and its own look, uploaded by CSV
-(Settings > Import content > Upload .csv: no claimed website needed). 60 Pins each, 2 a day, 11 Dec - 9 Jan.
+(Settings > Import content > Upload .csv: no claimed website needed). 60 Pins each, 2 a day, 14 Dec - 12 Jan.
 
 Pinterest's spam rules ban running several accounts to flood it with repetitive content, so nothing here
 repeats across accounts or earlier posts: every account has its own word ladders, printable sheets and
@@ -21,7 +21,7 @@ SITE = d.SITE
 E = d.e
 OUTDIR = pathlib.Path(__file__).parent / "data" / "pinaccounts"
 IMG = SITE / "social" / "pinx"                      # served at https://bgameworld.com/social/pinx/<acct>/<id>.jpg
-START = dt.date(2026, 12, 11)
+START = dt.date(2026, 12, 14)          # first upload slipped from 11 Dec to 14 Dec
 DAYS = 30
 
 ACCTS = {
@@ -288,12 +288,14 @@ def fit(pg):
         z.style.zoom = k; const h = document.querySelector('h1').getBoundingClientRect();
         return {k: Math.round(k * 100) / 100, h1: Math.round(h.height), clash: h.bottom > b.getBoundingClientRect().top - 6}; }""")
 
-def render_pins(P):
+def render_pins(P, draw=True):
+    """Draws each ladder and quiz Pin (draw=False only rebuilds their rows, e.g. to re-date the CSVs)."""
     rows = {a: [] for a in ACCTS}
     tmp = pathlib.Path(tempfile.mkdtemp())
     with sync_playwright() as pw:
         b = pw.chromium.launch(); pg = b.new_page(viewport={"width": 500, "height": 750}, device_scale_factor=2)
         def shot(html, path):
+            if not draw: return
             f = tmp / "p.html"; f.write_text(f'<!doctype html><html><head><meta charset="utf-8"><style>{PIN_CSS}</style></head><body>{html}</body></html>')
             pg.goto(f"file://{f}"); pg.evaluate("document.fonts.ready"); pg.wait_for_timeout(80)
             r = fit(pg); assert not r["clash"] and r["k"] >= .55 and r["h1"] <= 150, (path.name, r)
@@ -326,8 +328,8 @@ def schedule(acct, rows, sheets):
     plain = [p for p in mixed if not is_(p, "new-year") and not is_(p, "valentine")]
     order_p = [(p, "a") for p in plain] + [(p, "b") for p in plain]
     ny = [p for p in mixed if is_(p, "new-year")]
-    for p in ny:                                                             # New Year: around 27 Dec and 31 Dec
-        order_p.insert(13, (p, "a")); order_p.insert(16, (p, "b"))
+    for p in ny:                                                             # New Year: about 28 Dec and 31 Dec
+        order_p.insert(10, (p, "a")); order_p.insert(13, (p, "b"))
     vd = [p for p in mixed if is_(p, "valentine")]                           # Valentine's: last, in January
     order_p += [(p, "a") for p in vd] + [(p, "b") for p in vd]
     prints = []
