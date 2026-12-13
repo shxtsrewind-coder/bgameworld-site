@@ -309,7 +309,7 @@ footer a{color:var(--ink);text-underline-offset:3px}
     order.forEach(g => {
       const li = el("li");
       const t = el("span", "tile", g.name[0]); t.style.setProperty("--tile", g.tile); t.setAttribute("aria-hidden", "true");
-      const nm = el("span", "nm"); nm.append(el("b", "", g.name), el("small", "", per[g.art] ? `Played on ${per[g.art]} day${per[g.art] === 1 ? "" : "s"}` : "Not played yet"));
+      const nm = el("span", "nm"); nm.append(el("b", "", g.name), el("small", "", !member && per[g.art] ? "\u{1F512} History for members" : per[g.art] ? `Played on ${per[g.art]} day${per[g.art] === 1 ? "" : "s"}` : "Not played yet"));
       const on = favs.includes(g.art);
       const st = el("button", "star"); st.type = "button"; st.innerHTML = STAR;
       st.setAttribute("aria-pressed", String(on));

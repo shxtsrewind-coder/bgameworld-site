@@ -462,6 +462,11 @@
   var lastFinish = 0;
   var MINUTES = { wordezy: 3, wordsearch: 5, scramble: 3, ladder: 2, warmezy: 4, letterezy: 4, lingoezy: 2, sortezy: 3, linkezy: 2, mergezy: 5, timeguess: 3 };
   var NEXT_CSS =
+    ".mystats{margin:14px 0 4px}.mystats .nums{display:flex;justify-content:space-around;text-align:center}.mystats .nums b{display:block;font-size:24px;font-weight:800;color:#2c3340}.mystats .nums small{font-size:12px;color:#6a6f7a}" +
+    ".mystats .histlink{display:block;margin-top:8px;font-size:14px;font-weight:700;color:#2f7d4f;text-decoration:none}" +
+    ".mystats .hist{position:relative;display:block;width:100%;margin-top:10px;padding:0;border:1.5px solid #e6e1d8;border-radius:16px;background:#fff;overflow:hidden;cursor:pointer;font:inherit;color:inherit}" +
+    ".mystats .fake{position:absolute;inset:0;display:flex;align-items:flex-end;justify-content:center;gap:10px;padding:10px;filter:blur(3px)}.mystats .fake i{display:block;width:18px;border-radius:4px;background:#8fcfa5}" +
+    ".mystats .lock{position:relative;display:flex;flex-direction:column;justify-content:center;min-height:60px;padding:10px 12px;background:rgba(255,255,255,.7)}.mystats .lock b{font-size:15px;color:#2c3340}.mystats .lock small{font-size:12.5px;color:#55606e;margin-top:2px}" +
     ".done{display:flex;align-items:center;gap:14px;margin:2px 0 16px;text-align:left}.done .em{font-size:40px;line-height:1}.done h2{margin:0;font-size:22px}.done p{margin:2px 0 0;font-size:14px}" +
     "a.next{display:flex;align-items:center;gap:14px;text-align:left;text-decoration:none;color:#2c3340;background:#fffaeb;border:1.5px solid #fbe7a8;border-radius:22px;padding:14px 16px;transition:transform .15s,box-shadow .15s}" +
     "a.next:hover,a.next:focus-visible{transform:translateY(-2px);box-shadow:0 10px 24px -12px rgba(180,130,0,.6);outline:none}" +
@@ -516,14 +521,27 @@
     return { open: false, place: "finish_more", daily: true, barText: "<b>Free:</b> a new puzzle in your inbox every day" };
   }
 
+  // Every game's finish card shows the player's numbers. Guests see them too, but the
+  // history behind them (per game, day by day) is for members: it's the reason to join.
+  function statsBlock(p, guest) {
+    if (!p || !p.plays) return "";
+    var n = function (v, l) { return "<span><b>" + (v || 0) + "</b><small>" + l + "</small></span>"; };
+    var nums = "<div class='nums'>" + n(p.streak, "Day streak") + n(p.plays, "Puzzles solved") + n(p.days, "Days played") + "</div>";
+    if (!guest) return "<div class='mystats'>" + nums + "<a class='histlink' href='" + SITE + "/me/'>See your full stats history &rarr;</a></div>";
+    var bars = [3, 6, 4, 8, 5, 7, 9].map(function (h) { return "<i style='height:" + h * 4 + "px'></i>"; }).join("");
+    return "<div class='mystats'>" + nums +
+      "<button type='button' class='hist' data-statlock><span class='fake' aria-hidden='true'>" + bars + "</span>" +
+      "<span class='lock'><b>&#128274; See your stats history</b><small>Every game and day you've played. Free for members.</small></span></button></div>";
+  }
+
   function playNext(e) {
     // A game can show its own next step (Word Ladder offers today's ladder after a puzzle from a Pin).
     if (e && e.detail && e.detail.quiet) return;
     if (Date.now() - lastFinish < 10000) return; // one card per finish
     lastFinish = Date.now();
     var guest = !registered();
-    Promise.all([status(), guest ? rpc("bgw_leaderboards") : rpc("bgw_daily_email_status")]).then(function (res) {
-      var st = res[0], lb = guest ? res[1] : null, mail = guest ? null : res[1];
+    Promise.all([status(), guest ? rpc("bgw_leaderboards") : rpc("bgw_daily_email_status"), rpc("bgw_profile")]).then(function (res) {
+      var st = res[0], lb = guest ? res[1] : null, mail = guest ? null : res[1], prof = res[2];
       // Members who haven't got the daily email: one tap to turn it on, offered at most once a day.
       var day = new Date().toISOString().slice(0, 10);
       var offerMail = !!(mail && mail.email && !mail.on && store("bgw-mailask") !== day);
@@ -543,6 +561,7 @@
             (current ? "Today's " + esc(current.name) + " is done." : "Puzzle done.") + " Keep going?</p></div></div>" +
           (next ? "<a class='next' href='" + next.url + "/'><img src='" + SITE + "/art/" + next.guide + "-poster.webp' alt=''>" +
             "<span><b>Play " + esc(next.name) + "</b><small>" + (MINUTES[next.art] || 3) + " min" + (inSeven ? " &middot; Daily Challenge" : "") + "</small></span><span class='arr' aria-hidden='true'>&rarr;</span></a>" : "") +
+          statsBlock(prof, guest) +
           (guest ? "<div data-join></div>" : "") +
           (offerMail ? "<button type='button' class='mailme' data-mailme><span class='em' aria-hidden='true'>&#128236;</span>" +
             "<span><b>Get a new puzzle by email every day</b><small>One short email. Unsubscribe in one tap.</small></span><i>Turn on</i></button>" : "") +
@@ -567,6 +586,15 @@
               joinBox(jb, { place: pitch.place, bar: !pitch.open, barText: pitch.barText, title: pitch.title, why: pitch.why, daily: pitch.daily,
                 email: pitch.email, name: st && st.name, onDone: function () { joined = true; } });
             }
+            var lk = r.querySelector("[data-statlock]");
+            if (lk) lk.onclick = function () {
+              logStep("opened", "finish_stats");
+              var j = r.querySelector("[data-join]");
+              if (!j) { location.href = joinUrl(); return; }
+              j.scrollIntoView({ behavior: "smooth", block: "center" });
+              var b = j.querySelector("input, button"); if (b && b.tagName === "BUTTON" && !j.querySelector("input")) b.click();
+              setTimeout(function () { var i = j.querySelector("input"); if (i) i.focus(); }, 350);
+            };
             var mb = r.querySelector("[data-mailme]");
             if (mb) mb.onclick = function () {
               mb.disabled = true; mb.querySelector("i").textContent = "...";
