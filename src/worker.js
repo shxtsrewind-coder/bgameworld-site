@@ -36,7 +36,7 @@ import { pinterestRoute, pinterestDue, pinterestStatus, pinterestProfileUrl } fr
 import { youtubeRoute, youtubeDue, youtubeStatus } from "./youtube.js";
 import { instagramDue, instagramStatus } from "./instagram.js";
 import { printablesRoute, PRINTABLES_HOST } from "./printables.js";
-import { splitLink, commentLink, restoreCaption } from "./fblink.js";
+import { splitLink, commentLink, fbPointer, noteComment } from "./fblink.js";
 import { fanpageDue, fanpageStatus } from "./fanpage.js";
 import { mailDue, mailStatus, mailRoute } from "./dailymail.js";
 
@@ -96,7 +96,7 @@ async function postDue(env, now) {
     try {
       // The link goes in the Page's first comment, not the caption (src/fblink.js says why).
       const full = tagLinks(p.caption, "fb");
-      const { caption, link } = splitLink(full);
+      const { caption, link } = splitLink(full, await fbPointer(env));     // no link ever goes in the caption
       const body = new URLSearchParams({
         url: `${SITE}/social/fb/${p.id}.png`,
         message: caption,
@@ -112,8 +112,7 @@ async function postDue(env, now) {
         await env.SOCIAL.delete(`err:${p.id}`);
         if (link) {
           Object.assign(rec, await commentLink(postId, link, env.FB_PAGE_TOKEN));
-          // Never leave a post without a way to the game: if the comment failed, the link goes back in the caption.
-          if (rec.comment_error) Object.assign(rec, await restoreCaption(postId, full, env.FB_PAGE_TOKEN));
+          await noteComment(env, rec);              // if Facebook refused, this post has no link (never back in the caption)
           await env.SOCIAL.put(key, JSON.stringify(rec));
         }
       } else {

@@ -12,7 +12,7 @@
 //
 // Schedule and captions: src/reels.json. Pause Reels only: KV key REELS_PAUSED = 1.
 import reels from "./reels.json";
-import { splitLink, commentLink } from "./fblink.js";
+import { splitLink, commentLink, fbPointer, noteComment } from "./fblink.js";
 
 const GRAPH = "https://graph.facebook.com/v26.0";
 const RUPLOAD = "https://rupload.facebook.com/video-upload/v26.0";
@@ -61,7 +61,7 @@ export async function reelsDue(env, now) {
         await env.SOCIAL.put(key, JSON.stringify(rec));
       }
       // The link goes in the Page's first comment (src/fblink.js): links in a Reel's description can't be tapped.
-      const { caption } = splitLink(tagLinks(r.caption, r.id));
+      const { caption } = splitLink(tagLinks(r.caption, r.id), await fbPointer(env));
       const f = await post(`${GRAPH}/${env.FB_PAGE_ID}/video_reels`, {
         access_token: token, video_id: rec.video_id, upload_phase: "finish", video_state: "PUBLISHED", description: caption,
       });
@@ -95,6 +95,7 @@ async function addComment(env, key, rec, token, r) {
   const c = await commentLink(rec.video_id, link, token);
   rec.comment_tries = (rec.comment_tries || 0) + 1;
   if (c.comment_id) { rec.comment_id = c.comment_id; delete rec.comment_error; } else rec.comment_error = c.comment_error;
+  await noteComment(env, c);
   await env.SOCIAL.put(key, JSON.stringify(rec));
 }
 

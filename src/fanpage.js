@@ -5,7 +5,7 @@
 // Like the BGameWorld posts, a puzzle's link goes in the Page's first comment, never in the post
 // (src/fblink.js). Polls have no link. Pause one page: KV key FANPAGE_PAUSED_<key> = 1.
 import fanposts from "./fanposts.json";
-import { splitLink, commentLink, restoreCaption } from "./fblink.js";
+import { splitLink, commentLink } from "./fblink.js";
 
 const GRAPH = "https://graph.facebook.com/v26.0";
 const SITE = "https://bgameworld.com";
@@ -39,7 +39,6 @@ export async function fanpageDue(env, now) {
         await env.SOCIAL.delete(`fanerr:${p.id}`);
         if (link) {
           Object.assign(rec, await commentLink(rec.post_id, link, token));
-          if (rec.comment_error) Object.assign(rec, await restoreCaption(rec.post_id, p.caption, token));
           await env.SOCIAL.put(key, JSON.stringify(rec));
         }
       } else {

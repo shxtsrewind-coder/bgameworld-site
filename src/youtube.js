@@ -16,12 +16,12 @@
 // outage never dumps a backlog). The video files are this site's own /social/shorts/ and
 // /social/reels/ files. Pause: KV key YOUTUBE_PAUSED = 1 (or PAUSED for everything).
 //
-// Links go in the channel's first comment, like Facebook and Instagram: the description says
+// Links go in the channel's first comment, never in the description: the description says
 // "link in the comments 👇" and the channel comments the link lines right after the upload
 // (src/fblink.js splitLink). Commenting needs the youtube.force-ssl permission, which connections
-// made before 8 Dec 2026 don't have: until the connect link is opened again, Shorts keep their links
-// in the description. If a comment still fails after 3 tries (30 minutes apart), the links go back
-// in the description, so no Short is left without them.
+// made before 8 Dec 2026 don't have: until the connect link is opened again, Shorts go out with no
+// link at all (the description says "… on BGameWorld"). A comment that fails is tried 3 times,
+// 30 minutes apart, then dropped.
 import shorts from "./shorts.json";
 import { splitLink } from "./fblink.js";
 
@@ -119,7 +119,9 @@ async function upload(env, s, now) {
     const bytes = await file.arrayBuffer();
     // With comment permission the links move to the first comment; without it they stay in the description.
     const auth = JSON.parse((await env.SOCIAL.get("yt:auth")) || "null");
-    const { caption, link } = canComment(auth) ? splitLink(s.description) : { caption: s.description, link: "" };
+    const can = canComment(auth);
+    const { caption, link: lines } = splitLink(s.description, can ? undefined : null);   // no link ever goes in the description
+    const link = can ? lines : "";
     const meta = {
       snippet: { title: s.title, description: caption, tags: s.tags, categoryId: "20", defaultLanguage: "en", defaultAudioLanguage: "en" },
       status: { privacyStatus: "public", selfDeclaredMadeForKids: false, embeddable: true },
@@ -177,21 +179,9 @@ async function commentOn(env, s, rec, token, now) {
   } else {
     rec.comment_tries = (rec.comment_tries || 0) + 1;
     rec.comment_error = { at: rec.comment_tried_at, message: d ? "YouTube didn't return a comment id" : await googleError(res) };
-    if (rec.comment_tries >= COMMENT_TRIES) {                  // give up: put the links back in the description
-      Object.assign(rec, await restoreDescription(token, rec.video_id, s));
-      delete rec.comment_pending;
-    }
+    if (rec.comment_tries >= COMMENT_TRIES) delete rec.comment_pending;   // give up (the links never go in the description)
   }
   await env.SOCIAL.put(`yt:s:${s.id}`, JSON.stringify(rec));
-}
-
-async function restoreDescription(token, videoId, s) {
-  const res = await fetch("https://www.googleapis.com/youtube/v3/videos?part=snippet", {
-    method: "PUT",
-    headers: { authorization: `Bearer ${token}`, "content-type": "application/json; charset=UTF-8" },
-    body: JSON.stringify({ id: videoId, snippet: { title: s.title, description: s.description, tags: s.tags, categoryId: "20", defaultLanguage: "en", defaultAudioLanguage: "en" } }),
-  });
-  return res.ok ? { link_in_description: true } : { restore_error: await googleError(res) };
 }
 
 async function fail(env, s, step, message, now) {
@@ -260,7 +250,7 @@ export async function youtubeStatus(env, now, span = 2 * 86400000) {
     const row = { id: s.id, at: s.at, state, title: s.title };
     if (done) {
       const r = JSON.parse(done); row.url = `https://youtube.com/shorts/${r.video_id}`; row.posted_at = r.posted_at;
-      row.comment = r.comment_id ? "posted" : r.comment_pending ? "pending" : r.link_in_description ? "links put back in the description" : undefined;
+      row.comment = r.comment_id ? "posted" : r.comment_pending ? "pending" : undefined;
       if (r.comment_error) row.comment_error = r.comment_error;
       if (r.restore_error) row.restore_error = r.restore_error;
     }

@@ -5,16 +5,19 @@
 // "link in the comments 👇" and the Page comments the link straight after posting. On Reels this
 // also makes the link tappable for the first time (links in a Reel's description aren't).
 //
-// Commenting as the Page needs the pages_manage_engagement permission on FB_PAGE_TOKEN. If
-// Facebook refuses, photo posts put the link back in the caption (as before), so no post
-// is ever left without a way to the game, and the error shows on /api/social/status.
+// No link ever goes in a caption. Commenting as the Page needs the pages_manage_engagement
+// permission on FB_PAGE_TOKEN; while Facebook refuses, posts simply go out without a link, and
+// captions say "…free on BGameWorld" instead of pointing to a comment that isn't there (KV key
+// fb:comments = "denied", cleared by the next comment that goes through). The refusal shows on
+// /api/social/status and the admin page.
 const GRAPH = "https://graph.facebook.com/v26.0";
 const LINK = /https:\/\/\S+/;
 
 // "…\n\nPlay today's Wordezy free: https://…\n\n#hashtags"
 //   -> caption "…\n\nPlay today's Wordezy free: link in the comments 👇\n\n#hashtags"
 //      link    "Play today's Wordezy free: https://…"
-export function splitLink(text) {
+// pointer null: no comment will carry the link, so the line ends "… on BGameWorld" instead.
+export function splitLink(text, pointer = "link in the comments 👇") {
   const keep = [], links = [];
   for (const line of String(text).split("\n")) {
     if (!LINK.test(line)) { keep.push(line); continue; }
@@ -22,7 +25,7 @@ export function splitLink(text) {
     const clean = line.replace(/^\s*Comment your answer\s*👇?\s*Then\s+/i, "").trim();
     const lead = clean.replace(LINK, "").replace(/[\s:–-]+$/, "").trim();
     const say = lead ? lead.charAt(0).toUpperCase() + lead.slice(1) : "Play free";
-    if (!links.length) keep.push(`${say}: link in the comments 👇`);   // one pointer, however many links
+    if (!links.length) keep.push(pointer ? `${say}: ${pointer}` : `${say} on BGameWorld`);   // one line, however many links
     links.push(`${say}: ${clean.match(LINK)[0]}`);
   }
   return { caption: keep.join("\n"), link: links.join("\n") };
@@ -45,8 +48,15 @@ export async function commentLink(objectId, link, token) {
   return r.ok && r.data.id ? { comment_id: r.data.id } : { comment_error: errorOf(r) };
 }
 
-// If commenting failed: put the full caption, link included, back on the photo post.
-export async function restoreCaption(postId, caption, token) {
-  const r = await call(postId, { message: caption, access_token: token });
-  return r.ok ? { link_in_caption: true } : { restore_error: errorOf(r) };
+// The caption pointer for the next post: "link in the comments 👇", or null while the Page can't comment.
+export async function fbPointer(env) {
+  return (await env.SOCIAL.get("fb:comments")) === "denied" ? null : undefined;
+}
+
+// Remembers whether the Page may comment: a permission refusal (codes 10, 200-299) turns the pointer off,
+// any comment that goes through turns it back on.
+export async function noteComment(env, rec) {
+  if (rec.comment_id) await env.SOCIAL.delete("fb:comments");
+  else if (rec.comment_error && (rec.comment_error.code === 10 || (rec.comment_error.code >= 200 && rec.comment_error.code < 300)))
+    await env.SOCIAL.put("fb:comments", "denied");
 }
