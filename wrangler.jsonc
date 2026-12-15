@@ -39,6 +39,20 @@
   "triggers": {
     "crons": ["*/30 * * * *"]
   },
+  // The games, served at /play/<game>/ by their own Workers (see src/play.js).
+  "services": [
+    { "binding": "GAME_WORDEZY", "service": "wordezy" },
+    { "binding": "GAME_WORDEZY_SEARCH", "service": "wordezy-search" },
+    { "binding": "GAME_WORDEZY_SCRAMBLE", "service": "wordezy-scramble" },
+    { "binding": "GAME_WORDEZY_LADDER", "service": "wordezy-ladder" },
+    { "binding": "GAME_WARMEZY", "service": "warmezy" },
+    { "binding": "GAME_LETTEREZY", "service": "letterezy" },
+    { "binding": "GAME_LINGOEZY", "service": "lingoezy" },
+    { "binding": "GAME_SORTEZY", "service": "sortezy" },
+    { "binding": "GAME_LINKEZY", "service": "linkezy" },
+    { "binding": "GAME_MERGEZY", "service": "mergezy" },
+    { "binding": "GAME_WHEN_AND_WHERE", "service": "when-where" }
+  ],
   "kv_namespaces": [
     { "binding": "SOCIAL", "id": "d19090c4a37449dd85e97ffe147a8d9d" }
   ]

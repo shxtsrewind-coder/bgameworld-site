@@ -206,17 +206,17 @@ footer a{color:var(--ink);text-underline-offset:3px}
 
   // Same games and colours as the homepage (index.html) and account.js.
   const GAMES = [
-    ["wordezy", "Wordezy", "https://wordezy.bgameworld.com", "#7CC4A4"],
-    ["wordsearch", "Wordezy Search", "https://wordezysearch.bgameworld.com", "#F5C54A"],
-    ["scramble", "Wordezy Scramble", "https://wordezyscramble.bgameworld.com", "#F4977A"],
-    ["ladder", "Wordezy Ladder", "https://wordezyladder.bgameworld.com", "#9CC3F0"],
-    ["warmezy", "Warmezy", "https://warmezy.bgameworld.com", "#F7A35C"],
-    ["letterezy", "Letterezy", "https://letterezy.bgameworld.com", "#D9C792"],
-    ["lingoezy", "Lingoezy", "https://lingoezy.bgameworld.com", "#79D0CF"],
-    ["sortezy", "Sortezy", "https://sortezy.bgameworld.com", "#C9A8EC"],
-    ["linkezy", "Linkezy", "https://linkezy.bgameworld.com", "#F28FA2"],
-    ["mergezy", "Mergezy", "https://mergezy.bgameworld.com", "#8FA9F5"],
-    ["timeguess", "When & Where", "https://whenandwhere.bgameworld.com", "#E8B96A"],
+    ["wordezy", "Wordezy", "https://bgameworld.com/play/wordezy/", "#7CC4A4"],
+    ["wordsearch", "Wordezy Search", "https://bgameworld.com/play/wordezy-search/", "#F5C54A"],
+    ["scramble", "Wordezy Scramble", "https://bgameworld.com/play/wordezy-scramble/", "#F4977A"],
+    ["ladder", "Wordezy Ladder", "https://bgameworld.com/play/wordezy-ladder/", "#9CC3F0"],
+    ["warmezy", "Warmezy", "https://bgameworld.com/play/warmezy/", "#F7A35C"],
+    ["letterezy", "Letterezy", "https://bgameworld.com/play/letterezy/", "#D9C792"],
+    ["lingoezy", "Lingoezy", "https://bgameworld.com/play/lingoezy/", "#79D0CF"],
+    ["sortezy", "Sortezy", "https://bgameworld.com/play/sortezy/", "#C9A8EC"],
+    ["linkezy", "Linkezy", "https://bgameworld.com/play/linkezy/", "#F28FA2"],
+    ["mergezy", "Mergezy", "https://bgameworld.com/play/mergezy/", "#8FA9F5"],
+    ["timeguess", "When & Where", "https://bgameworld.com/play/when-and-where/", "#E8B96A"],
   ].map(([art, name, url, tile]) => ({ art, name, url, tile }));
 
   // id, icon, name, how to get it, progress (from the profile) [have, need]
@@ -315,7 +315,7 @@ footer a{color:var(--ink);text-underline-offset:3px}
       st.setAttribute("aria-pressed", String(on));
       st.setAttribute("aria-label", (on ? "Remove " : "Add ") + g.name + (on ? " from" : " to") + " favourites");
       st.onclick = () => toggleFav(g, st);
-      const a = el("a", "btn btn-outline btn-sm play", "Play"); a.href = g.url + "/";
+      const a = el("a", "btn btn-outline btn-sm play", "Play"); a.href = g.url;
       li.append(t, nm, st, a);
       list.append(li);
     });

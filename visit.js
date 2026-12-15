@@ -10,7 +10,11 @@
 (function () {
   var SB_URL = "https://hkcvtoozpeybwehqtiif.supabase.co";
   var SB_KEY = "sb_publishable_CGTFNipWN_1IeG28m4upSg_n2HSsGai";
-  var host = location.hostname;
+  // Games live at bgameworld.com/play/<game>/. Stats still name each game by its
+  // old address (wordezysearch.bgameworld.com) and count paths inside the game.
+  var play = location.pathname.match(/^\/play\/([a-z-]+)(\/.*)?$/);
+  var host = play ? play[1].replace(/-/g, "") + ".bgameworld.com" : location.hostname;
+  var path = play ? (play[2] || "/") : location.pathname;
   if (!/(^|\.)bgameworld\.com$/.test(host)) return; // not on the live site
   if (navigator.webdriver) return; // automated browsers
   // Crawlers and scripted browsers aren't visitors. (The server checks again.)
@@ -60,7 +64,7 @@
   var q = new URLSearchParams(location.search);
   var info = {
     p_site: host,
-    p_path: location.pathname,
+    p_path: path,
     p_referrer: document.referrer || null,
     p_tag: q.get("ref") || q.get("utm_source") || q.get("src") || null,
     p_medium: q.get("utm_medium"),

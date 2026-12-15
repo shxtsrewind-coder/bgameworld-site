@@ -32,7 +32,7 @@ ARTICLES = [
         "title": "We mapped every four-letter word ladder: the hubs, the dead ends and the longest climb",
         "desc": "We joined all 1,139 everyday four-letter words in Wordezy Ladder by one-letter changes. Here are the busiest words, the dead ends, and the longest ladder in the game.",
         "lede": "A word ladder is a route through a network: every word is a stop, and two stops are joined when they differ by one letter. We built that network for every everyday four-letter word in Wordezy Ladder and measured it. The numbers explain why some ladders feel easy, why others force your hand, and which words to head for when you are stuck.",
-        "game": ("Wordezy Ladder", "https://wordezyladder.bgameworld.com", "/games/wordezy-ladder/"),
+        "game": ("Wordezy Ladder", "https://bgameworld.com/play/wordezy-ladder/", "/games/wordezy-ladder/"),
         "body": """
 <h2>What we measured</h2>
 <p>Wordezy Ladder accepts 1,768 four-letter words as steps. Its routes, par and hints use a smaller list of 1,139 everyday words, so that the shortest route never depends on a word most players have never seen. We took those 1,139 words and joined every pair that differs by exactly one letter in the same position, such as COLD and CORD. Then we asked simple questions of the result: how many neighbours does each word have, how far apart are words on average, and which words sit at the edges.</p>
@@ -109,7 +109,7 @@ ARTICLES = [
         "title": "How hard is a water sort puzzle? We ran 180 shuffles through a solver",
         "desc": "We dealt random water sort puzzles from 4 to 12 colours and solved every one. More colours add moves, but the real difficulty is how often a shuffle traps you.",
         "lede": "Water sort puzzles look like they get harder because there is more to sort. That is only half the story. We dealt 180 random puzzles, solved each one with Sortezy's solver, and then let a simulated player pour at random. The number of moves grows steadily with each colour. The number of traps grows much faster.",
-        "game": ("Sortezy", "https://sortezy.bgameworld.com", "/games/sortezy/"),
+        "game": ("Sortezy", "https://bgameworld.com/play/sortezy/", "/games/sortezy/"),
         "body": """
 <h2>How we tested it</h2>
 <p>In Sortezy, as in most water sort games, every tube holds four units of liquid, each colour has four units, and there are two empty tubes to work with. You may pour the top colour of one tube onto the same colour, or into an empty tube, as long as there is room.</p>
@@ -157,7 +157,7 @@ ARTICLES = [
         "title": "TAKE or TEAK? The scramble answers with a secret second word",
         "desc": "About one in four of Wordezy Scramble's 2,250 answers can also be unscrambled into a rarer real word. Here is how the answers are chosen, and why the twins are accepted.",
         "lede": "Unscramble KTAE and most people say TAKE. A few say TEAK, and they are right too. We went through all 2,250 answers in Wordezy Scramble to see how often a scramble has a second correct answer, and what the game does about it.",
-        "game": ("Wordezy Scramble", "https://wordezyscramble.bgameworld.com", "/games/wordezy-scramble/"),
+        "game": ("Wordezy Scramble", "https://bgameworld.com/play/wordezy-scramble/", "/games/wordezy-scramble/"),
         "body": """
 <h2>How the answers are chosen</h2>
 <p>Each day Wordezy Scramble gives you five words: one each of 4, 5, 6, 7 and 8 letters. They come from a list of 2,250 common English words: 400 of four letters, 500 of five, 500 of six, 450 of seven and 400 of eight.</p>

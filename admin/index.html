@@ -223,17 +223,17 @@ img.thumb{width:40px;height:40px;border-radius:9px;object-fit:cover;background:#
   /* ---------- the games (same list as the homepage, index.html GAMES) ---------- */
   // slug (as in the database), name, category, address, art id, guide/artwork name, colour
   var CATALOG=[
-    ["wordezy","Wordezy","Word","https://wordezy.bgameworld.com","wordezy","wordezy","#7CC4A4"],
-    ["wordezy-search","Wordezy Search","Word","https://wordezysearch.bgameworld.com","wordsearch","wordezy-search","#F5C54A"],
-    ["wordezy-scramble","Wordezy Scramble","Word","https://wordezyscramble.bgameworld.com","scramble","wordezy-scramble","#F4977A"],
-    ["wordezy-ladder","Wordezy Ladder","Word","https://wordezyladder.bgameworld.com","ladder","wordezy-ladder","#9CC3F0"],
-    ["warmezy","Warmezy","Word","https://warmezy.bgameworld.com","warmezy","warmezy","#F7A35C"],
-    ["letterezy","Letterezy","Word","https://letterezy.bgameworld.com","letterezy","letterezy","#D9C792"],
-    ["lingoezy","Lingoezy","Word","https://lingoezy.bgameworld.com","lingoezy","lingoezy","#79D0CF"],
-    ["sortezy","Sortezy","Logic","https://sortezy.bgameworld.com","sortezy","sortezy","#C9A8EC"],
-    ["linkezy","Linkezy","Logic","https://linkezy.bgameworld.com","linkezy","linkezy","#F28FA2"],
-    ["mergezy","Mergezy","Logic","https://mergezy.bgameworld.com","mergezy","mergezy","#8FA9F5"],
-    ["when-and-where","When & Where","Trivia","https://whenandwhere.bgameworld.com","timeguess","when-and-where","#E8B96A"]
+    ["wordezy","Wordezy","Word","https://bgameworld.com/play/wordezy/","wordezy","wordezy","#7CC4A4"],
+    ["wordezy-search","Wordezy Search","Word","https://bgameworld.com/play/wordezy-search/","wordsearch","wordezy-search","#F5C54A"],
+    ["wordezy-scramble","Wordezy Scramble","Word","https://bgameworld.com/play/wordezy-scramble/","scramble","wordezy-scramble","#F4977A"],
+    ["wordezy-ladder","Wordezy Ladder","Word","https://bgameworld.com/play/wordezy-ladder/","ladder","wordezy-ladder","#9CC3F0"],
+    ["warmezy","Warmezy","Word","https://bgameworld.com/play/warmezy/","warmezy","warmezy","#F7A35C"],
+    ["letterezy","Letterezy","Word","https://bgameworld.com/play/letterezy/","letterezy","letterezy","#D9C792"],
+    ["lingoezy","Lingoezy","Word","https://bgameworld.com/play/lingoezy/","lingoezy","lingoezy","#79D0CF"],
+    ["sortezy","Sortezy","Logic","https://bgameworld.com/play/sortezy/","sortezy","sortezy","#C9A8EC"],
+    ["linkezy","Linkezy","Logic","https://bgameworld.com/play/linkezy/","linkezy","linkezy","#F28FA2"],
+    ["mergezy","Mergezy","Logic","https://bgameworld.com/play/mergezy/","mergezy","mergezy","#8FA9F5"],
+    ["when-and-where","When & Where","Trivia","https://bgameworld.com/play/when-and-where/","timeguess","when-and-where","#E8B96A"]
   ].map(function(g){return {slug:g[0],name:g[1],cat:g[2],url:g[3],art:g[4],guide:g[5],color:g[6]}});
   var POOL=["wordezy","wordsearch","scramble","ladder","warmezy","letterezy","sortezy","mergezy"]; // the Daily Challenge picks 3 of these a day
   var CATS={Word:["#7CC4A4","Words, letters and languages"],Logic:["#C9A8EC","Puzzles of colour, lines and numbers"],Trivia:["#E8B96A","Knowledge and guessing"]};
@@ -585,7 +585,7 @@ img.thumb{width:40px;height:40px;border-radius:9px;object-fit:cover;background:#
       var recent=x.last_play&&Date.now()-Date.parse(x.last_play)<864e5;
       return '<tr>'+td('<div class="gname"><img class="thumb" src="/art/'+g.guide+'-poster.webp" alt="" loading="lazy"><div><b>'+esc(g.name)+'</b><div class="muted"><a href="/games/'+g.guide+'/" target="_blank" rel="noopener">How-to guide</a></div></div></div>')+
         td('<span class="swatch" style="background:'+g.color+'"></span>'+esc(g.cat))+
-        td('<a href="'+g.url+'/" target="_blank" rel="noopener">'+esc(g.url.replace("https://",""))+'</a>'+(chk?'<div>'+status+'</div>':''))+
+        td('<a href="'+g.url+'" target="_blank" rel="noopener">'+esc(g.url.replace("https://",""))+'</a>'+(chk?'<div>'+status+'</div>':''))+
         td(POOL.indexOf(g.art)>=0?'<span class="badge good">Yes</span>':'<span class="badge off">No</span>')+
         td(fmt(x.plays_today),1)+td(recent?esc(when(x.last_play)):'<span class="badge warn">'+(x.last_play?esc(when(x.last_play)):"Never")+'</span>')+'</tr>'});
     h+=card("All games",'<button class="small" type="button" id="checkSites">Check every site is up</button>',
@@ -754,7 +754,7 @@ img.thumb{width:40px;height:40px;border-radius:9px;object-fit:cover;background:#
     CATALOG.forEach(function(g){siteChecks[g.slug]="checking"});renderView();
     await Promise.all(CATALOG.map(async function(g){
       var ctl=new AbortController(),tm=setTimeout(function(){ctl.abort()},8000);
-      try{await fetch(g.url+"/",{mode:"no-cors",cache:"no-store",signal:ctl.signal});siteChecks[g.slug]="up"}catch(e){siteChecks[g.slug]="down"}
+      try{await fetch(g.url,{mode:"no-cors",cache:"no-store",signal:ctl.signal});siteChecks[g.slug]="up"}catch(e){siteChecks[g.slug]="down"}
       clearTimeout(tm)}));
     if(current==="games")renderView();
   }

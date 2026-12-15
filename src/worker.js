@@ -25,6 +25,7 @@
 //  10. The daily puzzle email (src/dailymail.js): from 11:00 UTC, to members who asked for it, through
 //      Resend (RESEND_API_KEY, SUPABASE_SERVICE_KEY). /unsubscribe and /api/mail/preview live there too.
 //  11. /go/pinterest: redirects to the BGameWorld Pinterest profile (for "Follow on Pinterest" buttons).
+//  12. /play/<game>/: the games, each served by its own Worker (src/play.js).
 //
 // To pause posting: in the SOCIAL KV namespace, set the key PAUSED to 1.
 // Delete the key (or set it to 0) to resume.
@@ -39,6 +40,7 @@ import { printablesRoute, PRINTABLES_HOST } from "./printables.js";
 import { splitLink, commentLink, fbPointer, noteComment } from "./fblink.js";
 import { fanpageDue, fanpageStatus } from "./fanpage.js";
 import { mailDue, mailStatus, mailRoute } from "./dailymail.js";
+import { playRoute } from "./play.js";
 
 const GRAPH = "https://graph.facebook.com/v26.0";
 const SITE = "https://bgameworld.com";
@@ -58,6 +60,7 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     if (url.hostname === PRINTABLES_HOST || url.pathname === "/printables" || url.pathname.startsWith("/printables/")) return printablesRoute(request, env, url);
+    if (url.pathname.startsWith("/play")) { const r = playRoute(request, env, url); if (r) return r; }
     if (url.pathname === "/api/social/status") return status(env, url);
     if (url.pathname === "/unsubscribe" || url.pathname === "/api/mail/preview") return mailRoute(request, env, url);
     if (url.pathname === "/go/pinterest") {

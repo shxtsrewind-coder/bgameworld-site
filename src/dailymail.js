@@ -25,17 +25,17 @@ const hourUtc = (env) => Number(env.MAIL_HOUR_UTC) || 11;
 const dailyCap = (env) => Number(env.MAIL_DAILY_CAP) || 80;
 
 const GAMES = {
-  wordezy: ["Wordezy", "https://wordezy.bgameworld.com", "Guess today's 5-letter word in 6 tries"],
-  wordsearch: ["Wordezy Search", "https://wordezysearch.bgameworld.com", "Find every hidden word on today's board"],
-  scramble: ["Wordezy Scramble", "https://wordezyscramble.bgameworld.com", "Unscramble five words against the clock"],
-  ladder: ["Wordezy Ladder", "https://wordezyladder.bgameworld.com", "Turn one word into another, a letter at a time"],
-  warmezy: ["Warmezy", "https://warmezy.bgameworld.com", "Find the secret word by how close each guess is"],
-  letterezy: ["Letterezy", "https://letterezy.bgameworld.com", "Spell big words from a bag of letters"],
-  lingoezy: ["Lingoezy", "https://lingoezy.bgameworld.com", "Spot the right translation, dodge the traps"],
-  sortezy: ["Sortezy", "https://sortezy.bgameworld.com", "Pour the colours until every tube matches"],
-  linkezy: ["Linkezy", "https://linkezy.bgameworld.com", "Join the dots without crossing a line"],
-  mergezy: ["Mergezy", "https://mergezy.bgameworld.com", "Merge three of a kind to climb higher"],
-  timeguess: ["When & Where", "https://whenandwhere.bgameworld.com", "Guess when and where a real photo was taken"],
+  wordezy: ["Wordezy", "https://bgameworld.com/play/wordezy/", "Guess today's 5-letter word in 6 tries"],
+  wordsearch: ["Wordezy Search", "https://bgameworld.com/play/wordezy-search/", "Find every hidden word on today's board"],
+  scramble: ["Wordezy Scramble", "https://bgameworld.com/play/wordezy-scramble/", "Unscramble five words against the clock"],
+  ladder: ["Wordezy Ladder", "https://bgameworld.com/play/wordezy-ladder/", "Turn one word into another, a letter at a time"],
+  warmezy: ["Warmezy", "https://bgameworld.com/play/warmezy/", "Find the secret word by how close each guess is"],
+  letterezy: ["Letterezy", "https://bgameworld.com/play/letterezy/", "Spell big words from a bag of letters"],
+  lingoezy: ["Lingoezy", "https://bgameworld.com/play/lingoezy/", "Spot the right translation, dodge the traps"],
+  sortezy: ["Sortezy", "https://bgameworld.com/play/sortezy/", "Pour the colours until every tube matches"],
+  linkezy: ["Linkezy", "https://bgameworld.com/play/linkezy/", "Join the dots without crossing a line"],
+  mergezy: ["Mergezy", "https://bgameworld.com/play/mergezy/", "Merge three of a kind to climb higher"],
+  timeguess: ["When & Where", "https://bgameworld.com/play/when-and-where/", "Guess when and where a real photo was taken"],
 };
 
 const e = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);

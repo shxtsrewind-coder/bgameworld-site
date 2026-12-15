@@ -26,19 +26,24 @@
 
   // art id (same as on bgameworld.com), name, address, artwork, colour
   var GAMES = [
-    ["wordezy", "Wordezy", "https://wordezy.bgameworld.com", "wordezy", "Guess the daily word in six tries."],
-    ["wordsearch", "Wordezy Search", "https://wordezysearch.bgameworld.com", "wordezy-search", "Find the hidden words."],
-    ["scramble", "Wordezy Scramble", "https://wordezyscramble.bgameworld.com", "wordezy-scramble", "Unscramble five words."],
-    ["ladder", "Wordezy Ladder", "https://wordezyladder.bgameworld.com", "wordezy-ladder", "Change one letter at a time."],
-    ["warmezy", "Warmezy", "https://warmezy.bgameworld.com", "warmezy", "Find the secret word by meaning."],
-    ["letterezy", "Letterezy", "https://letterezy.bgameworld.com", "letterezy", "Spell words from a bag of letters."],
-    ["lingoezy", "Lingoezy", "https://lingoezy.bgameworld.com", "lingoezy", "Dodge the false friends."],
-    ["sortezy", "Sortezy", "https://sortezy.bgameworld.com", "sortezy", "Pour until every tube is one colour."],
-    ["linkezy", "Linkezy", "https://linkezy.bgameworld.com", "linkezy", "Join the dots without crossing."],
-    ["mergezy", "Mergezy", "https://mergezy.bgameworld.com", "mergezy", "Join three to merge them up."],
-    ["timeguess", "When & Where", "https://whenandwhere.bgameworld.com", "when-and-where", "Date and place a real photo."],
+    ["wordezy", "Wordezy", "https://bgameworld.com/play/wordezy/", "wordezy", "Guess the daily word in six tries."],
+    ["wordsearch", "Wordezy Search", "https://bgameworld.com/play/wordezy-search/", "wordezy-search", "Find the hidden words."],
+    ["scramble", "Wordezy Scramble", "https://bgameworld.com/play/wordezy-scramble/", "wordezy-scramble", "Unscramble five words."],
+    ["ladder", "Wordezy Ladder", "https://bgameworld.com/play/wordezy-ladder/", "wordezy-ladder", "Change one letter at a time."],
+    ["warmezy", "Warmezy", "https://bgameworld.com/play/warmezy/", "warmezy", "Find the secret word by meaning."],
+    ["letterezy", "Letterezy", "https://bgameworld.com/play/letterezy/", "letterezy", "Spell words from a bag of letters."],
+    ["lingoezy", "Lingoezy", "https://bgameworld.com/play/lingoezy/", "lingoezy", "Dodge the false friends."],
+    ["sortezy", "Sortezy", "https://bgameworld.com/play/sortezy/", "sortezy", "Pour until every tube is one colour."],
+    ["linkezy", "Linkezy", "https://bgameworld.com/play/linkezy/", "linkezy", "Join the dots without crossing."],
+    ["mergezy", "Mergezy", "https://bgameworld.com/play/mergezy/", "mergezy", "Join three to merge them up."],
+    ["timeguess", "When & Where", "https://bgameworld.com/play/when-and-where/", "when-and-where", "Date and place a real photo."],
   ].map(function (g) { return { art: g[0], name: g[1], url: g[2], guide: g[3], line: g[4] }; });
-  var current = GAMES.filter(function (g) { return g.url.indexOf("//" + location.hostname) > 0; })[0];
+  // The game this page is: bgameworld.com/play/<game>/ (or, until it redirects, its old address <game>.bgameworld.com).
+  var current = GAMES.filter(function (g) {
+    return location.pathname.indexOf("/play/" + g.guide + "/") === 0 || location.hostname === g.guide.replace(/-/g, "") + ".bgameworld.com";
+  })[0];
+  // Stats name each game by its old address (wordezysearch.bgameworld.com), as they always have.
+  var SITE_NAME = current ? current.guide.replace(/-/g, "") + ".bgameworld.com" : location.hostname;
 
   function store(k, v) {
     try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; }
@@ -115,7 +120,7 @@
   function logStep(step, place) {
     var t = token();
     if (!t) return;
-    authFetch("/rest/v1/rpc/log_signup_step", "POST", { p_step: step, p_place: place || null, p_site: location.hostname }, t, true);
+    authFetch("/rest/v1/rpc/log_signup_step", "POST", { p_step: step, p_place: place || null, p_site: SITE_NAME }, t, true);
   }
 
   // ---------- one panel at a time, in a shadow root so game styles can't touch it ----------
@@ -453,7 +458,7 @@
   function logFinish(e) {
     var game = e && e.detail && e.detail.game;
     if (!game) return;
-    function send(t) { authFetch("/rest/v1/rpc/log_finish", "POST", { p_game: game, p_site: location.hostname }, t, true); }
+    function send(t) { authFetch("/rest/v1/rpc/log_finish", "POST", { p_game: game, p_site: SITE_NAME }, t, true); }
     var t = token();
     if (!t && game === "timeguess") wnwToken().then(send); else send(t);
   }
@@ -553,13 +558,13 @@
         var picks = pick({ seven: seven, today: today, favs: fav }), next = picks[0];
         var doneSeven = seven.filter(function (a) { return today.indexOf(a) >= 0; }).length;
         var inSeven = next && seven.indexOf(next.art) >= 0 && today.indexOf(next.art) < 0;
-        var shareUrl = (current ? current.url : SITE) + "/?ref=share";
+        var shareUrl = (current ? current.url : SITE + "/") + "?ref=share";
         var pitch = guest ? joinPitch(st, lb, today) : null, joined = false;
         var isFav = current && fav.indexOf(current.art) >= 0;
         open(
           "<div class='done'><span class='em' aria-hidden='true'>&#127881;</span><div><h2>Nice one!</h2><p>" +
             (current ? "Today's " + esc(current.name) + " is done." : "Puzzle done.") + " Keep going?</p></div></div>" +
-          (next ? "<a class='next' href='" + next.url + "/'><img src='" + SITE + "/art/" + next.guide + "-poster.webp' alt=''>" +
+          (next ? "<a class='next' href='" + next.url + "'><img src='" + SITE + "/art/" + next.guide + "-poster.webp' alt=''>" +
             "<span><b>Play " + esc(next.name) + "</b><small>" + (MINUTES[next.art] || 3) + " min" + (inSeven ? " &middot; Daily Challenge" : "") + "</small></span><span class='arr' aria-hidden='true'>&rarr;</span></a>" : "") +
           statsBlock(prof, guest) +
           (guest ? "<div data-join></div>" : "") +
@@ -576,7 +581,7 @@
             "<span class='t'><b>" + (doneSeven >= seven.length ? "Daily Challenge complete!" : "Today's Daily Challenge") + "</b>" +
             "<span class='bar'><u style='width:" + Math.round(doneSeven / (seven.length || 3) * 100) + "%'></u></span>" +
             "<small>" + doneSeven + " / " + (seven.length || 3) + " games played</small></span></a>") +
-          (picks.length > 1 ? "<p class='also'>Or try " + picks.slice(1).map(function (g) { return "<a href='" + g.url + "/'>" + esc(g.name) + "</a>"; }).join(" or ") + "</p>" : ""),
+          (picks.length > 1 ? "<p class='also'>Or try " + picks.slice(1).map(function (g) { return "<a href='" + g.url + "'>" + esc(g.name) + "</a>"; }).join(" or ") + "</p>" : ""),
           { label: "Play next", onClose: function () { if (pitch && pitch.open && !joined) logStep("dismissed", pitch.place); } },
           function (r, dismiss) {
             r.querySelector(".card").insertAdjacentHTML("afterbegin", "<style>" + NEXT_CSS + "</style>");
@@ -693,7 +698,7 @@
         "<h3>Play your next game</h3><p class='sub'>New puzzles every day. Free, no download.</p>" + strip +
         "<div class='grid'>" + list.map(function (x) {
           var badge = x.played ? "<span class='badge done'>&#10003; Played</span>" : x.fav ? "<span class='badge fav'>&#9733; Favourite</span>" : x.inSeven ? "<span class='badge'>Daily Challenge</span>" : "";
-          return "<a class='card" + (x.played ? " played" : "") + "' href='" + x.g.url + "/'>" +
+          return "<a class='card" + (x.played ? " played" : "") + "' href='" + x.g.url + "'>" +
             "<span class='pic'><img src='" + SITE + "/art/" + x.g.guide + "-poster.webp' alt='' loading='lazy'>" + badge + "</span>" +
             "<span class='body'><span class='name'>" + esc(x.g.name) + "</span><span class='hook'>" + esc(HOOK[x.g.art] || x.g.line) + "</span>" +
             "<span class='go'>" + (x.played ? "Play again" : "Play now") + " &#9656;</span></span></a>";
@@ -788,7 +793,7 @@
     var root = menuHost.attachShadow ? menuHost.attachShadow({ mode: "open" }) : menuHost;
     function gameRow(g, today, inChallenge) {
       var played = today.indexOf(g.art) >= 0;
-      return "<a class='gm' href='" + g.url + "/'><img src='" + SITE + "/art/" + g.guide + "-poster.webp' alt='' loading='lazy'><span>" + esc(g.name) + "</span>" +
+      return "<a class='gm' href='" + g.url + "'><img src='" + SITE + "/art/" + g.guide + "-poster.webp' alt='' loading='lazy'><span>" + esc(g.name) + "</span>" +
         (played ? "<em>&#10003; Played</em>" : inChallenge ? "<b>Today</b>" : "") + "</a>";
     }
     function draw(st) {

@@ -6,7 +6,7 @@ ARTICLES = [
  "slug": "best-first-guess-five-letter-word-game",
  "title": "How to choose a strong first guess in a five-letter word game",
  "desc": "Why some opening words tell you far more than others, and how to pick a first guess that sets up a fast solve in Wordezy.",
- "game": ("Wordezy", "https://wordezy.bgameworld.com", "/games/wordezy/"),
+ "game": ("Wordezy", "https://bgameworld.com/play/wordezy/", "/games/wordezy/"),
  "lede": "Your first guess in a five-letter word game is the only one you make knowing nothing at all. That makes it the easiest guess to plan in advance, and the one that most affects how quickly you finish.",
  "sections": [
   ("A first guess is a question, not an answer", [
@@ -52,7 +52,7 @@ ARTICLES = [
  "slug": "word-ladder-puzzles-history-and-strategy",
  "title": "Word ladders: where they came from and how to solve them",
  "desc": "The Victorian word game that became the modern word ladder, and practical strategies for reaching the target word in as few steps as possible.",
- "game": ("Wordezy Ladder", "https://wordezyladder.bgameworld.com", "/games/wordezy-ladder/"),
+ "game": ("Wordezy Ladder", "https://bgameworld.com/play/wordezy-ladder/", "/games/wordezy-ladder/"),
  "lede": "A word ladder asks you to turn one word into another by changing a single letter at a time, with every step a real word. It is one of the oldest word puzzles still played today, and one of the most satisfying to get right.",
  "sections": [
   ("A puzzle from the 1870s", [
@@ -89,7 +89,7 @@ ARTICLES = [
  "slug": "word-search-tips-find-words-faster",
  "title": "Ten habits that make you faster at word searches",
  "desc": "Practical scanning techniques for word search puzzles, from hunting rare letters to reading the grid backwards.",
- "game": ("Wordezy Search", "https://wordezysearch.bgameworld.com", "/games/wordezy-search/"),
+ "game": ("Wordezy Search", "https://bgameworld.com/play/wordezy-search/", "/games/wordezy-search/"),
  "lede": "Word searches look like a test of patience, but fast solvers rely on a few simple habits. Here are ten that make the biggest difference, whether you are racing the clock or just want to finish without getting stuck on the last word.",
  "sections": [
   ("1. Scan for rare letters first", [
@@ -128,7 +128,7 @@ ARTICLES = [
  "slug": "water-sort-puzzle-strategy-guide",
  "title": "Water sort puzzles: a beginner's guide to the logic",
  "desc": "How colour sorting puzzles work, why an empty tube is your most valuable tool, and how to plan pours so you never get stuck.",
- "game": ("Sortezy", "https://sortezy.bgameworld.com", "/games/sortezy/"),
+ "game": ("Sortezy", "https://bgameworld.com/play/sortezy/", "/games/sortezy/"),
  "lede": "In a water sort puzzle, coloured layers are mixed up across glass tubes and you pour them until each tube holds a single colour. It looks relaxing, and it is, but the harder levels reward real planning.",
  "sections": [
   ("The rules in one paragraph", [
@@ -164,7 +164,7 @@ ARTICLES = [
  "slug": "how-to-unscramble-words-anagram-tips",
  "title": "How to unscramble words: techniques that actually work",
  "desc": "Simple, reliable methods for solving anagram and word scramble puzzles, from spotting endings to rearranging tiles.",
- "game": ("Wordezy Scramble", "https://wordezyscramble.bgameworld.com", "/games/wordezy-scramble/"),
+ "game": ("Wordezy Scramble", "https://bgameworld.com/play/wordezy-scramble/", "/games/wordezy-scramble/"),
  "lede": "Some people see the answer to a word scramble instantly. Most of us need a method. The good news is that a few techniques solve the large majority of scrambles quickly, and they get faster with practice.",
  "sections": [
   ("Start with the ending", [
@@ -199,7 +199,7 @@ ARTICLES = [
  "slug": "false-friends-words-that-trick-language-learners",
  "title": "False friends: words that look familiar but mean something else",
  "desc": "A tour of common false friends across Spanish, French, German, Italian and Portuguese, and why they catch out so many language learners.",
- "game": ("Lingoezy", "https://lingoezy.bgameworld.com", "/games/lingoezy/"),
+ "game": ("Lingoezy", "https://bgameworld.com/play/lingoezy/", "/games/lingoezy/"),
  "lede": "A false friend is a word that looks or sounds like a word in another language but means something different. They are some of the most memorable mistakes language learners make, and some of the most useful words to learn.",
  "sections": [
   ("Why false friends exist", [
@@ -243,7 +243,7 @@ ARTICLES = [
  "slug": "how-to-date-an-old-photograph",
  "title": "How to date an old photograph: clues hiding in plain sight",
  "desc": "The visual clues that help you guess when and where an old photo was taken, from clothing and cars to the photograph itself.",
- "game": ("When & Where", "https://whenandwhere.bgameworld.com", "/games/when-and-where/"),
+ "game": ("When & Where", "https://bgameworld.com/play/when-and-where/", "/games/when-and-where/"),
  "lede": "Every photograph carries clues about when and where it was taken. Historians, archivists and family researchers use the same small set of clues again and again, and once you know them you will start noticing them everywhere.",
  "sections": [
   ("Start with the photograph itself", [
