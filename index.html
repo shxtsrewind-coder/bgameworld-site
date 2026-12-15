@@ -664,13 +664,16 @@ function icon(kind, label) {
 
 /* ---------- today: date, reset countdown, today's challenge games ---------- */
 function todayStr() { return new Date().toISOString().slice(0, 10); } // UTC date: same for every visitor
-// Same pick as the database's daily_seven_games(): FNV-1a hash of "date:game",
-// lowest three, from the games that save results (so progress and streaks can be checked).
+// Same pick as the database's daily_seven_games(): Warmezy every day, plus the two other games
+// with the lowest FNV-1a hash of "date:game", from the games that save results (so progress and
+// streaks can be checked). Warmezy is fixed because the 3-game challenge left it out most days.
 const SEVEN_POOL = ["wordezy", "wordsearch", "scramble", "ladder", "warmezy", "letterezy", "sortezy", "mergezy"];
 function fnv(str) { let h = 2166136261; for (const b of new TextEncoder().encode(str)) { h = (h ^ b) >>> 0; h = Math.imul(h, 16777619) >>> 0; } return h; }
+const FIXED_DAILY = "warmezy";
 function pickDailyGames(dateStr) {
-  return SEVEN_POOL.map(a => [fnv(dateStr + ":" + a), a]).sort((x, y) => x[0] - y[0] || (x[1] < y[1] ? -1 : 1)).slice(0, 3)
-    .map(([, a]) => GAMES.find(g => g.art === a)).filter(Boolean);
+  const two = SEVEN_POOL.filter(a => a !== FIXED_DAILY).map(a => [fnv(dateStr + ":" + a), a])
+    .sort((x, y) => x[0] - y[0] || (x[1] < y[1] ? -1 : 1)).slice(0, 2).map(([, a]) => a);
+  return [FIXED_DAILY, ...two].map(a => GAMES.find(g => g.art === a)).filter(Boolean);
 }
 const chDate = todayStr();
 const todaysGames = pickDailyGames(chDate);

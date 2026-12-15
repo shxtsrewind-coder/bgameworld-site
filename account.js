@@ -634,7 +634,9 @@
   function fnv(str) { var h = 2166136261; for (var i = 0; i < str.length; i++) { h = (h ^ str.charCodeAt(i)) >>> 0; h = Math.imul(h, 16777619) >>> 0; } return h; }
   function sevenToday() {
     var d = new Date().toISOString().slice(0, 10);
-    return SEVEN_POOL.map(function (a) { return [fnv(d + ":" + a), a]; }).sort(function (x, y) { return x[0] - y[0] || (x[1] < y[1] ? -1 : 1); }).slice(0, 3).map(function (x) { return x[1]; });
+    // Warmezy every day plus two rotating games, as the database's daily_seven_games() picks them.
+    return ["warmezy"].concat(SEVEN_POOL.filter(function (a) { return a !== "warmezy"; }).map(function (a) { return [fnv(d + ":" + a), a]; })
+      .sort(function (x, y) { return x[0] - y[0] || (x[1] < y[1] ? -1 : 1); }).slice(0, 2).map(function (x) { return x[1]; }));
   }
   var HOOK = {
     wordezy: "Guess today's 5-letter word in 6 tries", wordsearch: "Find every hidden word on today's board",
