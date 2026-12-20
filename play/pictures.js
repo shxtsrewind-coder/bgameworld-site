@@ -85,14 +85,15 @@
     try { raw = raw ? decodeURIComponent(raw) : (localStorage.getItem("bgw-auth") || ""); } catch (e) { raw = ""; }
     try { var s = JSON.parse(raw); return !!(s && s.user && !s.user.is_anonymous); } catch (e) { return false; }
   }
+  // "Christmas card" style, as the site's other promos: cream paper, deep red and gold, no gradients.
   var GATE_CSS = ".bgw-gate{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;padding:16px;background:rgba(6,12,28,.72);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}" +
-    ".bgw-gate .gc{position:relative;width:min(440px,100%);max-height:calc(100vh - 32px);overflow:auto;border-radius:22px;background:#fff;color:#15171a;padding:24px 22px 20px;text-align:left;box-shadow:0 30px 80px -20px rgba(0,0,0,.7);font:15px/1.45 system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif}" +
-    ".bgw-gate .gk{display:inline-block;padding:4px 10px;border-radius:999px;background:#FDF0CC;color:#8a5a00;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase}" +
-    ".bgw-gate h2{margin:10px 0 6px;font:700 24px/1.15 'Zilla Slab',Georgia,serif;color:#111}.bgw-gate p{margin:0 0 14px;color:#4b5563}" +
-    ".bgw-gate ul{margin:0 0 16px;padding:0;list-style:none;display:grid;gap:6px;color:#374151;font-size:14px}.bgw-gate li::before{content:'\\2713';color:#16a34a;font-weight:800;margin-right:8px}" +
-    ".bgw-gate .gx{position:absolute;top:10px;right:10px;width:38px;height:38px;border:0;border-radius:50%;background:#f3f4f6;color:#111;font-size:20px;cursor:pointer}" +
-    ".bgw-gate .gj{display:block;text-align:center;padding:13px 16px;border-radius:999px;background:linear-gradient(90deg,#F59E0B,#E11D48);color:#fff;font-weight:800;text-decoration:none}" +
-    ".bgw-gate .gl{display:block;margin-top:12px;text-align:center;font-size:14px;color:#374151}.bgw-gate .gl a{color:#b45309;font-weight:700}";
+    ".bgw-gate .gc{position:relative;width:min(440px,100%);max-height:calc(100vh - 32px);overflow:auto;border-radius:14px;background:#FFF7E8;color:#2B2116;padding:26px 24px 22px;text-align:left;border-top:6px solid #A3122E;box-shadow:0 30px 80px -20px rgba(0,0,0,.7);font:15px/1.45 'Libre Franklin',system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif}" +
+    ".bgw-gate .gk{display:block;color:#A3122E;font-size:13px;font-weight:700}" +
+    ".bgw-gate h2{margin:4px 0 8px;font:700 25px/1.15 'Zilla Slab',Georgia,serif;color:#1d150c}.bgw-gate p{margin:0 0 14px;color:#5d4f3d}" +
+    ".bgw-gate ul{margin:0 0 16px;padding:12px 14px;list-style:none;display:grid;gap:6px;color:#2B2116;font-size:14px;background:#FBF3E4;border:1px solid #EAD9B8;border-radius:10px}.bgw-gate li::before{content:'\\2713';color:#A3122E;font-weight:800;margin-right:8px}" +
+    ".bgw-gate .gx{position:absolute;top:10px;right:10px;width:38px;height:38px;border:0;border-radius:50%;background:transparent;color:#5d4f3d;font-size:22px;cursor:pointer}.bgw-gate .gx:hover{background:#F1E4CC}" +
+    ".bgw-gate .gj{display:block;text-align:center;padding:13px 16px;border-radius:999px;background:#A3122E;color:#fff;font-weight:800;text-decoration:none}.bgw-gate .gj:hover{background:#7A0D22}" +
+    ".bgw-gate .gl{display:block;margin-top:12px;text-align:center;font-size:14px;color:#5d4f3d}.bgw-gate .gl a{color:#A3122E;font-weight:700}";
   function gate() {
     if (document.querySelector(".bgw-gate")) return;
     var next = encodeURIComponent(location.href.split("#")[0]);

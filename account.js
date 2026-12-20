@@ -483,13 +483,13 @@
     return "<a class='promo shop' href='" + SITE + "/shop/?ref=finish'><img src='" + SITE + "/shop/img/christmas-puzzle-pack-cover.jpg' alt=''>" +
         "<span><i>Christmas puzzle packs</i><b>150 puzzles to print or solve on your phone</b><small>From $4 &middot; all four packs $9</small></span><span class='arr' aria-hidden='true'>&rarr;</span></a>";
   }
-  var PROMO_CSS = "a.promo{display:flex;align-items:center;gap:12px;margin-top:10px;text-align:left;text-decoration:none;color:#2c3340;border-radius:18px;padding:10px 14px;transition:transform .15s}" +
-    "a.promo:hover,a.promo:focus-visible{transform:translateY(-2px);outline:none}" +
-    "a.promo img{width:46px;height:46px;border-radius:12px;object-fit:cover;flex:none;background:#24123a}" +
-    "a.promo i{display:block;font-style:normal;font-size:11px;font-weight:800;letter-spacing:.07em;text-transform:uppercase}" +
-    "a.promo b{display:block;font-size:15px;font-weight:800;line-height:1.25}a.promo small{display:block;font-size:13px;color:#6a6f7a}a.promo .arr{margin-left:auto;font-size:20px}" +
-    "a.promo.newg{background:#eef6ff;border:1.5px solid #cfe3fb}a.promo.newg i{color:#1d5fb8}" +
-    "a.promo.shop{background:#fff1f2;border:1.5px solid #fecdd3}a.promo.shop i{color:#be123c}";
+  // Promo style "Christmas card": cream paper, deep red (#A3122E) and gold, slab names, no gradients.
+  var PROMO_CSS = "a.promo{display:flex;align-items:center;gap:12px;margin-top:10px;text-align:left;text-decoration:none;color:#2B2116;border-radius:12px;padding:10px 12px;background:#FBF3E4;border:1px solid #EAD9B8;transition:transform .15s}" +
+    "a.promo:hover,a.promo:focus-visible{transform:translateY(-2px);outline:none;border-color:#A3122E}" +
+    "a.promo img{width:46px;height:46px;border-radius:6px;object-fit:cover;flex:none;background:#24123a}" +
+    "a.promo i{display:block;font-style:normal;font-size:12.5px;font-weight:700;color:#A3122E}" +
+    "a.promo b{display:block;font:700 16px/1.25 'Zilla Slab',Rockwell,Georgia,serif;color:#1d150c}a.promo small{display:block;font-size:13px;color:#6a5a45}a.promo .arr{margin-left:auto;font-size:20px;color:#A3122E}" +
+    "a.promo.newg{border-left:5px solid #A3122E}";
 
   var lastFinish = 0;
   var MINUTES = { wordezy: 3, wordsearch: 5, scramble: 3, ladder: 2, warmezy: 4, letterezy: 4, lingoezy: 2, sortezy: 3, linkezy: 2, mergezy: 5, timeguess: 3, jigsaw: 6, slider: 4 };
@@ -890,14 +890,14 @@
       host.setAttribute("data-bgw", "new-game");
       var root = host.attachShadow ? host.attachShadow({ mode: "open" }) : host;
       root.innerHTML = "<style>:host{all:initial}" +
-        ".t{position:fixed;z-index:900;right:16px;bottom:16px;width:min(360px,calc(100vw - 32px));display:flex;gap:12px;align-items:center;padding:12px 40px 12px 12px;border-radius:18px;background:#fff;color:#15171a;" +
-        "box-shadow:0 18px 50px -12px rgba(0,0,0,.55),0 0 0 1px rgba(0,0,0,.06);font:14px/1.35 system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;animation:in .35s ease-out}" +
+        ".t{position:fixed;z-index:900;right:16px;bottom:16px;width:min(360px,calc(100vw - 32px));display:flex;gap:12px;align-items:center;padding:12px 40px 12px 12px;border-radius:14px;background:#FFF7E8;color:#2B2116;border-left:6px solid #A3122E;" +
+        "box-shadow:0 18px 50px -12px rgba(0,0,0,.6);font:14px/1.35 'Libre Franklin',system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;animation:in .35s ease-out}" +
         "@keyframes in{from{transform:translateY(20px);opacity:0}}@media (prefers-reduced-motion:reduce){.t{animation:none}}" +
-        "img{width:64px;height:64px;border-radius:12px;object-fit:cover;flex:none;background:#24123a}" +
-        "i{display:inline-block;font-style:normal;font-size:11px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:#fff;background:#E11D48;border-radius:999px;padding:2px 8px}" +
-        "b{display:block;margin:4px 0 1px;font-size:16px}small{display:block;color:#5b6270}" +
-        "a.go{display:inline-block;margin-top:6px;padding:6px 14px;border-radius:999px;background:linear-gradient(90deg,#F59E0B,#E11D48);color:#fff;font-weight:800;text-decoration:none;font-size:13px}" +
-        "button{position:absolute;top:6px;right:6px;width:32px;height:32px;border:0;border-radius:50%;background:#f3f4f6;color:#111;font-size:18px;cursor:pointer}" +
+        "img{width:64px;height:64px;border-radius:8px;object-fit:cover;flex:none;background:#24123a}" +
+        "i{display:block;font-style:normal;font-size:12.5px;font-weight:700;color:#A3122E}" +
+        "b{display:block;margin:2px 0 1px;font:700 18px/1.15 'Zilla Slab',Rockwell,Georgia,serif;color:#1d150c}small{display:block;color:#5d4f3d}" +
+        "a.go{display:inline-block;margin-top:8px;padding:7px 15px;border-radius:999px;background:#A3122E;color:#fff;font-weight:800;text-decoration:none;font-size:13px}a.go:hover{background:#7A0D22}" +
+        "button{position:absolute;top:6px;right:6px;width:32px;height:32px;border:0;border-radius:50%;background:transparent;color:#5d4f3d;font-size:20px;cursor:pointer}button:hover{background:#F1E4CC}" +
         "@media (max-width:560px){.t{left:16px;right:16px;width:auto}}</style>" +
         "<div class='t' role='status'><img src='" + SITE + "/art/" + g.guide + "-poster.webp' alt=''><div><i>New game</i><b>" + esc(g.name) + "</b><small>" + esc(g.line) + " Free, a new picture every day.</small>" +
         "<a class='go' href='" + g.url + "?ref=new-alert'>Play it now</a></div><button type='button' aria-label='Close'>&times;</button></div>";
