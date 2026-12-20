@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Christmas Puzzle Packs: Printable Word Search PDFs | BGameWorld</title>
-<meta name="description" content="Christmas puzzle packs with 150 puzzles each, easy to hard: word searches, large print word searches, kids' puzzles and word ladders. Print them or solve on your phone. Instant PDF download, answer keys included.">
+<meta name="description" content="Christmas puzzle packs with 150 puzzles each, easy to hard: word searches, large print word searches, kids' puzzles and word ladders, plus kids' coloring books, mazes and dot-to-dots. Print them or solve on your phone. Instant PDF download.">
 <link rel="canonical" href="https://bgameworld.com/shop/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="BGameWorld">
@@ -131,6 +131,35 @@ header nav a[aria-current]{color:#fff;border-bottom:2px solid #FF5A64}
 </section>
 
 <style>
+.kids-head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap}
+.kids-head p{margin:6px 0 0;color:var(--muted);font-size:16px;max-width:620px}
+.kfilter{display:flex;gap:8px;flex-wrap:wrap}
+.kfilter button{min-height:40px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--soft);font:600 14.5px "Libre Franklin";cursor:pointer}
+.kfilter button[aria-pressed="true"]{background:var(--gold);border-color:var(--gold);color:#1A1208}
+.kids{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:22px;margin-top:22px}
+.kid{background:var(--card);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
+.kid img{width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;display:block}
+.kid .body{padding:16px 18px 18px;display:flex;flex-direction:column;gap:6px;flex:1}
+.kid h3{font-size:19px;line-height:1.2}
+.kid .meta{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.kid .price{font-weight:800;font-size:17px;color:#FFD86B}
+.kid .age{font-size:12.5px;font-weight:700;color:var(--soft);border:1px solid var(--line);border-radius:999px;padding:3px 9px}
+.kid p{margin:0;color:var(--muted);font-size:14.5px;line-height:1.45}
+.kid .acts{margin-top:auto;padding-top:10px}
+.kid[hidden]{display:none}
+</style>
+<section id="kids" aria-labelledby="kids-h">
+  <div class="kids-head">
+    <div><h2 id="kids-h" style="font-size:34px">Kids printables</h2>
+      <p>Coloring pages, mazes, dot-to-dots and word searches for little ones, in Christmas and ocean themes. Answers included where there are answers to find.</p></div>
+    <div class="kfilter" role="group" aria-label="Show printables">
+      <button type="button" data-k="" aria-pressed="true">All</button><button type="button" data-k="christmas" aria-pressed="false">Christmas</button><button type="button" data-k="ocean" aria-pressed="false">Ocean</button>
+    </div>
+  </div>
+  <div class="kids" id="kid-list"></div>
+</section>
+
+<style>
 .steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:20px;margin-top:22px}
 .step{background:var(--card);border-radius:16px;padding:24px;display:flex;flex-direction:column;gap:8px}
 .step b.n{width:40px;height:40px;border-radius:50%;background:var(--gold);color:#1A1208;display:flex;align-items:center;justify-content:center}
@@ -217,11 +246,32 @@ dialog .foot{display:flex;justify-content:space-between;align-items:center;gap:1
       line: "900 Christmas word ladders on 150 pages, 45 easy, 60 medium and 45 hard, from 3 moves up to 7. Change one letter at a time." },
   ];
   const BUNDLE = { id: "christmas-bundle", name: "Christmas Bundle", price: 9, permalink: "christmas-bundle" };
+  // Kids printables (already on Gumroad, under the links Gumroad gave them).
+  const KIDS = [
+    { id: "christmas-activity-pack-for-kids", theme: "christmas", name: "Christmas Activity Pack for Kids", price: 6.99, permalink: "zlkegnby", age: "Ages 4 to 8",
+      line: "24 pages of holiday fun: coloring pages, easy word searches, mazes and dot-to-dots, all in the same cozy style." },
+    { id: "cute-christmas-coloring-book-for-kids", theme: "christmas", name: "Cute Christmas Coloring Book for Kids", price: 4.99, permalink: "wpqgf", age: "Ages 3 to 8",
+      line: "20 big coloring pages: a jolly Santa, a little reindeer, a happy snowman, a gingerbread friend, a penguin in a beanie and more." },
+    { id: "christmas-word-search-for-kids", theme: "christmas", name: "Christmas Word Search for Kids", price: 3.99, permalink: "etddad", age: "Ages 7 to 9",
+      line: "20 Christmas word searches with big, clear letters, from Christmas Eve to Snow Day. Answers included." },
+    { id: "christmas-mazes-for-kids", theme: "christmas", name: "Christmas Mazes for Kids", price: 3.99, permalink: "hgbvvf", age: "Ages 4 to 10",
+      line: "24 Christmas mazes from easy to tricky, many shaped like the pictures: a tree maze, a stocking maze, a snowman maze." },
+    { id: "christmas-dot-to-dot-for-kids", theme: "christmas", name: "Christmas Dot to Dot for Kids", price: 3.99, permalink: "mwjcwd", age: "Ages 4 to 8",
+      line: "16 cute Christmas pictures to join and color, growing from 20 to 50 dots to build counting skills." },
+    { id: "ocean-activity-pack-for-kids", theme: "ocean", name: "Ocean Activity Pack for Kids", price: 6.99, permalink: "pxxtyi", age: "Ages 4 to 8",
+      line: "24 pages under the sea: coloring pages, easy word searches, mazes and dot-to-dots, all in the same cute style." },
+    { id: "ocean-word-search-for-kids", theme: "ocean", name: "Ocean Word Search for Kids", price: 3.99, permalink: "orwsf", age: "Ages 7 to 9",
+      line: "20 ocean word searches with big, clear letters, from Under the Sea to Pirate Treasure. Answers included." },
+    { id: "ocean-mazes-for-kids", theme: "ocean", name: "Ocean Mazes for Kids", price: 3.99, permalink: "nhxeii", age: "Ages 4 to 10",
+      line: "24 ocean mazes from easy to tricky, many shaped like sea animals: a whale, a turtle, a pufferfish." },
+    { id: "ocean-dot-to-dot-for-kids", theme: "ocean", name: "Ocean Dot to Dot for Kids", price: 3.99, permalink: "nmzfgj", age: "Ages 4 to 8",
+      line: "16 cute sea creatures to join and color, growing from 20 to 50 dots to build counting skills." },
+  ];
 
   const url = p => GUMROAD_USER ? `https://${GUMROAD_USER}.gumroad.com/l/${p.permalink}?wanted=true` : "";
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const buy = (p, label) => url(p)
-    ? `<a class="btn buy" href="${url(p)}" data-gumroad-single-product="true">${esc(label)}</a>`
+    ? `<a class="btn buy" href="${url(p)}" data-product="${p.id}" data-gumroad-single-product="true">${esc(label)}</a>`
     : `<span class="btn soon" aria-disabled="true">Coming soon</span>`;
 
   document.getElementById("pack-list").innerHTML = PRODUCTS.map(p => `
@@ -234,6 +284,23 @@ dialog .foot{display:flex;justify-content:space-between;align-items:center;gap:1
         <div class="acts">${buy(p, "Buy · $" + p.price)}<button type="button" class="peek" data-id="${p.id}">Look inside</button></div>
       </div>
     </article>`).join("");
+
+  // Kids printables, with an All / Christmas / Ocean filter.
+  document.getElementById("kid-list").innerHTML = KIDS.map(p => `
+    <article class="kid" data-theme="${p.theme}">
+      <img src="img/pr-${p.id}.jpg" alt="${esc(p.name)}" width="800" height="450" loading="lazy">
+      <div class="body">
+        <h3>${esc(p.name)}</h3>
+        <div class="meta"><span class="price">$${p.price}</span><span class="age">${esc(p.age)}</span></div>
+        <p>${esc(p.line)}</p>
+        <div class="acts">${buy(p, "Buy · $" + p.price)}</div>
+      </div>
+    </article>`).join("");
+  document.querySelector(".kfilter").addEventListener("click", e => {
+    const b = e.target.closest("button[data-k]"); if (!b) return;
+    document.querySelectorAll(".kfilter button").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+    document.querySelectorAll("#kid-list .kid").forEach(c => { c.hidden = !!b.dataset.k && c.dataset.theme !== b.dataset.k; });
+  });
 
   // The bundle button in the hero.
   const hb = document.querySelector('.bundle .buy');
@@ -249,7 +316,7 @@ dialog .foot{display:flex;justify-content:space-between;align-items:center;gap:1
     document.getElementById("peek-pages").innerHTML = ["Easy", "Medium", "Hard"].map((lv, i) => `<figure style="margin:0"><img src="img/${p.id}-${i + 1}.jpg" alt="${lv} sample page from ${esc(p.name)}" loading="lazy"><figcaption style="text-align:center;color:var(--muted);font-size:14px;margin-top:6px">${lv}</figcaption></figure>`).join("");
     document.getElementById("peek-meta").textContent = p.tag + " · answer keys included";
     const pb = document.getElementById("peek-buy");
-    if (url(p)) { pb.href = url(p); pb.textContent = "Buy · $" + p.price; pb.setAttribute("data-gumroad-single-product", "true"); pb.style.display = ""; }
+    if (url(p)) { pb.href = url(p); pb.dataset.product = p.id; pb.textContent = "Buy · $" + p.price; pb.setAttribute("data-gumroad-single-product", "true"); pb.style.display = ""; }
     else pb.style.display = "none";
     dlg.showModal();
   });
@@ -258,13 +325,26 @@ dialog .foot{display:flex;justify-content:space-between;align-items:center;gap:1
 
   // Product data for search engines.
   document.getElementById("ld").textContent = JSON.stringify({
-    "@context": "https://schema.org", "@graph": PRODUCTS.concat(BUNDLE).map(p => ({
+    "@context": "https://schema.org", "@graph": PRODUCTS.concat(BUNDLE, KIDS).map(p => ({
       "@type": "Product", name: p.name, brand: { "@type": "Brand", name: "BGameWorld" },
-      image: `https://bgameworld.com/shop/img/${p.id === "christmas-bundle" ? "og" : p.id + "-cover"}.jpg`,
+      image: `https://bgameworld.com/shop/img/${p.theme ? "pr-" + p.id : p.id === "christmas-bundle" ? "og" : p.id + "-cover"}.jpg`,
       description: p.line || "All four BGameWorld Christmas puzzle packs in one download.",
       offers: { "@type": "Offer", price: String(p.price), priceCurrency: "USD", availability: "https://schema.org/InStock", url: "https://bgameworld.com/shop/" }
     }))
   });
+
+  // Count Buy taps for the admin's Shop section (no personal details; signed-in members are linked to their account).
+  document.addEventListener("click", e => {
+    const a = e.target.closest("a.buy[data-product]"); if (!a || !GUMROAD_USER) return;
+    let tok = null;
+    try { let raw = "", v, i = 0; const ck = n => (document.cookie.match("(?:^|; )" + n.replace(/\./g, "\\.") + "=([^;]*)") || [])[1];
+      while ((v = ck("bgw-auth." + i)) !== undefined) { raw += v; i++; }
+      const ss = raw && JSON.parse(decodeURIComponent(raw)); if (ss && ss.access_token && ss.expires_at * 1000 > Date.now() + 30000) tok = ss.access_token; } catch (err) {}
+    const K = "sb_publishable_CGTFNipWN_1IeG28m4upSg_n2HSsGai";
+    fetch("https://hkcvtoozpeybwehqtiif.supabase.co/rest/v1/rpc/shop_log_click", { method: "POST", keepalive: true,
+      headers: { apikey: K, Authorization: "Bearer " + (tok || K), "content-type": "application/json" },
+      body: JSON.stringify({ p_product: a.dataset.product }) }).catch(() => {});
+  }, true);
 
   // Gumroad's pop-up checkout, only once there are products to sell.
   if (GUMROAD_USER) { const s = document.createElement("script"); s.src = "https://gumroad.com/js/gumroad.js"; document.body.appendChild(s); }

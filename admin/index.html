@@ -458,12 +458,14 @@ img.thumb{width:40px;height:40px;border-radius:9px;object-fit:cover;background:#
       if(mt.error)a.push(["bad","&#128236;","<b>Today's puzzle email</b> hit a problem: "+esc(String(mt.error.message||"error").slice(0,160))+" It tries again every 30 minutes."]);
       if(mt.capped)a.push(["warn","&#128236;","<b>"+fmt(mt.waiting)+"</b> subscriber"+(mt.waiting>1?"s":"")+" didn't get today's email: the daily limit ("+fmt(MX.daily_cap)+") was reached. Resend's free plan allows 100 emails a day; upgrade it, then raise MAIL_DAILY_CAP."]);
       var ll=daysLeft(MX.ladders_until);if(ll!==null&&ll<=30)a.push(["warn","&#128236;","The daily email's ladders run out "+(ll<=0?"today":"in "+ll+" days")+". Ask Claude to run tools/mail/ladders.ts."])}
+    var SH=data.shop;if(SH&&!SH.last_ping_at)a.push(["warn","&#128717;","<b>Shop sales aren't connected yet.</b> Paste your Ping address into Gumroad so every sale shows in <a href=\"#shop\">Shop</a>."]);
     var S=data.signups;if(S&&S.steps&&S.steps.send_failed)a.push(["warn","&#9993;","<b>"+fmt(S.steps.send_failed)+"</b> sign-up email"+(S.steps.send_failed>1?"s":"")+" couldn't be sent (email limit). Sending from your own domain fixes this. <a href=\"#settings\">See Settings</a>"]);
     return a}
   function alertsHtml(list){return list.length?'<div class="alerts">'+list.map(function(x){return '<div class="alert '+x[0]+'"><span class="ic">'+x[1]+'</span><span>'+x[2]+'</span></div>'}).join("")+'</div>':""}
 
   /* ---------- the sections ---------- */
   var IC={
+    shop:'<path d="M5 8h14l-1.2 11.2a2 2 0 0 1-2 1.8H8.2a2 2 0 0 1-2-1.8z"/><path d="M9 10V6a3 3 0 0 1 6 0v4"/>',
     overview:'<path d="M3 13h8V3H3zM13 21h8V11h-8zM3 21h8v-6H3zM13 3v6h8V3z"/>',
     users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 3-6 6.5-6s6.5 2.4 6.5 6"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18.5 14.4c1.9.8 3 2.8 3 5.6"/>',
     registrations:'<path d="M15 19c0-2.2-2.7-4-6-4s-6 1.8-6 4"/><circle cx="9" cy="8" r="4"/><path d="M19 8v6M16 11h6"/>',
@@ -483,6 +485,7 @@ img.thumb{width:40px;height:40px;border-radius:9px;object-fit:cover;background:#
     ["analytics","Game Analytics","Playing statistics",analytics],
     ["engagement","Engagement","Player activity",engagement],
     ["traffic","Traffic","Visitor analytics",traffic],
+    ["shop","Shop","Sales and Buy taps",shop],
     ["ads","Advertisements","Ad management",ads],
     ["categories","Categories","Game categories",categories],
     ["settings","Settings","Platform settings",settings]
@@ -759,6 +762,51 @@ img.thumb{width:40px;height:40px;border-radius:9px;object-fit:cover;background:#
     if(current==="games")renderView();
   }
 
+  /* ---------- shop: Gumroad sales (via Ping) and Buy taps ---------- */
+  var SHOP_NAMES={"christmas-bundle":"Christmas Bundle","christmas-word-search-book":"Christmas Word Search Book","christmas-puzzle-pack":"Christmas Puzzle Pack",
+    "large-print-christmas-word-search":"Large Print Christmas Word Search","kids-christmas-activity-pack":"Kids Christmas Activity Pack","christmas-word-ladders":"Christmas Word Ladders",
+    "christmas-activity-pack-for-kids":"Christmas Activity Pack for Kids","cute-christmas-coloring-book-for-kids":"Cute Christmas Coloring Book","christmas-word-search-for-kids":"Christmas Word Search for Kids",
+    "christmas-mazes-for-kids":"Christmas Mazes for Kids","christmas-dot-to-dot-for-kids":"Christmas Dot to Dot for Kids","ocean-activity-pack-for-kids":"Ocean Activity Pack for Kids",
+    "ocean-word-search-for-kids":"Ocean Word Search for Kids","ocean-mazes-for-kids":"Ocean Mazes for Kids","ocean-dot-to-dot-for-kids":"Ocean Dot to Dot for Kids"};
+  function money(c){return "$"+(Number(c||0)/100).toFixed(2)}
+  function shop(){
+    var D=data.shop;
+    if(!D)return card("Shop","",'<div class="empty">Couldn\'t load the shop numbers. Try Refresh.</div>');
+    var T=D.totals||{},V=D.views||{},days=D.days||30;
+    var ping="https://bgameworld.com/api/shop/ping?key="+D.ping_key;
+    var h='<div class="kpis" style="margin-top:16px">'+
+      kpi("Revenue",money(T.revenue_cents),money(T.revenue_today_cents)+" today &middot; "+money(T.all_time_revenue_cents)+" all time")+
+      kpi("Sales",T.sales||0,fmt(T.sales_today)+" today"+(T.refunds?" &middot; "+fmt(T.refunds)+" refunded":""))+
+      kpi("Shop visits",V.visits||0,fmt(V.people)+" people &middot; "+fmt(V.today)+" today")+
+      kpi("Buy taps",D.clicks_total||0,V.visits?pct(T.sales,V.visits)+" of visits bought":"&nbsp;")+'</div>';
+    // revenue per day, with empty days filled in
+    var by={};(D.by_day||[]).forEach(function(r){by[r.day]=r});var series=[];
+    for(var i=Math.min(days,90)-1;i>=0;i--){var d=new Date(Date.now()-i*864e5).toISOString().slice(0,10);series.push({day:d,revenue:Math.round(((by[d]||{}).revenue_cents||0)/100),sales:(by[d]||{}).sales||0})}
+    h+=card("Sales by day",'Last '+days+' days, in dollars',chart(series,"revenue","dollars"));
+    var maxp=Math.max.apply(null,(D.by_product||[]).map(function(r){return r.revenue_cents}).concat([1]));
+    var prod=table([{t:"Product"},{t:"Sales",num:1},{t:"Revenue",num:1},{t:""}],(D.by_product||[]).map(function(r){
+      return '<tr>'+td(esc(r.name||SHOP_NAMES[r.product]||r.product))+td(fmt(r.sales),1)+td(money(r.revenue_cents),1)+td('<div class="bar"><i style="width:'+Math.round(r.revenue_cents/maxp*100)+'%"></i></div>')+'</tr>'}),
+      D.last_ping_at?"No sales in this period yet.":"No sales recorded yet. Connect Gumroad below so sales show here.");
+    var maxc=Math.max.apply(null,(D.clicks||[]).map(function(r){return r.clicks}).concat([1]));
+    var taps=table([{t:"Product"},{t:"Buy taps",num:1},{t:"Signed-in members",num:1},{t:""}],(D.clicks||[]).map(function(r){
+      return '<tr>'+td(esc(SHOP_NAMES[r.product]||r.product))+td(fmt(r.clicks),1)+td(fmt(r.people),1)+td('<div class="bar"><i style="width:'+Math.round(r.clicks/maxc*100)+'%"></i></div>')+'</tr>'}),"Nobody has tapped Buy in this period yet.");
+    h+='<div class="grid2">'+card("Sales by product","Refunds left out",prod)+card("Buy taps","Who opened the checkout",taps)+'</div>';
+    var src=(D.views_by_source||[]).map(function(r){return esc(r.source)+": <b>"+fmt(r.n)+"</b>"}).join(" &middot; ");
+    var recent=table([{t:"When"},{t:"Product"},{t:"Price",num:1},{t:"Buyer"},{t:"From"},{t:""}],(D.recent||[]).map(function(r){
+      var st=(r.is_test?'<span class="badge warn">Test</span> ':'')+(r.refunded?'<span class="badge bad">Refunded</span>':'')+(r.offer_code?' <span class="badge off">Code '+esc(r.offer_code)+'</span>':'');
+      return '<tr>'+td(esc(when(r.at)))+td(esc(r.product_name||""))+td(money(r.price_cents),1)+td(r.email?'<a href="mailto:'+esc(r.email)+'">'+esc(r.email)+'</a>':'<span class="muted">–</span>')+
+        td(esc([r.country,r.referrer&&r.referrer!=="direct"?r.referrer.replace(/^https?:\/\//,"").split("/")[0]:""].filter(Boolean).join(" · "))||'<span class="muted">–</span>')+td(st)+'</tr>'}),"No sales yet.");
+    h+=card("Latest sales",src?"Shop visits came from: "+src:"",recent);
+    var status=D.last_ping_at?'<span class="badge good">Connected</span> <span class="muted">Last sale received '+esc(when(D.last_ping_at))+'</span>':'<span class="badge warn">Not connected yet</span>';
+    h+=card("Connect Gumroad sales",'<a href="https://gumroad.com/settings/advanced" target="_blank" rel="noopener">Gumroad &rarr; Settings &rarr; Advanced</a>',
+      '<div class="card-body"><p>'+status+'</p>'+
+      '<p>Gumroad tells this dashboard about every sale through its <b>Ping</b>. Do this once: in Gumroad open <b>Settings &rarr; Advanced</b>, paste this address into <b>Ping endpoint</b>, press <b>Update account details</b>, then <b>Send test ping to URL</b>. A test sale then shows above with a <span class="badge warn">Test</span> tag.</p>'+
+      '<p style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><input id="pingUrl" readonly value="'+esc(ping)+'" style="flex:1 1 360px;min-width:0;font-family:ui-monospace,monospace;font-size:13px"> <button type="button" data-copy="pingUrl">Copy</button></p>'+
+      '<p class="muted">Keep this address private: it lets sales be added here. Test sales aren\'t counted in the totals.</p>'+
+      '<p><a href="https://app.gumroad.com/dashboard/sales" target="_blank" rel="noopener">Open your Gumroad sales</a> &middot; <a href="/shop/" target="_blank" rel="noopener">Open the shop</a></p></div>');
+    return h;
+  }
+
   /* ---------- navigation ---------- */
   function renderNav(){
     var n=data?alerts().length:0;
@@ -786,6 +834,8 @@ img.thumb{width:40px;height:40px;border-radius:9px;object-fit:cover;background:#
     if(fg)fg.onchange=function(){filters.game=fg.value;renderView()};
     if(fb)fb.onchange=function(){filters.bots=fb.checked;renderView()};
     var cs=$("checkSites");if(cs)cs.onclick=checkSites;
+    $("view").querySelectorAll("[data-copy]").forEach(function(b){b.onclick=function(){var i=$(b.dataset.copy);i.select();
+      (navigator.clipboard?navigator.clipboard.writeText(i.value):Promise.reject()).catch(function(){document.execCommand("copy")}).then(function(){b.textContent="Copied";setTimeout(function(){b.textContent="Copy"},1500)})}});
     var o2=$("out2");if(o2)o2.onclick=signOut;
     var dr=$("defRange");if(dr){dr.value=pref("range")||"30";dr.onchange=function(){pref("range",dr.value);$("range").value=dr.value;load()}}
     var db=$("defBots");if(db)db.onchange=function(){pref("bots",db.checked?"1":"0");filters.bots=db.checked};
@@ -816,7 +866,7 @@ img.thumb{width:40px;height:40px;border-radius:9px;object-fit:cover;background:#
   async function load(){
     $("aerr").textContent="";
     var days=parseInt($("range").value,10);
-    var all=await Promise.all([sb.rpc("admin_activity_overview",{p_days:days}),sb.rpc("admin_traffic_sources",{p_days:days}),sb.rpc("admin_signup_funnel",{p_days:Math.min(days,30)}),sb.rpc("admin_mail_stats")]);
+    var all=await Promise.all([sb.rpc("admin_activity_overview",{p_days:days}),sb.rpc("admin_traffic_sources",{p_days:days}),sb.rpc("admin_signup_funnel",{p_days:Math.min(days,30)}),sb.rpc("admin_mail_stats"),sb.rpc("admin_shop_stats",{p_days:days})]);
     var r=all[0];
     if(r.error){
       $("view").innerHTML="";
@@ -827,6 +877,7 @@ img.thumb{width:40px;height:40px;border-radius:9px;object-fit:cover;background:#
     d.traffic=all[1].error?null:all[1].data;
     d.signups=all[2].error?null:all[2].data;
     d.mail=all[3].error?null:all[3].data;
+    d.shop=all[4].error?null:all[4].data;
     // Never show a silent 0: say which part didn't load and why.
     var failed=[[all[1],"Visits and traffic"],[all[2],"Sign-ups"]].filter(function(x){return x[0].error}).map(function(x){return x[1]+" couldn't load ("+x[0].error.message+")"});
     $("aerr").textContent=failed.length?failed.join(". ")+". Press Refresh to try again.":"";

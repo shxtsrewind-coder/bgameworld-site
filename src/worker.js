@@ -41,6 +41,7 @@ import { splitLink, commentLink, fbPointer, noteComment } from "./fblink.js";
 import { fanpageDue, fanpageStatus } from "./fanpage.js";
 import { mailDue, mailStatus, mailRoute } from "./dailymail.js";
 import { playRoute } from "./play.js";
+import { shopRoute } from "./shop.js";
 
 const GRAPH = "https://graph.facebook.com/v26.0";
 const SITE = "https://bgameworld.com";
@@ -61,6 +62,7 @@ export default {
     const url = new URL(request.url);
     if (url.hostname === PRINTABLES_HOST || url.pathname === "/printables" || url.pathname.startsWith("/printables/")) return printablesRoute(request, env, url);
     if (url.pathname.startsWith("/play")) { const r = playRoute(request, env, url); if (r) return r; }
+    if (url.pathname.startsWith("/api/shop/")) return shopRoute(request, env, url);
     if (url.pathname === "/api/social/status") return status(env, url);
     if (url.pathname === "/unsubscribe" || url.pathname === "/api/mail/preview") return mailRoute(request, env, url);
     if (url.pathname === "/go/pinterest") {
