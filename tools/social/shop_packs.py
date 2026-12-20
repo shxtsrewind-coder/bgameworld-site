@@ -31,19 +31,19 @@ LEVELS = [("easy", 45), ("medium", 60), ("hard", 45)]
 g._dist = functools.lru_cache(None)(g._dist)                 # ladder distances, computed once per word
 
 PACKS = [
-    dict(slug="christmas-puzzle-pack", title="Christmas Puzzle Pack", price="$9", pic="bauble-branches",
+    dict(slug="christmas-puzzle-pack", title="Christmas Puzzle Pack", price="$6", pic="bauble-branches",
          sub="150 Christmas puzzles for grown-ups: word searches, word scrambles and word ladders, from easy to hard",
          chips=["150 puzzles", "Print or solve on screen", "Answer keys"]),
-    dict(slug="large-print-christmas-word-search", title="Large Print Christmas Word Search", price="$9", pic="snowy-cabin",
+    dict(slug="large-print-christmas-word-search", title="Large Print Christmas Word Search", price="$6", pic="snowy-cabin",
          sub="150 Christmas word searches with big, clear letters, from easy to hard",
          chips=["150 puzzles", "Large print", "Print or solve on screen"]),
-    dict(slug="kids-christmas-activity-pack", title="Kids Christmas Activity Pack", price="$7", pic="snowman-day",
+    dict(slug="kids-christmas-activity-pack", title="Kids Christmas Activity Pack", price="$5", pic="snowman-day",
          sub="150 Christmas puzzles for ages 6 to 10: word searches and word scrambles, from easy to hard",
          chips=["150 puzzles", "Ages 6 to 10", "Print or solve on screen"]),
-    dict(slug="christmas-word-ladders", title="Christmas Word Ladders", price="$6", pic="christmas-village",
+    dict(slug="christmas-word-ladders", title="Christmas Word Ladders", price="$4", pic="christmas-village",
          sub="900 Christmas word ladders on 150 pages, from easy to hard. Change one letter at a time",
          chips=["900 ladders", "Print or solve on screen", "Answer keys"]),
-    dict(slug="christmas-word-search-book", title="Christmas Word Search Book", price="$12", pic="christmas-village",
+    dict(slug="christmas-word-search-book", title="Christmas Word Search Book", price="$7", pic="christmas-village",
          sub="150 Christmas and winter word searches, from easy to hard",
          chips=["150 puzzles", "Print or solve on screen", "Answer keys"]),
 ]

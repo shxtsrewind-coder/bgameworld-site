@@ -104,7 +104,7 @@ header nav a[aria-current]{color:#fff;border-bottom:2px solid #FF5A64}
         <span class="tag">BEST VALUE</span>
         <h2>Christmas Bundle</h2>
         <span style="color:var(--muted);font-size:15px">The 4 Christmas packs: Puzzle Pack, Large Print, Kids and Word Ladders</span>
-        <span class="price"><b>$24</b><s>$31</s><i>Save $7</i></span>
+        <span class="price"><b>$9</b><s>$21</s><i>Save $12</i></span>
         <a class="btn buy" data-product="christmas-bundle" href="#packs">Get the bundle</a>
       </div>
     </div>
@@ -205,18 +205,18 @@ dialog .foot{display:flex;justify-content:space-between;align-items:center;gap:1
   // permalink (the part after /l/ in the product's link). Empty username = buttons say "Coming soon".
   const GUMROAD_USER = "";
   const PRODUCTS = [
-    { id: "christmas-word-search-book", name: "Christmas Word Search Book", price: 12, permalink: "christmas-word-search-book", tag: "150 puzzles",
+    { id: "christmas-word-search-book", name: "Christmas Word Search Book", price: 7, permalink: "christmas-word-search-book", tag: "150 puzzles",
       line: "150 Christmas and winter word searches, 45 easy, 60 medium and 45 hard, on grids from 13 x 13 up to 17 x 17." },
-    { id: "christmas-puzzle-pack", name: "Christmas Puzzle Pack", price: 9, permalink: "christmas-puzzle-pack", tag: "150 puzzles",
+    { id: "christmas-puzzle-pack", name: "Christmas Puzzle Pack", price: 6, permalink: "christmas-puzzle-pack", tag: "150 puzzles",
       line: "150 puzzles for grown-ups, 45 easy, 60 medium and 45 hard: 74 word searches, 44 word scrambles and 32 sheets of word ladders." },
-    { id: "large-print-christmas-word-search", name: "Large Print Christmas Word Search", price: 9, permalink: "large-print-christmas-word-search", tag: "150 large print puzzles",
+    { id: "large-print-christmas-word-search", name: "Large Print Christmas Word Search", price: 6, permalink: "large-print-christmas-word-search", tag: "150 large print puzzles",
       line: "150 Christmas word searches with big, clear letters, 45 easy, 60 medium and 45 hard, on grids from 10 x 10 to 13 x 13." },
-    { id: "kids-christmas-activity-pack", name: "Kids Christmas Activity Pack", price: 7, permalink: "kids-christmas-activity-pack", tag: "150 puzzles, ages 6 to 10",
+    { id: "kids-christmas-activity-pack", name: "Kids Christmas Activity Pack", price: 5, permalink: "kids-christmas-activity-pack", tag: "150 puzzles, ages 6 to 10",
       line: "150 puzzles for ages 6 to 10, 45 easy, 60 medium and 45 hard: 104 word searches and 46 word scrambles." },
-    { id: "christmas-word-ladders", name: "Christmas Word Ladders", price: 6, permalink: "christmas-word-ladders", tag: "900 ladders",
+    { id: "christmas-word-ladders", name: "Christmas Word Ladders", price: 4, permalink: "christmas-word-ladders", tag: "900 ladders",
       line: "900 Christmas word ladders on 150 pages, 45 easy, 60 medium and 45 hard, from 3 moves up to 7. Change one letter at a time." },
   ];
-  const BUNDLE = { id: "christmas-bundle", name: "Christmas Bundle", price: 24, permalink: "christmas-bundle" };
+  const BUNDLE = { id: "christmas-bundle", name: "Christmas Bundle", price: 9, permalink: "christmas-bundle" };
 
   const url = p => GUMROAD_USER ? `https://${GUMROAD_USER}.gumroad.com/l/${p.permalink}?wanted=true` : "";
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));

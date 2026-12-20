@@ -837,11 +837,11 @@ $("peekRow").innerHTML = GAMES.map(g => `<li><a class="gcard" href="/games/${g.g
   <b>How to play ${g.name}</b><small>${g.cat} &middot; rules and tips</small></a></li>`).join("");
 /* Christmas shop row: the packs on /shop/ (keep in step with shop/index.html) */
 const SHOP = [
-  { slug: "christmas-word-search-book", name: "Christmas Word Search Book", line: "150 word searches, easy to hard", price: 12 },
-  { slug: "christmas-puzzle-pack", name: "Christmas Puzzle Pack", line: "Searches, scrambles and ladders", price: 9 },
-  { slug: "large-print-christmas-word-search", name: "Large Print Word Search", line: "150 puzzles in big, clear letters", price: 9 },
-  { slug: "kids-christmas-activity-pack", name: "Kids Christmas Activity Pack", line: "150 puzzles for ages 6 to 10", price: 7 },
-  { slug: "christmas-word-ladders", name: "Christmas Word Ladders", line: "900 ladders on 150 pages", price: 6 }
+  { slug: "christmas-word-search-book", name: "Christmas Word Search Book", line: "150 word searches, easy to hard", price: 7 },
+  { slug: "christmas-puzzle-pack", name: "Christmas Puzzle Pack", line: "Searches, scrambles and ladders", price: 6 },
+  { slug: "large-print-christmas-word-search", name: "Large Print Word Search", line: "150 puzzles in big, clear letters", price: 6 },
+  { slug: "kids-christmas-activity-pack", name: "Kids Christmas Activity Pack", line: "150 puzzles for ages 6 to 10", price: 5 },
+  { slug: "christmas-word-ladders", name: "Christmas Word Ladders", line: "900 ladders on 150 pages", price: 4 }
 ];
 $("shopRow").innerHTML = SHOP.map(p => `<li><a class="pcard xm-card" href="/shop/#packs">
   <span class="poster"><span class="ph"><img src="/shop/img/${p.slug}-cover.jpg" alt="" width="480" height="621" loading="lazy"><span class="price">$${p.price}</span><span class="xm-tags"><i>PDF</i></span></span></span>

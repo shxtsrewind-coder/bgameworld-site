@@ -70,8 +70,8 @@ def main(pdf_dir, only):
             print(s, "pictures done")
         covers = [IMG / f'{p["slug"]}-cover.jpg' for p in reversed(sp.PACKS) if p["slug"] != "christmas-word-search-book"]
         pos = [(0, 70, -12, 250), (100, 40, -4, 250), (200, 40, 4, 250), (300, 70, 12, 250)]
-        body = (f'<div class="l"></div><div class="t"><b>BEST VALUE</b><h1>Christmas Bundle</h1><p>All four Christmas puzzle packs, 400 pages of puzzles: '
-                f'word searches, large print, kids\' puzzles and word ladders.</p><div class="chips"><span>4 packs</span><span>Answer keys</span><span>Save $7</span></div></div>'
+        body = (f'<div class="l"></div><div class="t"><b>BEST VALUE</b><h1>Christmas Bundle</h1><p>All four Christmas puzzle packs, 600 puzzles: '
+                f'word searches, large print, kids\' puzzles and word ladders.</p><div class="chips"><span>4 packs</span><span>Answer keys</span><span>Save $12</span></div></div>'
                 f'<div class="f" style="top:120px">{fan(covers, pos)}</div><div class="brand"><img src="file://{SITE}/logo.webp"></div>')
         shoot(page, CARD.format(font=d.FONT, w=1280, h=720, body=body), gum / "christmas-bundle-cover.jpg", 1280, 720)
         body = f'<div class="l"></div><div class="f" style="left:20px;top:110px;width:600px;height:500px">{fan(covers, [(0, 40, -12, 220), (90, 20, -4, 220), (180, 20, 4, 220), (270, 40, 12, 220)])}</div>'
