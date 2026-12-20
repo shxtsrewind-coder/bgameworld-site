@@ -424,24 +424,26 @@ body{background:radial-gradient(1000px 600px at 10% 30%,rgba(225,29,72,.10),tran
 .lx-nav .tabs{min-width:0;flex:1 1 auto}.chal,.me{flex:none;white-space:nowrap}
 @media (max-width:1360px){.tabs a,.tabs button{padding:8px 12px}.tabs a[href="/tips/"]{display:none}}
 .spot{display:grid;grid-template-columns:1.5fr 1fr;gap:16px;margin:0 0 28px}
-.spot a{position:relative;display:flex;border-radius:22px;overflow:hidden;text-decoration:none;color:#fff;min-height:220px;transition:transform .2s var(--ease),box-shadow .2s}
-.spot a:hover,.spot a:focus-visible{transform:translateY(-3px);box-shadow:0 18px 40px -18px rgba(0,0,0,.8)}
-.spot-shop{align-items:center;gap:8px;padding:22px 26px;background:radial-gradient(120% 140% at 0% 0%,#B3123A 0%,#7A0F2E 45%,#3A0B22 100%);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
-.spot-covers{position:relative;flex:none;width:200px;height:190px}
-.spot-covers img{position:absolute;top:8px;width:118px;height:auto;border-radius:8px;box-shadow:0 14px 30px -10px rgba(0,0,0,.7)}
-.spot-covers img:nth-child(1){left:0;transform:rotate(-8deg)}.spot-covers img:nth-child(2){left:42px;top:0;z-index:2}.spot-covers img:nth-child(3){left:84px;transform:rotate(8deg)}
+.spot a{position:relative;display:flex;border-radius:14px;text-decoration:none;min-height:230px;transition:transform .2s var(--ease)}
+.spot a:hover,.spot a:focus-visible{transform:translateY(-3px)}
+.spot-shop{align-items:center;gap:26px;padding:26px 30px;background:#A3122E;color:#FFF7E8}
+.spot-shop::before{content:"";position:absolute;inset:8px;border:1.5px solid rgba(255,231,180,.55);border-radius:9px;pointer-events:none}
+.spot-covers{position:relative;flex:none;width:190px;height:178px}
+.spot-covers img{position:absolute;top:14px;width:112px;height:auto;border-radius:4px;border:3px solid #FFF7E8;box-shadow:0 10px 20px -8px rgba(0,0,0,.6)}
+.spot-covers img:nth-child(1){left:0;transform:rotate(-7deg)}.spot-covers img:nth-child(2){left:40px;top:0;z-index:2}.spot-covers img:nth-child(3){left:80px;transform:rotate(7deg)}
 .spot-copy{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:6px}
-.spot-kick{font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#FDE68A}
-.spot b{font:700 clamp(21px,2vw,27px)/1.12 var(--slab)}
-.spot small{font-size:14.5px;line-height:1.45;color:rgba(255,255,255,.85);max-width:44ch}
-.spot-btn{margin-top:6px;display:inline-flex;align-items:center;min-height:42px;padding:0 20px;border-radius:999px;background:#fff;color:#9F1239;font-weight:800;font-size:14.5px}
-.spot-btn.alt{background:var(--xm-grad);color:#fff}
-.spot-ww{align-items:flex-end;padding:18px 20px;background:#2a1d10}
-.spot-ww img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.spot-ww::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(20,12,4,.05) 20%,rgba(20,12,4,.88) 80%)}
-.spot-ww .spot-copy{z-index:1}
+.spot-kick{font-size:13px;font-weight:700;color:#FFD98A}
+.spot b{font:700 clamp(22px,2.1vw,28px)/1.12 var(--slab);color:#fff}
+.spot small{font-size:15px;line-height:1.45;color:#FBE3D6;max-width:44ch}
+.spot-btn{margin-top:8px;display:inline-flex;align-items:center;min-height:44px;padding:0 20px;border-radius:999px;background:#FFF7E8;color:#7A0D22;font-weight:800;font-size:15px}
+.spot-shop:hover .spot-btn{background:#fff}
+.spot-ww{flex-direction:column;padding:12px 12px 18px;background:#F4EBDD;color:#2B2116}
+.spot-ww img{width:100%;height:120px;object-fit:cover;border-radius:4px;filter:sepia(.25)}
+.spot-ww .spot-copy{padding:10px 6px 0}
+.spot-ww .spot-kick{color:#8A5A12}.spot-ww b{color:#1d150c;font-size:clamp(21px,1.9vw,25px)}.spot-ww small{color:#5d4f3d}
+.spot-btn.alt{background:#1d150c;color:#F4EBDD}.spot-ww:hover .spot-btn.alt{background:#000}
 @media (max-width:900px){.spot{grid-template-columns:1fr}}
-@media (max-width:560px){.spot-shop{flex-direction:column;align-items:flex-start;padding:18px}.spot-covers{width:180px;height:150px}.spot-covers img{width:96px}.spot-covers img:nth-child(2){left:38px}.spot-covers img:nth-child(3){left:76px}.spot-ww{min-height:240px}}
+@media (max-width:560px){.spot-shop{flex-direction:column;align-items:flex-start;padding:22px 20px;gap:12px}.spot-covers{width:180px;height:150px}.spot-covers img{width:96px}.spot-covers img:nth-child(2){left:38px}.spot-covers img:nth-child(3){left:76px}.spot-ww img{height:150px}}
 @media (prefers-reduced-motion:reduce){.spot a{transition:none}}
 .xm-shop .ph img{object-position:top}
 .xm-shop .row-head{align-items:flex-end}
