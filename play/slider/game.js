@@ -40,12 +40,12 @@
   document.addEventListener("visibilitychange", function () { if (document.hidden && timer.since) { stopTimer(); save(); } });
 
   // ------------------------------------------------------------------ puzzle
-  function key() { return state.custom ? null : "slider:" + dayKey() + ":" + state.pic.slug + ":" + state.n; }
+  function key() { return state.custom ? "slider:own:" + state.custom + ":" + state.n : "slider:" + dayKey() + ":" + state.pic.slug + ":" + state.n; }
   function save() { var k = key(); if (k) store(k, { b: board, m: moves, t: Math.round(elapsed()), s: solved }); }
   function gapIndex() { return board.indexOf(state.n * state.n - 1); }
   function isSolved() { for (var i = 0; i < board.length; i++) if (board[i] !== i) return false; return true; }
   function shuffle() {
-    var n = state.n, N = n * n, r = rng(seedOf(dayKey() + ":" + (state.custom ? Math.random() : state.pic.slug) + ":" + n));
+    var n = state.n, N = n * n, r = rng(seedOf(dayKey() + ":" + (state.custom ? "own" + state.custom : state.pic.slug) + ":" + n));
     board = []; for (var i = 0; i < N; i++) board.push(i);
     var g = N - 1, prev = -1, steps = N * 30;
     for (var s = 0; s < steps || isSolved(); s++) {
@@ -178,6 +178,7 @@
     $("refkind").textContent = state.custom ? "" : state.pic.kind === "toon" ? "Cartoon" : "Real photo";
     $("credit").innerHTML = state.custom ? "Your photo stays on your device." : PIX.credit(state.pic);
     $("refpic").src = imgUrl;
+    $("ownswitch").hidden = !state.custom; $("refnote").hidden = !!state.custom;
   }
   $("sizes").addEventListener("click", function (e) {
     var b = e.target.closest("button"); if (!b || +b.dataset.size === state.n) return;
@@ -211,27 +212,34 @@
     save(); boardEl.classList.add("loading");
     var url = PIX.src(pic, 900, 900);
     return loadImage(url).then(function () {
-      if (state.custom) { URL.revokeObjectURL(state.custom); state.custom = null; }
+      state.custom = null; OWN.mark(false);
       state.pic = pic; imgUrl = url; boardEl.classList.remove("loading"); build();
     }, function () { boardEl.classList.remove("loading"); $("count").textContent = "That picture didn't load. Check your connection and try again."; });
   }
-  $("photo").addEventListener("change", function () {
-    var f = this.files && this.files[0]; if (!f) return;
-    var url = URL.createObjectURL(f);
-    loadImage(url).then(function (im) { // centre-crop to a square so the tiles aren't stretched
+  // Your own photo: from the gallery, the camera, a drop or a paste (see BGW_OWN in /play/pictures.js).
+  // The tiles use the middle square of it, so nothing is stretched.
+  var OWN = window.BGW_OWN;
+  function useOwn(data) {
+    return loadImage(data).then(function (im) {
       var c = document.createElement("canvas"), s = Math.min(im.width, im.height); c.width = c.height = Math.min(900, s);
       c.getContext("2d").drawImage(im, (im.width - s) / 2, (im.height - s) / 2, s, s, 0, 0, c.width, c.height);
-      URL.revokeObjectURL(url);
-      c.toBlob(function (blob) {
-        save(); if (state.custom) URL.revokeObjectURL(state.custom);
-        state.custom = imgUrl = URL.createObjectURL(blob); build(true); window.scrollTo({ top: 0, behavior: "smooth" });
-      }, "image/jpeg", 0.9);
-    }, function () { $("count").textContent = "That file couldn't be opened as a picture."; });
-    this.value = "";
+      save(); OWN.keep(data); OWN.mark(true);
+      state.custom = OWN.id(data); imgUrl = c.toDataURL("image/jpeg", 0.88);
+      boardEl.classList.remove("loading"); build(); window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+  }
+  function useFile(f) {
+    $("count").textContent = "Opening your photo…";
+    OWN.fromFile(f).then(useOwn).catch(function () { $("count").textContent = "That file couldn't be opened as a picture. Try a JPG or PNG."; });
+  }
+  ["photo", "camera", "photo2"].forEach(function (id) {
+    var inp = $(id); if (!inp) return;
+    inp.addEventListener("change", function () { var f = this.files && this.files[0]; if (f) useFile(f); this.value = ""; });
   });
+  OWN.listen(useFile);
 
   // Read-only hook for automated tests.
   window.__slider = { board: function () { return board.slice(); }, n: function () { return state.n; }, slide: slide };
 
-  choose(today);
+  if (OWN.wanted()) useOwn(OWN.get()).catch(function () { choose(today); }); else choose(today);
 })();

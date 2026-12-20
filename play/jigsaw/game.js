@@ -126,7 +126,7 @@
   var saved = store("jigsaw-settings");
   if (saved) { if ([24, 48, 96].indexOf(saved.size) >= 0) state.size = saved.size; if (saved.cut === "shards") state.cut = "shards"; }
 
-  function key() { return state.custom ? null : "jigsaw:" + (state.pic === today ? dayKey() + ":" : "") + state.pic.slug + ":" + state.cut + ":" + state.size; }
+  function key() { return state.custom ? "jigsaw:own:" + state.custom + ":" + state.cut + ":" + state.size : "jigsaw:" + (state.pic === today ? dayKey() + ":" : "") + state.pic.slug + ":" + state.cut + ":" + state.size; }
   function elapsed() { return timer.acc + (timer.since ? (Date.now() - timer.since) / 1000 : 0); }
   function tick() { $("time").textContent = fmt(elapsed()); }
   function startTimer() { if (timer.since || solved) return; timer.since = Date.now(); timer.id = setInterval(tick, 500); }
@@ -145,7 +145,7 @@
   function build() {
     stopTimer(); timer.acc = 0; solved = false; page = 0;
     lockedL.textContent = ""; looseL.textContent = ""; trayEl.textContent = "";
-    var seed = seedOf((state.custom ? "photo" : (state.pic === today ? dayKey() : "") + state.pic.slug) + state.cut + state.size);
+    var seed = seedOf((state.custom ? "photo" + state.custom : (state.pic === today ? dayKey() : "") + state.pic.slug) + state.cut + state.size);
     var rnd = rng(seed);
     var shapes = state.cut === "shards" ? shards(state.size, rnd) : classic(state.size, rnd);
     pieces = shapes.map(function (s, i) {
@@ -334,6 +334,7 @@
     $("credit").innerHTML = state.custom ? "" : PIX.credit(state.pic);
     $("reflabel").textContent = state.custom ? "YOUR PHOTO" : state.pic === today ? "TODAY'S PICTURE" : "THIS PICTURE";
     var rc = $("refpic").getContext("2d"); rc.drawImage(src, 0, 0, 240, 160);
+    $("ownswitch").hidden = !state.custom; $("refnote").hidden = !!state.custom;
   }
   $("sizes").addEventListener("click", function (e) { var b = e.target.closest("button"); if (b && +b.dataset.size !== state.size) { save(); state.size = +b.dataset.size; build(); } });
   $("cuts").addEventListener("click", function (e) { var b = e.target.closest("button"); if (b && b.dataset.cut !== state.cut) { save(); state.cut = b.dataset.cut; build(); } });
@@ -366,17 +367,27 @@
   function choose(pic) {
     save();
     return loadImage(PIX.src(pic, 1500, 1000)).then(function (im) {
-      state.pic = pic; state.custom = false; paint(im); build();
+      state.pic = pic; state.custom = false; OWN.mark(false); paint(im); build();
       if (solved) setTimeout(function () { $("count").textContent = "All " + pieces.length + " placed. Solved in " + fmt(timer.acc); }, 0);
     });
   }
-  $("photo").addEventListener("change", function () {
-    var f = this.files && this.files[0]; if (!f) return;
-    var url = URL.createObjectURL(f);
-    loadImage(url).then(function (im) { save(); state.custom = true; paint(im); URL.revokeObjectURL(url); build(); window.scrollTo({ top: 0 }); })
-      .catch(function () { alertLine("That file couldn't be opened as a picture."); });
-    this.value = "";
+  // Your own photo: from the gallery, the camera, a drop or a paste (see BGW_OWN in /play/pictures.js).
+  var OWN = window.BGW_OWN;
+  function useOwn(data) {
+    return loadImage(data).then(function (im) {
+      save(); OWN.keep(data); OWN.mark(true);
+      state.custom = OWN.id(data); paint(im); build(); window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+  }
+  function useFile(f) {
+    alertLine("Opening your photo…");
+    OWN.fromFile(f).then(useOwn).catch(function () { alertLine("That file couldn't be opened as a picture. Try a JPG or PNG."); });
+  }
+  ["photo", "camera", "photo2"].forEach(function (id) {
+    var inp = $(id); if (!inp) return;
+    inp.addEventListener("change", function () { var f = this.files && this.files[0]; if (f) useFile(f); this.value = ""; });
   });
+  OWN.listen(useFile);
   function alertLine(msg) { $("count").textContent = msg; }
 
   var rt = 0;
@@ -386,5 +397,5 @@
   // Read-only hook for automated tests (positions in board units).
   window.__jigsaw = { pieces: function () { return pieces.map(function (p) { return { id: p.id, bx: p.bx, by: p.by, bw: p.bw, bh: p.bh, state: p.state }; }); }, scale: function () { return scale; } };
 
-  choose(today);
+  if (OWN.wanted()) useOwn(OWN.get()).catch(function () { choose(today); }); else choose(today);
 })();

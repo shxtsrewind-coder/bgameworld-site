@@ -78,6 +78,7 @@ aside{flex:1 1 320px;display:flex;flex-direction:column;gap:16px;min-width:0}
 .ref{display:flex;gap:14px;align-items:center}
 .ref img{width:96px;height:96px;border-radius:12px;flex:0 0 auto;object-fit:cover;background:#000}
 .credit{font-size:12px;margin-top:4px}.credit a{color:var(--soft)}
+.kindtag:empty{display:none}
 .kindtag{display:inline-block;margin-left:6px;font-size:11px;font-weight:700;padding:2px 7px;border-radius:999px;background:#2A3A6B;color:var(--soft);vertical-align:2px}
 .pics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:12px}
 .pics button{position:relative;border:2px solid transparent;border-radius:10px;padding:0;background:none;cursor:pointer;overflow:hidden;aspect-ratio:1}
@@ -118,6 +119,15 @@ footer a{color:var(--soft)}
   .about{padding:4px 8px 24px}
 }
 @media (prefers-reduced-motion:reduce){.tile,.meter i,.tile.gap{transition:none}#snow{display:none}}
+.owncard h2{margin:0}
+.ownbtns{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:12px}
+.ownbtns label{display:flex;align-items:center;justify-content:center;gap:8px;border:1px solid #3A4C82;background:rgba(8,16,41,.35);border-radius:12px;padding:12px;font-weight:700;font-size:15px;cursor:pointer;min-height:50px;text-align:center}
+.ownbtns label:hover,.ownbtns label:focus-within{border-color:var(--gold)}
+.ownbtns .cam{display:none}
+@media (pointer:coarse){.ownbtns .cam{display:flex}.drophint{display:none}}
+.ownswitch{display:inline-block;margin-top:6px;font-weight:700;font-size:14px}
+.ownswitch[hidden]{display:none}
+body.dropping::after{content:"Drop your picture to make a puzzle";position:fixed;inset:12px;z-index:99;display:flex;align-items:center;justify-content:center;border:3px dashed var(--gold);border-radius:22px;background:rgba(8,16,41,.85);color:#fff;font:700 26px "Zilla Slab",serif;pointer-events:none}
 </style>
 </head>
 <body>
@@ -150,7 +160,8 @@ footer a{color:var(--soft)}
     <div class="tools">
       <button type="button" class="ghost-btn" id="peek" aria-pressed="false"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span>Hold to peek</span></button>
       <button type="button" class="ghost-btn" id="nums" aria-pressed="false"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9h16M4 15h16M10 3L8 21M16 3l-2 18"/></svg><span>Numbers</span></button>
-      <button type="button" class="ghost-btn" id="restart"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg><span>Start over</span></button>
+      <label class="ghost-btn" title="Use your own photo"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/></svg><span>Your photo</span><input type="file" accept="image/*" id="photo2" class="sr"></label>
+    <button type="button" class="ghost-btn" id="restart"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg><span>Start over</span></button>
     </div>
   </section>
 
@@ -159,15 +170,23 @@ footer a{color:var(--soft)}
       <img id="refpic" alt="" width="96" height="96">
       <div><span class="muted" id="reflabel" style="font-weight:600;font-size:12px;letter-spacing:.5px">TODAY'S PICTURE</span>
         <div style="font-weight:700;font-size:17px;margin:2px 0"><span id="refname"></span><span class="kindtag" id="refkind"></span></div>
-        <span class="muted">A new picture and shuffle every day at midnight</span>
-        <div class="muted credit" id="credit"></div></div>
+        <span class="muted" id="refnote">A new picture and shuffle every day at midnight</span>
+        <div class="muted credit" id="credit"></div><a class="ownswitch" id="ownswitch" href="/play/jigsaw/?own=1" hidden>Make it a jigsaw instead &rarr;</a></div>
+    </div>
+    <div class="card owncard" id="own">
+      <h2>Make it your own</h2>
+      <p class="muted" style="margin:4px 0 0">Turn any picture from your gallery, or a photo you take now, into a sliding puzzle.</p>
+      <div class="ownbtns">
+        <label><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#F2C14E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 8"/></svg>Choose from gallery<input type="file" accept="image/*" id="photo" class="sr"></label>
+        <label class="cam"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#F2C14E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/></svg>Take a photo<input type="file" accept="image/*" capture="environment" id="camera" class="sr"></label>
+      </div>
+      <p class="muted drophint" style="margin:10px 0 0;font-size:13px">You can also drag a picture onto this page, or paste one.</p>
+      <p class="muted" style="margin:6px 0 0;font-size:13px">Your photo stays on your device. It is never uploaded.</p>
     </div>
     <div class="card">
       <h2>More pictures</h2>
       <p class="muted" style="margin:4px 0 0">Real photos and cartoon pictures, all from Unsplash.</p>
       <div class="pics" id="pics"></div>
-      <label class="upload"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#F2C14E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 8"/></svg>Make a slider from your photo<input type="file" accept="image/*" id="photo" class="sr"></label>
-      <p class="muted" style="margin:8px 0 0;font-size:13px">Your photo stays on your device. It is never uploaded.</p>
     </div>
     <div class="card">
       <h2>Also try</h2>
