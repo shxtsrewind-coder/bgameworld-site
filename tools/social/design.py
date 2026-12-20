@@ -206,7 +206,11 @@ h1{{margin:0;font:700 46px/1.02 "Zilla Slab",serif;letter-spacing:-.02em}}
 """
 
 def post_html(p, kind="fb", cta=None, cls="", css=""):
-    """kind sets the size (fb 4:5, pin 2:3); cta, cls and css let other platforms reuse the card (instagram.py)."""
+    """kind sets the size (fb 4:5, pin 2:3); cta, cls and css let other platforms reuse the card (instagram.py).
+    A post with p["theme"] ("xmas", "pop", "book") gets that look from themes.py on top of this card."""
+    if p.get("theme") and not cls.startswith("themed "):
+        import themes
+        return themes.post_html(p, kind, p["theme"], cta=cta, cls=cls, css=css)
     g = game(p["game"])
     cta = cta or ("Play free: link in the comments" if kind == "fb" else "Tap to play free")  # Facebook links go in the first comment
     zoom = p.get("zoom", 1)
