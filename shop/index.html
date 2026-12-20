@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Christmas Puzzle Packs: Printable Word Search PDFs | BGameWorld</title>
-<meta name="description" content="Printable Christmas puzzle packs: word searches, large print word searches, kids' puzzles and word ladders. Instant PDF download, answer keys included, from $3.">
+<meta name="description" content="Printable Christmas puzzle packs with 100 puzzles each, easy to hard: word searches, large print word searches, kids' puzzles and word ladders. Instant PDF download, answer keys included.">
 <link rel="canonical" href="https://bgameworld.com/shop/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="BGameWorld">
@@ -90,8 +90,8 @@ header nav a[aria-current]{color:#fff;border-bottom:2px solid #FF5A64}
     <div class="say">
       <span class="crumb">Shop / Christmas</span>
       <h1>The Christmas Puzzle Shop</h1>
-      <p>Printable puzzle packs for the holidays. Buy, download the PDF, print at home. Answer keys in every pack.</p>
-      <div class="chips"><span class="chip">Instant download</span><span class="chip">US Letter PDF</span><span class="chip">Secure checkout by Gumroad</span></div>
+      <p>Printable puzzle packs for the holidays, with 100 puzzles in every pack: 30 easy, 40 medium and 30 hard. Buy, download the PDF, print at home.</p>
+      <div class="chips"><span class="chip">100 puzzles per pack</span><span class="chip">Easy, medium, hard</span><span class="chip">Answer keys</span><span class="chip">Instant download</span></div>
     </div>
     <div class="bundle">
       <div class="fan" aria-hidden="true">
@@ -103,8 +103,8 @@ header nav a[aria-current]{color:#fff;border-bottom:2px solid #FF5A64}
       <div class="txt">
         <span class="tag">BEST VALUE</span>
         <h2>Christmas Bundle</h2>
-        <span style="color:var(--muted);font-size:15px">All 4 Christmas packs in one download</span>
-        <span class="price"><b>$12</b><s>$19</s><i>Save $7</i></span>
+        <span style="color:var(--muted);font-size:15px">All 4 Christmas packs: 400 pages of puzzles</span>
+        <span class="price"><b>$24</b><s>$31</s><i>Save $7</i></span>
         <a class="btn buy" data-product="christmas-bundle" href="#packs">Get the bundle</a>
       </div>
     </div>
@@ -160,6 +160,7 @@ details p{margin:10px 0 0;color:var(--soft);font-size:15.5px}
     <details><summary>Can I use the puzzles in my classroom?</summary><p>Yes. Print as many copies as you need for your own home or your own classroom. Please don't share, upload or resell the PDF file itself.</p></details>
     <details><summary>What size are the pages?</summary><p>US Letter (8.5 x 11 in). On A4 paper, choose "Fit to page" when you print. Black and white printing works fine.</p></details>
     <details><summary>Are the answers included?</summary><p>Yes. Every pack has the answers at the back, four to a page.</p></details>
+    <details><summary>How hard are the levels?</summary><p>Each pack starts with 30 easy puzzles, then 40 medium and 30 hard. Easy word searches have small grids with words across and down; hard ones have big grids with words running every way, even backwards.</p></details>
     <details><summary>I lost my download link</summary><p>Gumroad emails your receipt with the download link, and you can download again from it any time. Still stuck? Email bgameworld01@gmail.com.</p></details>
   </div>
 </section>
@@ -203,16 +204,16 @@ dialog .foot{display:flex;justify-content:space-between;align-items:center;gap:1
   // permalink (the part after /l/ in the product's link). Empty username = buttons say "Coming soon".
   const GUMROAD_USER = "";
   const PRODUCTS = [
-    { id: "christmas-puzzle-pack", name: "Christmas Puzzle Pack", price: 5, permalink: "christmas-puzzle-pack", tag: "30 puzzles",
-      line: "30 puzzles for grown-ups: 12 word searches, 10 word scrambles and 8 sheets of word ladders." },
-    { id: "large-print-christmas-word-search", name: "Large Print Christmas Word Search", price: 7, permalink: "large-print-christmas-word-search", tag: "Large print",
-      line: "50 Christmas word searches with big, clear letters on a 12 x 12 grid. Easy on the eyes." },
-    { id: "kids-christmas-activity-pack", name: "Kids Christmas Activity Pack", price: 4, permalink: "kids-christmas-activity-pack", tag: "Ages 6 to 10",
-      line: "25 puzzles for ages 6 to 10: 15 word searches (across and down only) and 10 word scrambles with a first-letter hint." },
-    { id: "christmas-word-ladders", name: "Christmas Word Ladders", price: 3, permalink: "christmas-word-ladders", tag: "24 ladders",
-      line: "24 Christmas word ladders on 4 sheets, from easy to trickiest. Change one letter at a time." },
+    { id: "christmas-puzzle-pack", name: "Christmas Puzzle Pack", price: 9, permalink: "christmas-puzzle-pack", tag: "100 puzzles",
+      line: "100 puzzles for grown-ups, 30 easy, 40 medium and 30 hard: 50 word searches, 30 word scrambles and 20 sheets of word ladders." },
+    { id: "large-print-christmas-word-search", name: "Large Print Christmas Word Search", price: 9, permalink: "large-print-christmas-word-search", tag: "100 large print puzzles",
+      line: "100 Christmas word searches with big, clear letters, 30 easy, 40 medium and 30 hard, on grids from 10 x 10 to 13 x 13." },
+    { id: "kids-christmas-activity-pack", name: "Kids Christmas Activity Pack", price: 7, permalink: "kids-christmas-activity-pack", tag: "100 puzzles, ages 6 to 10",
+      line: "100 puzzles for ages 6 to 10, 30 easy, 40 medium and 30 hard: 70 word searches and 30 word scrambles." },
+    { id: "christmas-word-ladders", name: "Christmas Word Ladders", price: 6, permalink: "christmas-word-ladders", tag: "600 ladders",
+      line: "600 Christmas word ladders on 100 pages, 30 easy, 40 medium and 30 hard, from 3 moves up to 7. Change one letter at a time." },
   ];
-  const BUNDLE = { id: "christmas-bundle", name: "Christmas Bundle", price: 12, permalink: "christmas-bundle" };
+  const BUNDLE = { id: "christmas-bundle", name: "Christmas Bundle", price: 24, permalink: "christmas-bundle" };
 
   const url = p => GUMROAD_USER ? `https://${GUMROAD_USER}.gumroad.com/l/${p.permalink}?wanted=true` : "";
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -242,7 +243,7 @@ dialog .foot{display:flex;justify-content:space-between;align-items:center;gap:1
     const b = e.target.closest(".peek"); if (!b) return;
     const p = PRODUCTS.find(x => x.id === b.dataset.id);
     document.getElementById("peek-h").textContent = "Inside: " + p.name;
-    document.getElementById("peek-pages").innerHTML = [1, 2, 3].map(i => `<img src="img/${p.id}-${i}.jpg" alt="Sample page ${i} from ${esc(p.name)}" loading="lazy">`).join("");
+    document.getElementById("peek-pages").innerHTML = ["Easy", "Medium", "Hard"].map((lv, i) => `<figure style="margin:0"><img src="img/${p.id}-${i + 1}.jpg" alt="${lv} sample page from ${esc(p.name)}" loading="lazy"><figcaption style="text-align:center;color:var(--muted);font-size:14px;margin-top:6px">${lv}</figcaption></figure>`).join("");
     document.getElementById("peek-meta").textContent = p.tag + " · answer keys included";
     const pb = document.getElementById("peek-buy");
     if (url(p)) { pb.href = url(p); pb.textContent = "Buy · $" + p.price; pb.setAttribute("data-gumroad-single-product", "true"); pb.style.display = ""; }

@@ -56,9 +56,9 @@ def main(pdf_dir, only):
             pdf = pdf_dir / f"BGameWorld-{s}.pdf"
             cover = render_page(pdf, 1, 600); cover.save(IMG / f"{s}-cover.jpg", quality=84)
             big = render_page(pdf, 1, 900); big.save(tmpd / f"{s}-c.png")
-            for i in (1, 2, 3):                       # pages 3, 4, 5 are the first three puzzles
-                pg = render_page(pdf, 2 + i, 600); pg.save(IMG / f"{s}-{i}.jpg", quality=84)
-                if i <= 2: render_page(pdf, 2 + i, 900).save(tmpd / f"{s}-{i}.png")
+            for i, n in enumerate((4, 35, 76), 1):    # the first easy, medium and hard puzzles
+                pg = render_page(pdf, n, 600); pg.save(IMG / f"{s}-{i}.jpg", quality=84)
+                if i >= 2: render_page(pdf, n, 900).save(tmpd / f"{s}-{i - 1}.png")
             body = (f'<div class="l"></div><div class="t"><b>INSTANT PDF DOWNLOAD</b><h1>{E(pack["title"])}</h1><p>{E(pack["sub"])}</p>'
                     f'<div class="chips">{"".join(f"<span>{E(c)}</span>" for c in pack["chips"])}</div></div>'
                     f'<div class="f">{fan([tmpd / f"{s}-2.png", tmpd / f"{s}-1.png", tmpd / f"{s}-c.png"], [(250, 40, 9, 290), (150, 20, 3, 290), (20, 30, -6, 320)])}</div>'
@@ -69,7 +69,7 @@ def main(pdf_dir, only):
             print(s, "pictures done")
         covers = [IMG / f'{p["slug"]}-cover.jpg' for p in reversed(sp.PACKS)]
         pos = [(0, 70, -12, 250), (100, 40, -4, 250), (200, 40, 4, 250), (300, 70, 12, 250)]
-        body = (f'<div class="l"></div><div class="t"><b>BEST VALUE</b><h1>Christmas Bundle</h1><p>All four Christmas puzzle packs in one download: '
+        body = (f'<div class="l"></div><div class="t"><b>BEST VALUE</b><h1>Christmas Bundle</h1><p>All four Christmas puzzle packs, 400 pages of puzzles: '
                 f'word searches, large print, kids\' puzzles and word ladders.</p><div class="chips"><span>4 packs</span><span>Answer keys</span><span>Save $7</span></div></div>'
                 f'<div class="f" style="top:120px">{fan(covers, pos)}</div><div class="brand"><img src="file://{SITE}/logo.webp"></div>')
         shoot(page, CARD.format(font=d.FONT, w=1280, h=720, body=body), gum / "christmas-bundle-cover.jpg", 1280, 720)
