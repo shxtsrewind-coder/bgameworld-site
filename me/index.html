@@ -168,10 +168,10 @@ footer a{color:var(--ink);text-underline-offset:3px}
 
   <section id="boards" aria-labelledby="boardsTitle">
     <h2 id="boardsTitle">Leaderboards</h2>
-    <p class="sub">Members only. Puzzles solved count one game a day.</p>
+    <p class="sub">Members only. Puzzles solved count one game a day. Day streaks count the days in a row you finish any game.</p>
     <div class="tabs" role="tablist" aria-label="Leaderboards">
       <button type="button" role="tab" id="tWeek" aria-selected="true">This week</button>
-      <button type="button" role="tab" id="tStreak" aria-selected="false">Streaks</button>
+      <button type="button" role="tab" id="tStreak" aria-selected="false">Day streaks</button>
       <button type="button" role="tab" id="tToday" aria-selected="false">Today's challenge</button>
     </div>
     <ol class="lb" id="lb"><li class="none loading">Loading&hellip;</li></ol>
@@ -341,7 +341,7 @@ footer a{color:var(--ink);text-underline-offset:3px}
     const note = $("lbNote"); note.hidden = true;
     let rows = [], fmt = () => "";
     if (tab === "week") { rows = (boards && boards.week) || []; fmt = r => `${r.score} puzzle${r.score === 1 ? "" : "s"}`; }
-    if (tab === "streak") { rows = (boards && boards.streaks) || []; fmt = r => `\u{1F525} ${r.streak} day${r.streak === 1 ? "" : "s"}`; }
+    if (tab === "streak") { rows = (boards && (boards.play_streaks || boards.streaks)) || []; fmt = r => `\u{1F525} ${r.streak} day${r.streak === 1 ? "" : "s"}`; }
     if (tab === "today") { rows = (today && today.board) || []; fmt = r => `${r.done}/${(today.games || []).length || 3}` + (r.streak ? `  \u{1F525}${r.streak}` : ""); }
     if (!rows.length) { ol.append(el("li", "none", boards || today ? "No one on this board yet. Be the first!" : "Couldn't load the leaderboards. Refresh to try again.")); }
     rows.forEach((r, i) => {
@@ -361,7 +361,7 @@ footer a{color:var(--ink);text-underline-offset:3px}
       note.textContent = me.score ? `You've solved ${me.score} puzzle${me.score === 1 ? "" : "s"} this week. Keep going to reach the top 20.` : "Solve a puzzle this week to get on the board.";
     } else if (tab === "streak" && !rows.some(r => r.you)) {
       note.hidden = false;
-      note.textContent = "Finish all three Daily Challenge games two days in a row to start a streak.";
+      note.textContent = (me && me.play_streak) ? `You're on a ${me.play_streak}-day streak. Keep playing every day to climb.` : "Finish any game two days in a row to start a streak.";
     }
   }
   function setTab(t) {

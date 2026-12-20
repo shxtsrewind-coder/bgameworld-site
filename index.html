@@ -423,6 +423,16 @@ body{background:radial-gradient(1000px 600px at 10% 30%,rgba(225,29,72,.10),tran
 .xm-shoptab{color:#FDE68A!important;font-weight:700}
 .lx-nav .tabs{min-width:0;flex:1 1 auto}.chal,.me{flex:none;white-space:nowrap}
 @media (max-width:1360px){.tabs a,.tabs button{padding:8px 12px}.tabs a[href="/tips/"]{display:none}}
+.boards3{margin:0 0 28px}
+.b3-all{flex:none;display:inline-flex;align-items:center;min-height:40px;padding:0 16px;border-radius:999px;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.45);color:#fff;font-weight:700;font-size:14px;text-decoration:none}
+.b3-cols{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.b3{border-radius:14px;padding:14px 16px;background:#FBF3E4;color:#2B2116;border:1px solid #EAD9B8}
+.b3 h3{margin:0 0 8px;font-size:13px;font-weight:700;color:#A3122E}
+.b3 ol{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.b3 li{display:flex;align-items:center;gap:10px;font-size:15px;min-width:0}
+.b3 .m{flex:none;font-size:18px}.b3 .n{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:700 17px/1.2 var(--slab);color:#1d150c}.b3 .v{flex:none;font-weight:800}
+.b3 li.you .n{color:#A3122E}.b3 li.none{color:#6a5a45}
+@media (max-width:560px){.b3-cols{grid-template-columns:1fr}}
 .spot{display:grid;grid-template-columns:1.5fr 1fr;gap:16px;margin:0 0 28px}
 .spot a{position:relative;display:flex;border-radius:14px;text-decoration:none;min-height:230px;transition:transform .2s var(--ease)}
 .spot a:hover,.spot a:focus-visible{transform:translateY(-3px)}
@@ -558,6 +568,11 @@ body{background:radial-gradient(1000px 600px at 10% 30%,rgba(225,29,72,.10),tran
         <ul class="rail" id="sevenTiles" aria-label="Today's three challenge games"></ul>
         <div class="seven-board" id="sevenBoard" hidden><h3>Today's leaderboard</h3><ol id="chBoard"></ol></div>
       </div>
+    </section>
+
+    <section class="boards3" id="leaders" aria-labelledby="leadTitle" hidden>
+      <div class="row-head"><div><h2 id="leadTitle">Leaderboards</h2><p>Members' top three. Day streaks count the days in a row you finish any game.</p></div><a class="b3-all" href="/me/#boards">See all</a></div>
+      <div class="b3-cols"><div class="b3"><h3>This week</h3><ol id="b3Week"></ol></div><div class="b3"><h3>Day streaks</h3><ol id="b3Days"></ol></div></div>
     </section>
 
     <section class="xm-shop" id="shop" aria-labelledby="shopTitle">
@@ -1085,7 +1100,27 @@ $("footGames").innerHTML = GAMES.map(g => `<li><a href="${g.url}">${g.name}</a><
     });
   }
 
+  // Leaderboards' top three (this week, day streaks): members are listed, everyone can see them.
+  async function leaders(sb) {
+    const { data } = await sb.rpc("bgw_leaderboards");
+    if (!data) return;
+    const medal = ["\u{1F947}", "\u{1F948}", "\u{1F949}"];
+    function fill(id, rows, val) {
+      const ol = $(id); ol.replaceChildren();
+      if (!rows.length) { const li = document.createElement("li"); li.className = "none"; li.textContent = "No one yet. Be the first!"; ol.append(li); return; }
+      rows.slice(0, 3).forEach((r, i) => {
+        const li = document.createElement("li"); if (r.you) li.className = "you";
+        [["m", medal[i]], ["n", r.name || "Player"], ["v", val(r)]].forEach(([c, v]) => { const sp = document.createElement("span"); sp.className = c; sp.textContent = v; li.append(sp); });
+        ol.append(li);
+      });
+    }
+    fill("b3Week", data.week || [], r => r.score + (r.score === 1 ? " puzzle" : " puzzles"));
+    fill("b3Days", data.play_streaks || [], r => "\u{1F525} " + r.streak + (r.streak === 1 ? " day" : " days"));
+    $("leaders").hidden = false;
+  }
+
   async function load(sb) {
+    leaders(sb);
     const { data, error } = await sb.rpc("daily_seven");
     if (error || !data) return;
     member = !!(data.me && data.me.member);

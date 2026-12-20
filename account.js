@@ -98,6 +98,11 @@
     if (!t) return Promise.resolve(null);
     return authFetch("/rest/v1/rpc/" + name, "POST", args || {}, t).then(function (r) { return r.ok ? r.j : null; });
   }
+  // The leaderboards are public: with no session yet, ask with the site key alone.
+  function boards() {
+    var t = token();
+    return authFetch("/rest/v1/rpc/bgw_leaderboards", "POST", {}, t || null).then(function (r) { return r.ok ? r.j : null; });
+  }
   var lastStatus = null;
   function status() { return rpc("bgw_guest_status").then(function (st) { if (st) lastStatus = st; return st; }); }
   // A token for this browser's player: the current one, a refreshed one, or a new guest.
@@ -472,6 +477,37 @@
   window.addEventListener("bgw:finished", logFinish);
 
 
+
+  // ---------- the leaderboards' top 3, on the finish card for everyone ----------
+  function topBlock(lb, guest) {
+    if (!lb) return "";
+    var week = (lb.week || []).slice(0, 3), days = (lb.play_streaks || []).slice(0, 3);
+    if (!week.length && !days.length) return "";
+    var medal = ["&#129351;", "&#129352;", "&#129353;"];
+    function list(rows, val) {
+      if (!rows.length) return "<li class='none'>Be the first!</li>";
+      return rows.map(function (r, i) {
+        return "<li" + (r.you ? " class='you'" : "") + "><span class='m' aria-hidden='true'>" + medal[i] + "</span><span class='n'>" + esc(r.name || "Player") + "</span><span class='v'>" + val(r) + "</span></li>";
+      }).join("");
+    }
+    var me = lb.me || {}, line = "";
+    if (guest) line = me.rank ? "You'd be <b>#" + me.rank + "</b> this week. Join free to get your name up here." : "Join free to get your name on the leaderboards.";
+    else if (me.rank) line = "You're <b>#" + me.rank + "</b> this week" + (me.play_streak ? " &middot; &#128293; " + me.play_streak + "-day streak" : "") + ".";
+    else if (me.play_streak) line = "&#128293; You're on a " + me.play_streak + "-day streak.";
+    return "<div class='top3'><div class='th'><b>Leaderboards</b><a href='" + SITE + "/me/#boards'>See all</a></div>" +
+      "<div class='cols'><div><h3>This week</h3><ol>" + list(week, function (r) { return r.score; }) + "</ol></div>" +
+      "<div><h3>Day streaks</h3><ol>" + list(days, function (r) { return "&#128293;" + r.streak; }) + "</ol></div></div>" +
+      (line ? "<p class='me'>" + line + "</p>" : "") + "</div>";
+  }
+  var TOP_CSS = ".top3{margin-top:10px;text-align:left;border-radius:12px;padding:12px 14px;background:#FBF3E4;border:1px solid #EAD9B8;color:#2B2116}" +
+    ".top3 .th{display:flex;align-items:baseline;justify-content:space-between}.top3 .th b{font:700 17px 'Zilla Slab',Rockwell,Georgia,serif;color:#1d150c}.top3 .th a{font-size:13px;font-weight:700;color:#A3122E;text-decoration:none}" +
+    ".top3 .cols{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:6px}" +
+    ".top3 h3{margin:0 0 4px;font-size:12.5px;font-weight:700;color:#A3122E}" +
+    ".top3 ol{list-style:none;margin:0;padding:0;display:grid;gap:3px}.top3 li{display:flex;align-items:center;gap:6px;font-size:13.5px;min-width:0}" +
+    ".top3 .m{flex:none}.top3 .n{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.top3 .v{flex:none;font-weight:800}" +
+    ".top3 li.you .n{font-weight:800;color:#A3122E}.top3 li.none{color:#6a5a45}" +
+    ".top3 .me{margin:8px 0 0;font-size:13px;color:#5d4f3d}";
+
   // ---------- on the finish card: the new games and the Christmas shop ----------
   var NEW_GAMES = ["slider", "jigsaw"]; // newest first
   function promoBlock() {
@@ -572,8 +608,8 @@
     if (Date.now() - lastFinish < 10000) return; // one card per finish
     lastFinish = Date.now();
     var guest = !registered();
-    Promise.all([status(), guest ? rpc("bgw_leaderboards") : rpc("bgw_daily_email_status"), rpc("bgw_profile")]).then(function (res) {
-      var st = res[0], lb = guest ? res[1] : null, mail = guest ? null : res[1], prof = res[2];
+    Promise.all([status(), boards(), guest ? Promise.resolve(null) : rpc("bgw_daily_email_status"), rpc("bgw_profile")]).then(function (res) {
+      var st = res[0], lb = res[1], mail = res[2], prof = res[3];
       // Members who haven't got the daily email: one tap to turn it on, offered at most once a day.
       var day = new Date().toISOString().slice(0, 10);
       var offerMail = !!(mail && mail.email && !mail.on && store("bgw-mailask") !== day);
@@ -593,6 +629,7 @@
             (current ? "Today's " + esc(current.name) + " is done." : "Puzzle done.") + " Keep going?</p></div></div>" +
           (next ? "<a class='next' href='" + next.url + "'><img src='" + SITE + "/art/" + next.guide + "-poster.webp' alt=''>" +
             "<span><b>Play " + esc(next.name) + "</b><small>" + (MINUTES[next.art] || 3) + " min" + (inSeven ? " &middot; Daily Challenge" : "") + "</small></span><span class='arr' aria-hidden='true'>&rarr;</span></a>" : "") +
+          topBlock(lb, guest) +
           shopPromo() +
           statsBlock(prof, guest) +
           (guest ? "<div data-join></div>" : "") +
@@ -613,7 +650,7 @@
           (picks.length > 1 ? "<p class='also'>Or try " + picks.slice(1).map(function (g) { return "<a href='" + g.url + "'>" + esc(g.name) + "</a>"; }).join(" or ") + "</p>" : ""),
           { label: "Play next", onClose: function () { if (pitch && pitch.open && !joined) logStep("dismissed", pitch.place); } },
           function (r, dismiss) {
-            r.querySelector(".card").insertAdjacentHTML("afterbegin", "<style>" + NEXT_CSS + PROMO_CSS + "</style>");
+            r.querySelector(".card").insertAdjacentHTML("afterbegin", "<style>" + NEXT_CSS + PROMO_CSS + TOP_CSS + "</style>");
             var jb = r.querySelector("[data-join]");
             if (jb && pitch) {
               logStep("asked", pitch.place);
