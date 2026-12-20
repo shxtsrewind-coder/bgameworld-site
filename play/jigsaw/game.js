@@ -322,8 +322,11 @@
   $("share").addEventListener("click", function () {
     var text = "I finished " + (state.pic === today && !state.custom ? "today's" : "a") + " BGameWorld Christmas Jigsaw (" + state.size + " pieces) in " + fmt(elapsed()) + ".";
     var url = "https://bgameworld.com/play/jigsaw/?ref=share", btn = this;
-    if (navigator.share) navigator.share({ title: "Christmas Jigsaw", text: text, url: url }).catch(function () {});
-    else if (navigator.clipboard) navigator.clipboard.writeText(text + " " + url).then(function () { btn.textContent = "Copied!"; });
+    function copy() {
+      if (navigator.clipboard) navigator.clipboard.writeText(text + " " + url).then(function () { btn.textContent = "Copied!"; }, function () { btn.textContent = "Couldn't copy"; });
+    }
+    if (navigator.share) navigator.share({ title: "Christmas Jigsaw", text: text, url: url }).catch(function (e) { if (!e || e.name !== "AbortError") copy(); });
+    else copy();
   });
   $("again").addEventListener("click", function () {
     var i = PICTURES.indexOf(state.pic), next = PICTURES[(i + 1) % PICTURES.length];
