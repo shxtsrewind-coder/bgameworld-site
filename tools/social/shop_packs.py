@@ -1,5 +1,7 @@
-"""Paid Christmas puzzle packs for the BGameWorld shop (sold on Gumroad): 100 puzzles each,
-30 easy, 40 medium and 30 hard.
+"""Paid Christmas puzzle packs for the BGameWorld shop (sold on Gumroad): 150 puzzles each,
+45 easy, 60 medium and 45 hard. Each PDF prints, and can also be solved on a phone, tablet or
+computer: answer boxes and word-list tick boxes are fillable form fields (they print blank), and
+the contents, footers and answer keys link to each other.
 
     python3 shop_packs.py OUT_DIR [slug ...]     # build the PDFs (all packs, or just these)
     python3 shop_packs.py OUT_DIR --covers       # re-render with new covers, reusing the cached puzzles
@@ -24,26 +26,26 @@ PHOTOS = pathlib.Path("/home/claude/shop_photos")            # photo covers: <sl
 CACHE = pathlib.Path("/home/claude/shop_cache")
 COLORS = ["#C8102E", "#1E7B4F", "#2F6FD1", "#9A5B2E", "#6B3FA0", "#B7410E"]
 LEVEL_COLOR = {"easy": "#1E7B4F", "medium": "#B7791F", "hard": "#C8102E"}
-LEVELS = [("easy", 30), ("medium", 40), ("hard", 30)]
+LEVELS = [("easy", 45), ("medium", 60), ("hard", 45)]
 
 g._dist = functools.lru_cache(None)(g._dist)                 # ladder distances, computed once per word
 
 PACKS = [
     dict(slug="christmas-puzzle-pack", title="Christmas Puzzle Pack", price="$9", pic="bauble-branches",
-         sub="100 Christmas puzzles for grown-ups: word searches, word scrambles and word ladders, from easy to hard",
-         chips=["100 puzzles", "Easy to hard", "Answer keys"]),
+         sub="150 Christmas puzzles for grown-ups: word searches, word scrambles and word ladders, from easy to hard",
+         chips=["150 puzzles", "Print or solve on screen", "Answer keys"]),
     dict(slug="large-print-christmas-word-search", title="Large Print Christmas Word Search", price="$9", pic="snowy-cabin",
-         sub="100 Christmas word searches with big, clear letters, from easy to hard",
-         chips=["100 puzzles", "Large print", "Answer keys"]),
+         sub="150 Christmas word searches with big, clear letters, from easy to hard",
+         chips=["150 puzzles", "Large print", "Print or solve on screen"]),
     dict(slug="kids-christmas-activity-pack", title="Kids Christmas Activity Pack", price="$7", pic="snowman-day",
-         sub="100 Christmas puzzles for ages 6 to 10: word searches and word scrambles, from easy to hard",
-         chips=["100 puzzles", "Ages 6 to 10", "Answer keys"]),
+         sub="150 Christmas puzzles for ages 6 to 10: word searches and word scrambles, from easy to hard",
+         chips=["150 puzzles", "Ages 6 to 10", "Print or solve on screen"]),
     dict(slug="christmas-word-ladders", title="Christmas Word Ladders", price="$6", pic="christmas-village",
-         sub="600 Christmas word ladders on 100 pages, from easy to hard. Change one letter at a time",
-         chips=["600 ladders", "Easy to hard", "Answer keys"]),
+         sub="900 Christmas word ladders on 150 pages, from easy to hard. Change one letter at a time",
+         chips=["900 ladders", "Print or solve on screen", "Answer keys"]),
     dict(slug="christmas-word-search-book", title="Christmas Word Search Book", price="$12", pic="christmas-village",
          sub="150 Christmas and winter word searches, from easy to hard",
-         chips=["150 puzzles", "Easy to hard", "Answer keys"], levels=[("easy", 45), ("medium", 60), ("hard", 45)]),
+         chips=["150 puzzles", "Print or solve on screen", "Answer keys"]),
 ]
 def levels_of(pack): return pack.get("levels", LEVELS)
 
@@ -193,7 +195,9 @@ def specs(pack):
             if ws:
                 scr_used[level].update(ws)
                 return dict(type="scramble", kind=kind, level=level, title=name(cname), theme=cname, words=ws, hint=hint, color=next(col))
-        raise RuntimeError(("no category fits scramble", kind, level, len(scr_used[level])))
+        if scr_used[level]:                            # every word of this length used once: start a second round
+            scr_used[level].clear(); return scramble(cats, kind, level, i)
+        raise RuntimeError(("no category fits scramble", kind, level))
     def ladder(level):
         return dict(type="ladder", kind="adult", level=level, title=name("Christmas Word Ladders"), paths=lad.sheet(level, rnd), color=next(col))
     out = []
@@ -224,11 +228,17 @@ SHEET_EXTRA = """
 .kick{display:flex;gap:10px;align-items:center;margin:16px 0 0;font:700 13px/1 "Libre Franklin";letter-spacing:.08em;text-transform:uppercase;color:#4A4A4A}
 .kick .lv{color:#fff;background:var(--lv);border-radius:999px;padding:5px 10px;letter-spacing:.1em}
 .kick+h1{margin-top:8px}
+a{color:inherit;text-decoration:none}
+.foot a{color:#121212;font-weight:700;border-bottom:1px solid #9a9a9a}
+.bank li.cbx:before{display:none}.bank li .cb{display:inline-block;width:.8em;height:.8em;border:1.4px solid #121212;border-radius:2px;margin-right:8px;vertical-align:-1px}
+.line{display:flex;align-items:stretch}.line .hl{flex:none;padding-right:4px}.line .fill{flex:1}
+.kc .back{position:absolute;right:8px;top:8px;z-index:2;font:700 10px/1 "Libre Franklin";color:#2F6FD1;border:1px solid #2F6FD1;border-radius:999px;padding:4px 8px;background:#fff}
+.toc a.e{display:flex;min-width:0}.toc>div{min-width:0}
 """
 
 def footer(p):
     return (f'<div class="foot"><div><b>{E(CUR["title"])}</b> &middot; {CUR["unit"]} {p["num"]} of {CUR["total"]} &middot; {p["level"].capitalize()}<br>'
-            f'&copy; 2026 BGameWorld &middot; For personal and classroom use</div><div>Answers at the back<br><b>bgameworld.com</b></div></div>')
+            f'&copy; 2026 BGameWorld &middot; For personal and classroom use</div><div><a href="#a{p["num"]}">See the answer</a><br><b>bgameworld.com</b></div></div>')
 
 def kicker(p):
     return f'<div class="kick" style="--lv:{LEVEL_COLOR[p["level"]]}"><span class="lv">{p["level"]}</span><span>{KICK[p["type"]]} &middot; No. {p["num"]}</span></div>'
@@ -245,34 +255,36 @@ def search_sheet(p, grid, place, answers):
     bs = {"adult": "15px", "book": "15px", "large": "19px", "kids": "20px"}[p["kind"]]
     cols = 4 if len(words) > 16 else 3
     if cols == 4: bs = "14px"
-    bank = f'<div class="bank" style="--cols:{cols};--bs:{bs}"><b>Find these {len(words)} words</b><ul>{"".join(f"<li>{E(label[w])}</li>" for w in words)}</ul></div>'
+    bank = f'<div class="bank" style="--cols:{cols};--bs:{bs}"><b>Find these {len(words)} words</b><ul>{"".join(f'<li class="cbx"><span class="cb" data-f="cb"></span>{E(label[w])}</li>' for w in words)}</ul></div>'
     how = f'<p class="how">Find all {len(words)} words hidden in the grid. Words go {HOW[len(p["dirs"])]}.</p>'
-    return (f'<div class="sheet" style="--c:{p["color"]}">{pr.head()}{kicker(p)}<h1>{E(p["title"])}</h1><div class="bar"></div>{how}'
+    return (f'<div class="sheet" id="p{p["num"]}" style="--c:{p["color"]}">{pr.head()}{kicker(p)}<h1>{E(p["title"])}</h1><div class="bar"></div>{how}'
             f'<div class="gwrap"><table class="grid">{rows}</table></div>{bank}{footer(p)}</div>')
 
 def scramble_sheet(p, items, answers):
     rows = ""
     for i, (s, w) in enumerate(items, 1):
         tiles = "".join(f"<span>{ch}</span>" for ch in s)
-        line = E(w) if answers else (E(w[0]) + " _" * (len(w) - 1) if p["hint"] else "")
+        if answers: line = E(w)
+        elif p["hint"]: line = f'<span class="hl">{E(w[0])}</span><span class="fill" data-f="t" data-max="{len(w) - 1}"></span>'
+        else: line = f'<span class="fill" data-f="t" data-max="{len(w)}"></span>'
         rows += f'<div class="row"><span class="n">{i}</span><span class="tiles">{tiles}</span><span class="line">{line}</span></div>'
     if answers:
         return f'<div class="sheet ans" style="--c:{p["color"]}"><h1>No. {p["num"]}: {E(p["title"])}</h1><div class="bar"></div><div class="rows">{rows}</div></div>'
     how = f'Unscramble each word. Every answer goes with the theme: {E(p["theme"])}.' + (" The first letter is there to help you." if p["hint"] else "")
-    return (f'<div class="sheet" style="--c:{p["color"]}">{pr.head()}{kicker(p)}<h1>{E(p["title"])}</h1><div class="bar"></div><p class="how">{how}</p>'
+    return (f'<div class="sheet" id="p{p["num"]}" style="--c:{p["color"]}">{pr.head()}{kicker(p)}<h1>{E(p["title"])}</h1><div class="bar"></div><p class="how">{how}</p>'
             f'<div class="rows">{rows}</div>{footer(p)}</div>')
 
 def ladder_sheet(p, answers):
-    def word(w, cls=""): return f'<div class="lw {cls}">{"".join(f"<span>{ch}</span>" for ch in w)}</div>'
+    def word(w, cls="", f=""): return f'<div class="lw {cls}"{f}>{"".join(f"<span>{ch}</span>" for ch in w)}</div>'
     blocks = ""
     for i, path in enumerate(p["paths"], 1):
-        mid = "".join(word(w) if answers else word("    ", "blank") for w in path[1:-1])
+        mid = "".join(word(w) if answers else word(" " * len(w), "blank", f' data-f="comb" data-max="{len(w)}"') for w in path[1:-1])
         blocks += f'<div class="lad"><span class="lk">Ladder {i} &middot; {len(path) - 1} moves</span>{word(path[0], "end")}{mid}{word(path[-1], "end")}</div>'
     if answers:
         return (f'<div class="sheet ans" style="--c:{p["color"]}"><h1>No. {p["num"]}: {E(p["title"])}</h1><div class="bar"></div><div class="ladders">{blocks}</div>'
                 f'<p class="note">These are the shortest routes. Another route with the same number of steps counts too.</p></div>')
     how = "Change one letter at a time to turn the top word into the bottom word. Every step must be a real word, and each dashed row is one step."
-    return (f'<div class="sheet" style="--c:{p["color"]}">{pr.head()}{kicker(p)}<h1>{E(p["title"])}</h1><div class="bar"></div><p class="how">{how}</p>'
+    return (f'<div class="sheet" id="p{p["num"]}" style="--c:{p["color"]}">{pr.head()}{kicker(p)}<h1>{E(p["title"])}</h1><div class="bar"></div><p class="how">{how}</p>'
             f'<div class="ladders">{blocks}</div>{footer(p)}</div>')
 
 def make(p, seed):
@@ -300,11 +312,11 @@ PACK_CSS = """
 .inside{width:8.5in;height:11in;padding:.5in .6in;position:relative;page-break-after:always;color:#121212;font-family:"Libre Franklin",sans-serif}
 .inside h2{font:700 30px/1.05 "Zilla Slab";margin:0 0 4px}.inside h3{font:700 15px/1.2 "Zilla Slab";margin:10px 0 2px}
 .inside p{font:400 12px/1.4 "Libre Franklin";color:#333;margin:0 0 4px}
-.toc{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:8px 0 2px}
+.toc{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:8px 0 2px}
 .toc b.h{display:block;font:700 13px/1 "Libre Franklin";color:#fff;background:var(--lv);border-radius:6px;padding:5px 8px;margin-bottom:3px}
-.toc div.e{display:flex;gap:5px;font:400 9.6px/1.36 "Libre Franklin";color:#333;border-bottom:1px dotted #ddd;white-space:nowrap;overflow:hidden}
-.toc div.e i{font-style:normal;font-weight:700;width:19px;flex:none;color:#6B6B6B}
-.toc .es.two{columns:2;column-gap:8px}.toc .es.two div.e{break-inside:avoid;font-size:8.6px}
+.toc .e{display:flex;gap:5px;font:400 9.6px/1.36 "Libre Franklin";color:#333;border-bottom:1px dotted #ddd;white-space:nowrap;overflow:hidden}
+.toc .e i{font-style:normal;font-weight:700;width:19px;flex:none;color:#6B6B6B}
+.toc .es.two{columns:2;column-gap:8px}.toc .es.two .e{break-inside:avoid;font-size:8.6px}
 .fine{display:grid;grid-template-columns:1fr 1fr;gap:2px 24px}
 .divider{width:8.5in;height:11in;display:flex;flex-direction:column;align-items:center;justify-content:center;page-break-after:always;font-family:"Libre Franklin";color:#121212;text-align:center}
 .divider .lv{color:#fff;background:var(--lv);border-radius:999px;padding:10px 22px;font:800 18px/1 "Libre Franklin";letter-spacing:.14em;text-transform:uppercase}
@@ -335,18 +347,20 @@ def cover(pack):
             f'<div class="cfoot"><span>&copy; 2026 BGameWorld &middot; bgameworld.com</span><span>US Letter &middot; prints on A4 with "fit to page"</span></div></div>')
 
 def inside(pack, items):
-    mixed = pack["slug"] in ("christmas-puzzle-pack", "kids-christmas-activity-pack")
     cols = ""
     for level, count in levels_of(pack):
-        es = "".join(f'<div class="e"><i>{p["num"]}</i>{E(p["title"])}{" &middot; " + KICK[p["type"]].split()[1] if mixed else ""}</div>' for p in items if p["level"] == level)
+        es = "".join(f'<a class="e" href="#p{p["num"]}"><i>{p["num"]}</i>{E(p["title"])}</a>' for p in items if p["level"] == level)
         cols += f'<div style="--lv:{LEVEL_COLOR[level]}"><b class="h">{level.capitalize()}</b><div class="es{" two" if count > 40 else ""}">{es}</div></div>'
     _, credit = photo_for(pack)
     credit_line = f'<p style="margin-top:4px;color:#6B6B6B">Cover photo: {E(credit)}</p>' if credit else ""
-    return (f'<div class="inside"><h2>Inside this pack</h2><p>{E(pack["sub"])}. Answers are at the back, four to a page.</p>'
+    return (f'<div class="inside"><h2>Inside this pack</h2><p>{E(pack["sub"])}. Answers are at the back, four to a page. Tap a puzzle name to jump to it.</p>'
             f'<div class="toc">{cols}</div>'
-            f'<div class="fine"><div><h3>Printing</h3><p>Print at 100% on US Letter paper. On A4, choose "Fit to page". Black and white works fine.</p>'
-            f'<h3>You may</h3><p>Print as many copies as you need for your own home or your own classroom, this year and every year.</p></div>'
-            f'<div><h3>Please don\'t</h3><p>Share, upload, sell or give away the PDF file itself. Thank you for supporting a small puzzle maker.</p>'
+            f'<div class="fine"><div><h3>Printing</h3><p>Print at 100% on US Letter paper. On A4, choose "Fit to page". Black and white works fine. The answer boxes print empty.</p>'
+            f'<h3>Solving on a phone, tablet or computer</h3><p>Open the PDF in a reader that fills in forms: Adobe Acrobat Reader (free), Apple Books or Files, Xodo, Microsoft Edge or Chrome. '
+            f'Tap a box to type an answer, tick off words as you find them, and use your reader\'s highlighter to mark words in the grid. '
+            f'"See the answer" at the bottom of each puzzle jumps to its answer, and "Back to puzzle" brings you back.</p></div><div>'
+            f'<h3>You may</h3><p>Print as many copies as you need for your own home or your own classroom, this year and every year.</p>'
+            f'<h3>Please don\'t</h3><p>Share, upload, sell or give away the PDF file itself. Thank you for supporting a small puzzle maker.</p>'
             f'<h3>More puzzles</h3><p>New free puzzles every day at <b>bgameworld.com</b>.</p>{credit_line}</div></div></div>')
 
 def divider(level, first, last):
@@ -375,16 +389,46 @@ def build_pack(pack, out_dir, browser):
         body += divider(level, i + 1, i + count) + "".join(data["fronts"][i:i + count]); i += count
     keys = ""
     for j in range(0, len(data["backs"]), 4):
-        keys += '<div class="keys">' + "".join(f'<div class="kc">{h}</div>' for h in data["backs"][j:j + 4]) + "</div>"
+        keys += '<div class="keys">' + "".join(f'<div class="kc" id="a{j + k + 1}"><a class="back" href="#p{j + k + 1}">Back to puzzle {j + k + 1}</a>{h}</div>' for k, h in enumerate(data["backs"][j:j + 4])) + "</div>"
     doc = (f'<!doctype html><html><head><meta charset="utf-8"><style>{pr.SHEET_CSS}{SHEET_EXTRA}{PACK_CSS}</style></head><body>'
            f'{cover(pack)}{inside(pack, items)}{body}'
            f'<div class="divider" style="--lv:#121212"><span class="lv">Answers</span><h2>{E(pack["title"])}</h2><p>Every answer, four to a page, in puzzle order.</p></div>{keys}</body></html>')
     tmp = pathlib.Path(tempfile.mkdtemp()) / "pack.html"; tmp.write_text(doc)
-    page = browser.new_page(); page.goto(f"file://{tmp}"); page.wait_for_timeout(600)
+    page = browser.new_page(viewport=dict(width=816, height=1056)); page.emulate_media(media="print")
+    page.goto(f"file://{tmp}"); page.evaluate("document.fonts.ready.then(() => 1)"); page.wait_for_timeout(600)
     pdf = out_dir / f'BGameWorld-{pack["slug"]}.pdf'
+    wide = page.evaluate("document.documentElement.scrollWidth")
+    assert wide <= 816, f"something is {wide}px wide; Chromium would shrink every page to fit"
+    boxes = page.evaluate("""() => [...document.querySelectorAll('[data-f]')].map(e => { const r = e.getBoundingClientRect();
+        return [e.dataset.f, +(e.dataset.max || 0), r.left + scrollX, r.top + scrollY, r.width, r.height]; })""")
     page.pdf(path=str(pdf), width="8.5in", height="11in", print_background=True, margin=dict(top="0", right="0", bottom="0", left="0"))
     page.close()
+    add_fields(pdf, boxes)
     return pdf, items
+
+def add_fields(pdf, boxes):
+    """Turn the marked boxes into form fields. Every page is exactly 8.5 x 11 in (816 x 1056 CSS px)."""
+    import fitz
+    doc = fitz.open(pdf); PX = 0.75; n = 0
+    for kind, mx, x, y, w, h in boxes:
+        pg = int(y // 1056); y -= pg * 1056; page = doc[pg]
+        r = fitz.Rect(x * PX, y * PX, (x + w) * PX, (y + h) * PX)
+        wd = fitz.Widget(); n += 1; wd.field_name = f"f{n}"; wd.border_width = 0
+        wd.border_color = None; wd.fill_color = None
+        if kind == "cb":
+            wd.field_type = fitz.PDF_WIDGET_TYPE_CHECKBOX; wd.rect = r + (-1, -1, 1, 1)
+            wd.text_color = (0.78, 0.06, 0.18)
+        else:
+            wd.field_type = fitz.PDF_WIDGET_TYPE_TEXT; wd.text_font = "Helv"; wd.text_color = (0.07, 0.07, 0.07)
+            wd.text_maxlen = mx
+            if kind == "comb":
+                wd.rect = r; wd.field_flags = fitz.PDF_TX_FIELD_IS_COMB; wd.text_fontsize = 15
+            else:
+                wd.rect = r + (2, 0, 0, 0); wd.text_fontsize = 15
+        page.add_widget(wd)
+    doc.save(str(pdf) + ".tmp", garbage=3, deflate=True); doc.close()
+    pathlib.Path(str(pdf) + ".tmp").replace(pdf)
+    return n
 
 def main(out):
     out = pathlib.Path(out); out.mkdir(parents=True, exist_ok=True)

@@ -410,6 +410,21 @@ body{background:radial-gradient(1000px 600px at 10% 30%,rgba(225,29,72,.10),tran
 .xm-card small{text-align:left;line-height:1.35}
 .pcard .badge{background:var(--xm-grad)!important;color:#fff!important}
 
+/* shop row and hero links */
+.xm-ctas{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:18px 0 0}
+.xm-cta{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:999px;background:rgba(11,22,48,.6);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.55);color:#fff;font-weight:700;font-size:15px;text-decoration:none;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.xm-cta:hover{background:rgba(11,22,48,.85)}
+.xm-cta.gift{background:#E11D48;box-shadow:none}
+.xm-cta.gift:hover{background:#be123c}
+.xm-shoptab{color:#FDE68A!important;font-weight:700}
+.lx-nav .tabs{min-width:0;flex:1 1 auto}.chal,.me{flex:none;white-space:nowrap}
+@media (max-width:1360px){.tabs a,.tabs button{padding:8px 12px}.tabs a[href="/tips/"]{display:none}}
+.xm-shop .ph img{object-position:top}
+.xm-shop .row-head{align-items:flex-end}
+.xm-shopall{flex:none;display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:999px;background:var(--xm-grad);color:#fff;font-weight:700;font-size:14.5px;text-decoration:none}
+.xm-shop .rail{grid-auto-columns:clamp(150px,15vw,190px)}
+.xm-shop .price{position:absolute;left:8px;top:8px;padding:3px 9px;border-radius:999px;background:#FCD34D;color:#1b1203;font-size:12.5px;font-weight:800}
+@media (max-width:560px){.xm-shop .row-head{flex-wrap:wrap;gap:10px}}
 /* snow */
 #xmSnow{position:fixed;inset:0;z-index:70;pointer-events:none;width:100%;height:100%}
 .xm-credit{margin:0;padding:0 var(--gx) 18px;font-size:12px;color:var(--ink-3);text-align:center}
@@ -446,6 +461,7 @@ body{background:radial-gradient(1000px 600px at 10% 30%,rgba(225,29,72,.10),tran
       <button type="submit">Search</button>
       <ul class="results" id="xmResults" hidden></ul>
     </form>
+    <p class="xm-ctas"><a class="xm-cta" href="#games">Play free games</a><a class="xm-cta gift" href="/shop/">&#127873; Christmas puzzle packs</a></p>
   </div>
 </section>
 
@@ -470,6 +486,7 @@ body{background:radial-gradient(1000px 600px at 10% 30%,rgba(225,29,72,.10),tran
         <button type="button" data-cat="Word">Word</button>
         <button type="button" data-cat="Logic">Logic</button>
         <button type="button" data-cat="Trivia">Trivia</button>
+        <a href="/shop/" class="xm-shoptab">&#127873; Shop</a>
         <a href="/games/">Guides</a>
         <a href="/tips/">Tips</a>
         <a href="/question/">Daily question</a>
@@ -514,6 +531,14 @@ body{background:radial-gradient(1000px 600px at 10% 30%,rgba(225,29,72,.10),tran
         <div class="rail-ctl"><button type="button" data-rail="peekRow" data-dir="-1" aria-label="Scroll left"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button type="button" data-rail="peekRow" data-dir="1" aria-label="Scroll right"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div>
       </div>
       <ul class="rail" id="peekRow"></ul>
+    </section>
+
+    <section class="xm-shop" id="shop" aria-labelledby="shopTitle">
+      <div class="row-head">
+        <div><h2 id="shopTitle">Christmas puzzle shop</h2><p>150-puzzle packs to print at home or solve on your phone: word searches, scrambles and word ladders, with answer keys.</p></div>
+        <a class="xm-shopall" href="/shop/">Visit the shop</a>
+      </div>
+      <ul class="rail" id="shopRow"></ul>
     </section>
 
     <!-- Ad slot — sits below the game rows, never above them.
@@ -632,6 +657,7 @@ body{background:radial-gradient(1000px 600px at 10% 30%,rgba(225,29,72,.10),tran
       <h3>BGameWorld</h3>
       <ul>
         <li><a href="#games">All games</a></li>
+        <li><a href="/shop/">Christmas puzzle shop</a></li>
         <li><a href="/question/">Today's question</a></li>
         <li><a href="/games/">Game guides</a></li>
         <li><a href="/tips/">Puzzle tips</a></li>
@@ -809,6 +835,17 @@ $("gamesCount").textContent = `${GAMES.length} games, all free, new puzzles ever
 $("peekRow").innerHTML = GAMES.map(g => `<li><a class="gcard" href="/games/${g.guide}/">
   <span class="shot"><img src="${banner(g)}" alt="" width="1600" height="700" loading="lazy"></span>
   <b>How to play ${g.name}</b><small>${g.cat} &middot; rules and tips</small></a></li>`).join("");
+/* Christmas shop row: the packs on /shop/ (keep in step with shop/index.html) */
+const SHOP = [
+  { slug: "christmas-word-search-book", name: "Christmas Word Search Book", line: "150 word searches, easy to hard", price: 12 },
+  { slug: "christmas-puzzle-pack", name: "Christmas Puzzle Pack", line: "Searches, scrambles and ladders", price: 9 },
+  { slug: "large-print-christmas-word-search", name: "Large Print Word Search", line: "150 puzzles in big, clear letters", price: 9 },
+  { slug: "kids-christmas-activity-pack", name: "Kids Christmas Activity Pack", line: "150 puzzles for ages 6 to 10", price: 7 },
+  { slug: "christmas-word-ladders", name: "Christmas Word Ladders", line: "900 ladders on 150 pages", price: 6 }
+];
+$("shopRow").innerHTML = SHOP.map(p => `<li><a class="pcard xm-card" href="/shop/#packs">
+  <span class="poster"><span class="ph"><img src="/shop/img/${p.slug}-cover.jpg" alt="" width="480" height="621" loading="lazy"><span class="price">$${p.price}</span><span class="xm-tags"><i>PDF</i></span></span></span>
+  <b>${p.name}</b><small>${p.line}</small></a></li>`).join("");
 $("footGames").innerHTML = GAMES.map(g => `<li><a href="${g.url}">${g.name}</a></li>`).join("");
 
 
