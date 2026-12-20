@@ -1,0 +1,45 @@
+/* BGameWorld Christmas pictures from Unsplash, shared by the Jigsaw and the Slider.
+
+   Every picture is free under the Unsplash License, hot-linked from Unsplash's
+   own image server (images.unsplash.com, which allows canvas use), and the
+   photographer is credited wherever it's shown. To add one: find it on
+   unsplash.com, record a download through the Unsplash API, and add a row.
+
+   kind: "real" for a real photo, "toon" for a cartoon look (toys, figurines,
+   3D renders and illustrations). The list alternates so days alternate too. */
+(function () {
+  "use strict";
+  var P = [
+    ["red-fox", "Fox in the Snow", "real", "photo-1753638182474-37a3af427e58", "Cody Boileau", "cboileau"],
+    ["snowman-presents", "Snowman and Presents", "toon", "photo-1703977787647-9146ddb11b0f", "Zanxinz Z", "zanxinz"],
+    ["santa-pup", "Santa Pup", "real", "photo-1671656589045-98e33c916f6c", "Natalia Makarenko", "nataliegraphy"],
+    ["bauble-tree", "Bauble Tree", "toon", "vector-1768096901127-7537178eef07", "Carlos Cano", "carloskno"],
+    ["snowy-house", "Lights in the Snow", "real", "photo-1638866109757-9cf3af612f57", "Ivan Stepanov", "evil_bumblebee"],
+    ["nutcrackers", "The Nutcrackers", "toon", "photo-1769776924401-42ca5db220b6", "Haberdoedas", "haberdoedas"],
+    ["cocoa-cookies", "Cocoa and Cookies", "real", "photo-1766240571732-5f5710269de6", "Stacy", "stacysuxx"],
+    ["toy-cabin", "Little Snow Cabin", "toon", "photo-1668145898978-1f0cc14eb5d0", "Peter bo", "peterbo"],
+    ["reindeer", "Reindeer", "real", "photo-1771596056480-98b4b45d05cd", "Wolfgang Hasselmann", "wolfgang_hasselmann"],
+    ["party-ducks", "Party Ducks", "toon", "photo-1780424589155-e086c93d1461", "İlke Yazgan", "ilkeyazgan"],
+    ["santa-ornament", "Santa in the Tree", "real", "photo-1670457607394-7b1fa3596187", "Daniel Shapiro", "dshap"],
+    ["pink-pine", "Pine and Star", "toon", "vector-1768096901148-e18b84206d84", "Carlos Cano", "carloskno"],
+    ["pug", "Pug and Lights", "real", "photo-1762444249691-e3a19f7e01b5", "Jackie Best", "bugsandslugs"]
+  ].map(function (r) {
+    return { slug: r[0], name: r[1], kind: r[2], path: r[3], by: r[4], user: r[5] };
+  });
+  var UTM = "?utm_source=bgameworld&utm_medium=referral";
+  function src(p, w, h, q) {
+    return "https://images.unsplash.com/" + p.path + "?auto=format&fit=crop&crop=entropy&w=" + w + "&h=" + h + "&q=" + (q || 75);
+  }
+  function credit(p) { // safe HTML: names come from the list above
+    return 'Photo: <a href="https://unsplash.com/@' + p.user + UTM + '" target="_blank" rel="noopener">' + p.by +
+      '</a> on <a href="https://unsplash.com/' + UTM + '" target="_blank" rel="noopener">Unsplash</a>';
+  }
+  // The same picture for everyone on a given day; offset lets each game start elsewhere in the list.
+  var START = Date.UTC(2026, 11, 20);
+  function today(offset) {
+    var d = new Date(), t = Date.UTC(d.getFullYear(), d.getMonth(), d.getDate());
+    var i = (Math.floor((t - START) / 864e5) + (offset || 0)) % P.length;
+    return P[(i + P.length) % P.length];
+  }
+  window.BGW_PICTURES = { list: P, src: src, credit: credit, today: today };
+})();

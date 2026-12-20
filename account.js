@@ -38,6 +38,7 @@
     ["mergezy", "Mergezy", "https://bgameworld.com/play/mergezy/", "mergezy", "Join three to merge them up."],
     ["timeguess", "When & Where", "https://bgameworld.com/play/when-and-where/", "when-and-where", "Date and place a real photo."],
     ["jigsaw", "Christmas Jigsaw", "https://bgameworld.com/play/jigsaw/", "jigsaw", "A new Christmas jigsaw every day."],
+    ["slider", "Christmas Slider", "https://bgameworld.com/play/slider/", "slider", "Slide the tiles to rebuild the picture."],
   ].map(function (g) { return { art: g[0], name: g[1], url: g[2], guide: g[3], line: g[4] }; });
   // The game this page is: bgameworld.com/play/<game>/ (or, until it redirects, its old address <game>.bgameworld.com).
   var current = GAMES.filter(function (g) {
@@ -466,7 +467,7 @@
   window.addEventListener("bgw:finished", logFinish);
 
   var lastFinish = 0;
-  var MINUTES = { wordezy: 3, wordsearch: 5, scramble: 3, ladder: 2, warmezy: 4, letterezy: 4, lingoezy: 2, sortezy: 3, linkezy: 2, mergezy: 5, timeguess: 3, jigsaw: 6 };
+  var MINUTES = { wordezy: 3, wordsearch: 5, scramble: 3, ladder: 2, warmezy: 4, letterezy: 4, lingoezy: 2, sortezy: 3, linkezy: 2, mergezy: 5, timeguess: 3, jigsaw: 6, slider: 4 };
   var NEXT_CSS =
     ".mystats{margin:14px 0 4px}.mystats .nums{display:flex;justify-content:space-around;text-align:center}.mystats .nums b{display:block;font-size:24px;font-weight:800;color:#2c3340}.mystats .nums small{font-size:12px;color:#6a6f7a}" +
     ".mystats .histlink{display:block;margin-top:8px;font-size:14px;font-weight:700;color:#2f7d4f;text-decoration:none}" +

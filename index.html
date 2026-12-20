@@ -58,6 +58,7 @@
     "logo": "https://bgameworld.com/logo.webp"
   },
   "hasPart": [
+    { "@type": "VideoGame", "name": "Christmas Slider", "url": "https://bgameworld.com/play/slider/", "genre": "Puzzle", "isAccessibleForFree": true },
     { "@type": "VideoGame", "name": "Christmas Jigsaw", "url": "https://bgameworld.com/play/jigsaw/", "genre": "Puzzle", "isAccessibleForFree": true },
     { "@type": "VideoGame", "name": "When & Where", "url": "https://bgameworld.com/play/when-and-where/", "genre": "Trivia", "isAccessibleForFree": true },
     { "@type": "VideoGame", "name": "Wordezy", "url": "https://bgameworld.com/play/wordezy/", "genre": ["Puzzle", "Word Game"], "isAccessibleForFree": true },
@@ -455,7 +456,7 @@ body{background:radial-gradient(1000px 600px at 10% 30%,rgba(225,29,72,.10),tran
   <div class="xm-copy">
     <p class="xm-kick"><span aria-hidden="true">&#127876;</span> Merry Christmas from BGameWorld</p>
     <h1 id="xmTitle">Welcome</h1>
-    <p class="xm-sub">The cosy home of free daily puzzles. Eleven games, new every day. Explore now&hellip;</p>
+    <p class="xm-sub">The cosy home of free daily puzzles. Thirteen games, new every day. Explore now&hellip;</p>
     <form class="xm-search" role="search" id="xmForm">
       <label class="sr-only" for="xmQ">Search for a game</label>
       <input id="xmQ" type="search" placeholder="Search for a game&hellip;" autocomplete="off" spellcheck="false" aria-controls="xmResults" aria-expanded="false">
@@ -561,7 +562,7 @@ body{background:radial-gradient(1000px 600px at 10% 30%,rgba(225,29,72,.10),tran
   <section class="faq glass" id="every-game" aria-labelledby="everyTitle">
     <div>
       <h2 id="everyTitle">Every game on BGameWorld</h2>
-      <p class="every-intro">BGameWorld is a small, independent puzzle site with eleven free daily games: seven word games, three logic puzzles and a photo trivia game. Each one has a new puzzle every day at midnight UTC, the same for every player, and a guide with its rules and tips. For strategy, data and short reads, see our <a href="/tips/">puzzle tips</a>.</p>
+      <p class="every-intro">BGameWorld is a small, independent puzzle site with thirteen free daily games: seven word games, five logic puzzles (including a Christmas jigsaw and a sliding picture puzzle) and a photo trivia game. Each one has a new puzzle every day at midnight UTC, the same for every player, and a guide with its rules and tips. For strategy, data and short reads, see our <a href="/tips/">puzzle tips</a>.</p>
       <dl class="faq-list every-list">
         <div class="faq-item">
           <dt><a href="/games/wordezy/">Wordezy</a> <span class="gcat">Word</span></dt>
@@ -604,8 +605,12 @@ body{background:radial-gradient(1000px 600px at 10% 30%,rgba(225,29,72,.10),tran
           <dd>Place the day's tiles and join three of a kind to merge them into bigger numbers, with three tries to top the daily leaderboard. <a href="https://bgameworld.com/play/mergezy/">Play Mergezy</a> &middot; <a href="/games/mergezy/">How to play</a></dd>
         </div>
         <div class="faq-item">
+          <dt><a href="/games/slider/">Christmas Slider</a> <span class="gcat">Logic</span></dt>
+          <dd>A sliding picture puzzle with a new Christmas photo every day. Pick 3×3, 4×4 or 5×5, slide the tiles into the gap and rebuild the picture in as few moves as you can. <a href="https://bgameworld.com/play/slider/">Play Christmas Slider</a> &middot; <a href="/games/slider/">How to play</a></dd>
+        </div>
+        <div class="faq-item">
           <dt><a href="/games/jigsaw/">Christmas Jigsaw</a> <span class="gcat">Logic</span></dt>
-          <dd>A new Christmas picture every day. Pick 24, 48 or 96 pieces, classic or shard cut, and drag the pieces home against the clock, or make a jigsaw from your own photo. <a href="https://bgameworld.com/play/jigsaw/">Play Christmas Jigsaw</a> &middot; <a href="/games/jigsaw/">How to play</a></dd>
+          <dd>A new Christmas picture every day, real photos and cartoon pictures. Pick 24, 48 or 96 pieces, classic or shard cut, and drag the pieces home against the clock, or make a jigsaw from your own photo. <a href="https://bgameworld.com/play/jigsaw/">Play Christmas Jigsaw</a> &middot; <a href="/games/jigsaw/">How to play</a></dd>
         </div>
         <div class="faq-item">
           <dt><a href="/games/when-and-where/">When &amp; Where</a> <span class="gcat">Trivia</span></dt>
@@ -705,8 +710,10 @@ body{background:radial-gradient(1000px 600px at 10% 30%,rgba(225,29,72,.10),tran
    art: the game's id (also used by each game to report its challenge score; don't rename).
    line: the one-line description on its card. cat: Word, Logic or Trivia. color: the game's flat tile colour (ink #121212 sits on it). */
 const GAMES = [
+  { name: "Christmas Slider", line: "Slide the tiles to rebuild the picture.", cat: "Logic", art: "slider", guide: "slider", color: "#F2A7A0", url: "https://bgameworld.com/play/slider/",
+    blurb: "A sliding picture puzzle with a new Christmas photo every day, real or cartoon: pick 3×3, 4×4 or 5×5, slide the tiles into the gap and beat your best time and moves." },
   { name: "Christmas Jigsaw", line: "A new Christmas jigsaw every day.", cat: "Logic", art: "jigsaw", guide: "jigsaw", color: "#8FD19E", url: "https://bgameworld.com/play/jigsaw/",
-    blurb: "A new Christmas picture every day: pick 24, 48 or 96 pieces, classic or shard cut, drag them home and beat your best time. You can also make a jigsaw from your own photo." },
+    blurb: "A new Christmas picture every day, real photos and cartoon pictures: pick 24, 48 or 96 pieces, classic or shard cut, drag them home and beat your best time. You can also make a jigsaw from your own photo." },
   { name: "Wordezy", line: "Guess the daily word in six tries.", cat: "Word", art: "wordezy", guide: "wordezy", color: "#7CC4A4", url: "https://bgameworld.com/play/wordezy/",
     blurb: "Guess the daily word in six tries, warm up first with a free practice round, and race the clock for a spot on the speed leaderboard." },
   { name: "Wordezy Search", line: "Find 24 hidden words on today's board.", cat: "Word", art: "wordsearch", guide: "wordezy-search", color: "#F5C54A", url: "https://bgameworld.com/play/wordezy-search/",

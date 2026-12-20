@@ -13,15 +13,7 @@
   "use strict";
 
   var W = 1500, H = 1000;
-  var PICTURES = [
-    { slug: "snowy-cabin", name: "Snowy Cabin" },
-    { slug: "christmas-village", name: "Christmas Village" },
-    { slug: "bauble-branches", name: "Baubles on the Tree" },
-    { slug: "snowman-day", name: "Snowman Day" },
-    { slug: "gingerbread-house", name: "Gingerbread House" },
-    { slug: "by-the-fireplace", name: "By the Fireplace" }
-  ];
-  var START = Date.UTC(2026, 11, 20); // 20 December 2026 shows PICTURES[0]
+  var PIX = window.BGW_PICTURES, PICTURES = PIX.list; // Unsplash pictures, shared with the Slider (/play/pictures.js)
 
   var $ = function (id) { return document.getElementById(id); };
   var board = $("board"), lockedL = $("locked"), looseL = $("loose"), dragL = $("drag"), trayEl = $("tray");
@@ -30,11 +22,8 @@
   function pad(n) { return (n < 10 ? "0" : "") + n; }
   function now() { var d = new Date(); return d; }
   function dayKey() { var d = now(); return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
-  function todayPicture() {
-    var d = now(), t = Date.UTC(d.getFullYear(), d.getMonth(), d.getDate());
-    var i = Math.floor((t - START) / 864e5) % PICTURES.length;
-    return PICTURES[(i + PICTURES.length) % PICTURES.length];
-  }
+  function todayPicture() { return PIX.today(0); }
+
   function fmt(sec) { sec = Math.max(0, Math.round(sec)); var m = Math.floor(sec / 60); return (m < 10 ? "0" : "") + m + ":" + pad(sec % 60); }
   function store(k, v) {
     try { if (v === undefined) return JSON.parse(localStorage.getItem(k) || "null"); localStorage.setItem(k, JSON.stringify(v)); } catch (e) { return null; }
@@ -342,6 +331,7 @@
     $("sub").textContent = state.custom ? "Your own photo" : state.pic === today
       ? d.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" }) + " · " + name : name;
     $("refname").textContent = name;
+    $("credit").innerHTML = state.custom ? "" : PIX.credit(state.pic);
     $("reflabel").textContent = state.custom ? "YOUR PHOTO" : state.pic === today ? "TODAY'S PICTURE" : "THIS PICTURE";
     var rc = $("refpic").getContext("2d"); rc.drawImage(src, 0, 0, 240, 160);
   }
@@ -360,13 +350,13 @@
 
   PICTURES.forEach(function (pic) {
     var b = document.createElement("button"); b.type = "button"; b.dataset.slug = pic.slug; b.setAttribute("aria-label", pic.name + (pic === today ? ", today's picture" : ""));
-    b.innerHTML = '<img src="pictures/' + pic.slug + '-thumb.jpg" alt="" width="300" height="200" loading="lazy">' + (pic === today ? '<span class="tag">Today</span>' : "");
+    b.innerHTML = '<img src="' + PIX.src(pic, 300, 200, 60) + '" alt="" width="300" height="200" loading="lazy">' + (pic === today ? '<span class="tag">Today</span>' : '<span class="tag kind">' + (pic.kind === "toon" ? "Cartoon" : "Real") + '</span>');
     b.addEventListener("click", function () { if (state.custom || pic !== state.pic) choose(pic); });
     $("pics").appendChild(b);
   });
 
   function loadImage(url) {
-    return new Promise(function (ok, fail) { var im = new Image(); im.onload = function () { ok(im); }; im.onerror = fail; im.src = url; });
+    return new Promise(function (ok, fail) { var im = new Image(); if (/^https:/.test(url)) im.crossOrigin = "anonymous"; im.onload = function () { ok(im); }; im.onerror = fail; im.src = url; });
   }
   function paint(im) { // cover-crop to 3:2
     var r = Math.max(W / im.width, H / im.height), w = im.width * r, h = im.height * r;
@@ -375,7 +365,7 @@
   }
   function choose(pic) {
     save();
-    return loadImage("pictures/" + pic.slug + ".jpg").then(function (im) {
+    return loadImage(PIX.src(pic, 1500, 1000)).then(function (im) {
       state.pic = pic; state.custom = false; paint(im); build();
       if (solved) setTimeout(function () { $("count").textContent = "All " + pieces.length + " placed. Solved in " + fmt(timer.acc); }, 0);
     });

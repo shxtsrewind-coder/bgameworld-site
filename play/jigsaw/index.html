@@ -82,6 +82,8 @@ aside{flex:1 1 320px;display:flex;flex-direction:column;gap:16px;min-width:0}
 .pics button{position:relative;border:2px solid transparent;border-radius:10px;padding:0;background:none;cursor:pointer;overflow:hidden;aspect-ratio:3/2}
 .pics button[aria-pressed="true"]{border-color:var(--gold)}
 .pics img{display:block;width:100%;height:100%;object-fit:cover}
+.credit{font-size:12px;margin-top:4px}.credit a{color:var(--soft)}
+.pics .tag.kind{background:rgba(8,16,41,.75)}
 .pics .tag{position:absolute;left:4px;top:4px;background:var(--red);font-size:11px;font-weight:700;padding:2px 6px;border-radius:999px}
 .upload{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:12px;border:1px dashed #3A4C82;border-radius:12px;padding:12px;font-weight:600;font-size:15px;cursor:pointer;min-height:48px}
 .upload:hover{border-color:var(--gold)}
@@ -174,7 +176,7 @@ footer a{color:var(--soft)}
     </div>
     <div class="card ref">
       <canvas id="refpic" width="240" height="160" aria-hidden="true"></canvas>
-      <div><span class="muted" id="reflabel" style="font-weight:600;font-size:12px;letter-spacing:.5px">TODAY'S PICTURE</span><div id="refname" style="font-weight:700;font-size:17px;margin:2px 0"></div><span class="muted">A new picture every day at midnight</span></div>
+      <div><span class="muted" id="reflabel" style="font-weight:600;font-size:12px;letter-spacing:.5px">TODAY'S PICTURE</span><div id="refname" style="font-weight:700;font-size:17px;margin:2px 0"></div><span class="muted">A new picture every day at midnight</span><div class="muted credit" id="credit"></div></div>
     </div>
     <div class="card">
       <h2>More pictures</h2>
@@ -184,7 +186,7 @@ footer a{color:var(--soft)}
     </div>
   </aside>
 </main>
-<footer><a href="/">More free games</a><a href="/printables/">Free printables</a><a href="/privacy/">Privacy</a></footer>
+<footer><a href="/play/slider/">Christmas Slider</a><a href="/">More free games</a><a href="/printables/">Free printables</a><a href="/privacy/">Privacy</a></footer>
 
 <div id="drag" aria-hidden="true"></div>
 
@@ -201,6 +203,7 @@ footer a{color:var(--soft)}
 
 <script src="/shared-auth.js"></script>
 <script src="/visit.js" defer></script>
+<script src="/play/pictures.js"></script>
 <script src="game.js"></script>
 </body>
 </html>

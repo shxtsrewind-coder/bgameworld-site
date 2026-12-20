@@ -5,8 +5,9 @@ static files from this repo (no Worker of its own).
 
 - `index.html`: page and styles
 - `game.js`: the game (cutting, dragging, snapping, saving)
-- `pictures/`: the daily pictures (1500 x 1000) and thumbnails. To add one, drop
-  `<slug>.jpg` and `<slug>-thumb.jpg` here and add it to `PICTURES` in `game.js`.
+- Pictures: Unsplash photos and illustrations listed in `/play/pictures.js`,
+  shared with the Christmas Slider (`/play/slider/`). They load from
+  images.unsplash.com, cropped to 1500 x 1000, with the photographer credited.
   The list repeats in order, one picture a day, starting 20 December 2026.
 
 The puzzle engine is adapted from

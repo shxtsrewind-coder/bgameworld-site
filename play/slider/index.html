@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Christmas Slider: a free sliding picture puzzle every day | BGameWorld</title>
+<meta name="description" content="A free sliding picture puzzle with a new Christmas photo every day: real photos and cartoon pictures. Pick 3×3, 4×4 or 5×5 and slide the tiles back into place.">
+<link rel="canonical" href="https://bgameworld.com/play/slider/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="BGameWorld">
+<meta property="og:title" content="Christmas Slider: a new sliding picture puzzle every day">
+<meta property="og:description" content="Slide the tiles, rebuild the picture, beat your best time and moves.">
+<meta property="og:url" content="https://bgameworld.com/play/slider/">
+<meta property="og:image" content="https://bgameworld.com/play/slider/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#081029">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://images.unsplash.com">
+<link rel="preload" href="/fonts/zilla-slab-700.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/libre-franklin.woff2" as="font" type="font/woff2" crossorigin>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3551074498139485" crossorigin="anonymous"></script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoGame","name":"Christmas Slider","url":"https://bgameworld.com/play/slider/","description":"A free sliding picture puzzle with a new Christmas photo every day.","genre":"Puzzle","gamePlatform":"Web browser","isAccessibleForFree":true,"publisher":{"@type":"Organization","name":"BGameWorld","url":"https://bgameworld.com/"}}</script>
+<style>
+@font-face{font-family:"Zilla Slab";font-style:normal;font-weight:700;font-display:swap;src:url(/fonts/zilla-slab-700.woff2) format("woff2")}
+@font-face{font-family:"Libre Franklin";font-style:normal;font-weight:100 900;font-display:swap;src:url(/fonts/libre-franklin.woff2) format("woff2")}
+:root{--bg:#0B1534;--deep:#081029;--card:#15224A;--line:#2A3A6B;--muted:#A9B6D6;--soft:#C9D2EA;--gold:#F2C14E;--red:#D62D3B;--felt:#123D2E}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:#fff;font-family:"Libre Franklin",system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+a{color:#FFD86B}
+button{font:inherit;color:inherit}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+#snow{position:fixed;inset:0;pointer-events:none;z-index:0}
+header,main,footer,.about{position:relative;z-index:1}
+header{background:var(--deep);border-bottom:1px solid #1C2A55}
+.bar{max-width:1240px;margin:0 auto;padding:10px 24px;display:flex;align-items:center;gap:12px 16px;flex-wrap:wrap}
+.back{display:flex;align-items:center;gap:6px;color:var(--soft);text-decoration:none;font-weight:600;font-size:15px;padding:10px 0}
+.title{flex:1 1 220px;min-width:0}
+.title h1{margin:0;font:700 26px/1.1 "Zilla Slab",serif}
+.title p{margin:2px 0 0;color:var(--muted);font-size:13px}
+.pill{display:flex;align-items:center;gap:8px;background:var(--card);border-radius:999px;padding:9px 16px;font-weight:700;font-size:18px;font-variant-numeric:tabular-nums}
+.pill small{font-weight:600;font-size:13px;color:var(--muted)}
+.seg{display:flex;border:1px solid var(--gold);border-radius:999px;padding:3px}
+.seg button{border:0;background:transparent;color:var(--gold);border-radius:999px;padding:8px 14px;font-weight:700;font-size:14px;cursor:pointer;min-height:38px}
+.seg button[aria-pressed="true"]{background:var(--gold);color:#1A1208}
+.garland{height:20px;margin-bottom:-10px;position:relative;z-index:2;background-image:radial-gradient(circle at 12px 9px,#FF4D5E 4px,transparent 5px),radial-gradient(circle at 36px 12px,#FFD45C 4px,transparent 5px),radial-gradient(circle at 60px 9px,#4BD68B 4px,transparent 5px),radial-gradient(circle at 84px 12px,#5CB8FF 4px,transparent 5px),radial-gradient(circle at 12px 9px,rgba(255,77,94,.35) 9px,transparent 10px),radial-gradient(circle at 36px 12px,rgba(255,212,92,.35) 9px,transparent 10px),radial-gradient(circle at 60px 9px,rgba(75,214,139,.35) 9px,transparent 10px),radial-gradient(circle at 84px 12px,rgba(92,184,255,.35) 9px,transparent 10px);background-size:96px 20px;background-repeat:repeat-x}
+main{max-width:1240px;margin:0 auto;padding:28px 24px 32px;display:flex;gap:24px;flex-wrap:wrap;align-items:flex-start}
+.table{flex:999 1 560px;min-width:0;border-radius:22px;padding:22px;background-color:var(--felt);background-image:radial-gradient(rgba(255,255,255,.05) 1px,transparent 1.5px);background-size:6px 6px;display:flex;flex-direction:column;align-items:center;gap:16px}
+.board{position:relative;width:100%;max-width:min(620px,calc(100vh - 230px));min-width:240px;aspect-ratio:1;border-radius:10px;background:rgba(0,0,0,.35);box-shadow:0 0 0 3px rgba(255,255,255,.14),0 14px 34px rgba(0,0,0,.45);overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+.tiles{position:absolute;inset:0}
+.tile{position:absolute;left:0;top:0;border:0;padding:0;margin:0;background-color:#1d2a52;background-repeat:no-repeat;cursor:pointer;transition:transform .14s ease-out,box-shadow .3s;box-shadow:inset 0 0 0 1px rgba(255,255,255,.35),inset 0 0 0 2px rgba(0,0,0,.18)}
+.tile:focus-visible{outline:3px solid var(--gold);outline-offset:-3px;z-index:2}
+.tile span{position:absolute;left:6px;top:6px;min-width:24px;height:24px;padding:0 6px;border-radius:999px;background:rgba(8,16,41,.78);color:#fff;font-weight:800;font-size:13px;line-height:24px;text-align:center;opacity:0;transition:opacity .2s}
+.board.nums .tile span{opacity:1}
+.board.nums .tile.home span{background:rgba(31,122,72,.9)}
+.tile.gap{opacity:0;pointer-events:none;transition:opacity .5s .1s}
+.board.solved .tile{box-shadow:none;cursor:default}
+.board.solved .tile.gap{opacity:1}
+.board.solved .tile span{opacity:0}
+.board.instant .tile{transition:none}
+.board .full{position:absolute;inset:0;background-size:cover;opacity:0;transition:opacity .15s;pointer-events:none;z-index:3}
+.board.peek .full{opacity:1}
+.board.loading::after{content:"Loading picture…";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(8,16,41,.6);font-weight:700;z-index:4}
+.progress{width:100%;max-width:min(620px,calc(100vh - 230px));min-width:240px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.progress b{font-size:15px}
+.meter{flex:1 1 140px;height:10px;border-radius:999px;background:rgba(255,255,255,.15);overflow:hidden}
+.meter i{display:block;height:100%;width:0;background:var(--gold);border-radius:999px;transition:width .3s}
+.tools{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.ghost-btn{display:flex;align-items:center;gap:8px;border:1px solid #3A4C82;background:rgba(8,16,41,.35);border-radius:999px;padding:9px 15px;font-weight:600;font-size:14px;cursor:pointer;min-height:44px;user-select:none;-webkit-user-select:none;touch-action:none}
+.ghost-btn[aria-pressed="true"]{border-color:var(--gold);color:var(--gold)}
+aside{flex:1 1 320px;display:flex;flex-direction:column;gap:16px;min-width:0}
+.card{background:var(--card);border-radius:18px;padding:18px}
+.card h2{margin:0;font:700 22px "Zilla Slab",serif}
+.muted{color:var(--muted);font-size:14px;line-height:1.45}
+.ref{display:flex;gap:14px;align-items:center}
+.ref img{width:96px;height:96px;border-radius:12px;flex:0 0 auto;object-fit:cover;background:#000}
+.credit{font-size:12px;margin-top:4px}.credit a{color:var(--soft)}
+.kindtag{display:inline-block;margin-left:6px;font-size:11px;font-weight:700;padding:2px 7px;border-radius:999px;background:#2A3A6B;color:var(--soft);vertical-align:2px}
+.pics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:12px}
+.pics button{position:relative;border:2px solid transparent;border-radius:10px;padding:0;background:none;cursor:pointer;overflow:hidden;aspect-ratio:1}
+.pics button[aria-pressed="true"]{border-color:var(--gold)}
+.pics img{display:block;width:100%;height:100%;object-fit:cover}
+.pics .tag{position:absolute;left:3px;top:3px;background:var(--red);font-size:10px;font-weight:700;padding:2px 6px;border-radius:999px}
+.pics .tag.kind{background:rgba(8,16,41,.75)}
+.upload{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:12px;border:1px dashed #3A4C82;border-radius:12px;padding:12px;font-weight:600;font-size:15px;cursor:pointer;min-height:48px}
+.upload:hover{border-color:var(--gold)}
+.about{max-width:1240px;margin:0 auto;padding:8px 24px 32px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px}
+.about h2{margin:0 0 8px;font:700 22px "Zilla Slab",serif}
+.about h3{margin:14px 0 4px;font-size:16px}
+.about p,.about li{color:var(--soft);font-size:15px;line-height:1.55}
+.about ol,.about ul{padding-left:20px;margin:8px 0}
+dialog{border:2px solid var(--gold);border-radius:20px;background:var(--bg);color:#fff;padding:28px 30px;max-width:440px;width:calc(100% - 32px);text-align:center}
+dialog::backdrop{background:rgba(8,16,41,.6)}
+dialog h2{margin:0 0 8px;font:700 36px/1.05 "Zilla Slab",serif}
+dialog p{margin:6px 0;color:#D5DCEE;font-size:16px}
+.stats{display:flex;justify-content:center;gap:26px;margin:16px 0 4px}
+.stats b{display:block;font-size:26px}
+.stats small{color:var(--muted);font-size:13px}
+.acts{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:16px}
+.btn{border:0;border-radius:999px;padding:12px 20px;font-weight:700;font-size:16px;cursor:pointer;text-decoration:none;min-height:46px;display:inline-flex;align-items:center}
+.btn.gold{background:var(--gold);color:#1A1208}
+.btn.line{border:1px solid #3A4C82;background:transparent;color:#fff}
+footer{max-width:1240px;margin:0 auto;padding:0 24px 32px;color:var(--muted);font-size:13px;display:flex;gap:16px;flex-wrap:wrap}
+footer a{color:var(--soft)}
+@media (max-width:720px){
+  .bar{padding:6px 12px;gap:8px 10px}
+  .back span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  .back{padding:10px 4px}
+  .title{flex:1 1 150px}.title h1{font-size:21px}.title p{font-size:12px}
+  .pill{padding:6px 11px;font-size:15px}
+  .seg button{padding:6px 12px;font-size:13px;min-height:36px}
+  main{padding:14px 8px 20px;gap:12px}
+  .table{padding:10px;border-radius:14px;gap:10px}
+  .board,.progress{max-width:100%}
+  .about{padding:4px 8px 24px}
+}
+@media (prefers-reduced-motion:reduce){.tile,.meter i,.tile.gap{transition:none}#snow{display:none}}
+</style>
+</head>
+<body>
+<canvas id="snow" aria-hidden="true"></canvas>
+<header>
+  <div class="bar">
+    <a class="back" href="/" aria-label="BGameWorld home"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg><span>BGameWorld</span></a>
+    <div class="title"><h1>Christmas Slider</h1><p id="sub">Today's picture</p></div>
+    <div class="pill" role="timer" aria-label="Time"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#F2C14E" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg><span id="time">0:00</span></div>
+    <div class="pill" aria-live="off"><span id="moves">0</span><small>moves</small></div>
+    <div class="seg" role="group" aria-label="Grid size" id="sizes">
+      <button type="button" data-size="3" aria-pressed="false">3×3</button>
+      <button type="button" data-size="4" aria-pressed="true">4×4</button>
+      <button type="button" data-size="5" aria-pressed="false">5×5</button>
+    </div>
+  </div>
+  <div class="garland" aria-hidden="true"></div>
+</header>
+
+<main>
+  <section class="table" aria-label="Puzzle">
+    <div class="board loading" id="board">
+      <div class="tiles" id="tiles"></div>
+      <div class="full" id="full" aria-hidden="true"></div>
+    </div>
+    <div class="progress">
+      <b id="count" aria-live="polite">Loading…</b>
+      <span class="meter" aria-hidden="true"><i id="meter"></i></span>
+    </div>
+    <div class="tools">
+      <button type="button" class="ghost-btn" id="peek" aria-pressed="false"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span>Hold to peek</span></button>
+      <button type="button" class="ghost-btn" id="nums" aria-pressed="false"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9h16M4 15h16M10 3L8 21M16 3l-2 18"/></svg><span>Numbers</span></button>
+      <button type="button" class="ghost-btn" id="restart"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg><span>Start over</span></button>
+    </div>
+  </section>
+
+  <aside>
+    <div class="card ref">
+      <img id="refpic" alt="" width="96" height="96">
+      <div><span class="muted" id="reflabel" style="font-weight:600;font-size:12px;letter-spacing:.5px">TODAY'S PICTURE</span>
+        <div style="font-weight:700;font-size:17px;margin:2px 0"><span id="refname"></span><span class="kindtag" id="refkind"></span></div>
+        <span class="muted">A new picture and shuffle every day at midnight</span>
+        <div class="muted credit" id="credit"></div></div>
+    </div>
+    <div class="card">
+      <h2>More pictures</h2>
+      <p class="muted" style="margin:4px 0 0">Real photos and cartoon pictures, all from Unsplash.</p>
+      <div class="pics" id="pics"></div>
+      <label class="upload"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#F2C14E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 8"/></svg>Make a slider from your photo<input type="file" accept="image/*" id="photo" class="sr"></label>
+      <p class="muted" style="margin:8px 0 0;font-size:13px">Your photo stays on your device. It is never uploaded.</p>
+    </div>
+    <div class="card">
+      <h2>Also try</h2>
+      <p class="muted" style="margin:6px 0 0">Same pictures, different puzzle: <a href="/play/jigsaw/">Christmas Jigsaw</a>. Or pick from <a href="/">all our free games</a>.</p>
+    </div>
+  </aside>
+</main>
+
+<section class="about" aria-label="About Christmas Slider">
+  <div class="card">
+    <h2>How to play</h2>
+    <ol>
+      <li>Pick a size: 3×3 is quick, 4×4 is the classic, 5×5 is a real workout.</li>
+      <li>Tap any tile in the same row or column as the empty space. It slides into the gap, pushing the tiles between along with it.</li>
+      <li>You can also swipe on the board or use the arrow keys.</li>
+      <li>Rebuild the picture. When the last tile is home, the missing corner appears and your time and moves are saved.</li>
+    </ol>
+  </div>
+  <div class="card">
+    <h2>Tips</h2>
+    <ul>
+      <li>Solve the top row first, then the left column. What's left is a smaller puzzle of the same kind.</li>
+      <li>Place the last two tiles of a row together: park one, bring the other beside it, then turn them in.</li>
+      <li>Hold <b>Hold to peek</b> to see the whole picture, and turn on <b>Numbers</b> when two tiles look alike (snow and sky can be tricky).</li>
+    </ul>
+  </div>
+  <div class="card">
+    <h2>Questions</h2>
+    <h3>Is every puzzle solvable?</h3>
+    <p>Yes. The tiles are shuffled by sliding them, starting from the finished picture, so there is always a way back.</p>
+    <h3>Does everyone get the same puzzle?</h3>
+    <p>Yes. Each day has one picture and one shuffle per size, the same for everyone, so you can compare times and moves with friends.</p>
+    <h3>Where do the pictures come from?</h3>
+    <p>They are free photos and illustrations from <a href="https://unsplash.com/?utm_source=bgameworld&amp;utm_medium=referral" target="_blank" rel="noopener">Unsplash</a>, and each one credits its photographer or artist.</p>
+  </div>
+</section>
+<footer><a href="/">More free games</a><a href="/games/slider/">How to play</a><a href="/shop/">Puzzle books</a><a href="/privacy/">Privacy</a></footer>
+
+<dialog id="done" aria-labelledby="done-h">
+  <h2 id="done-h">Merry Christmas!</h2>
+  <p id="done-p">You put today's picture back together.</p>
+  <div class="stats"><div><b id="done-time">0:00</b><small>Your time</small></div><div><b id="done-moves">0</b><small>Moves</small></div><div><b id="done-best">0:00</b><small>Best time</small></div></div>
+  <div class="acts">
+    <button type="button" class="btn gold" id="share">Share my time</button>
+    <button type="button" class="btn line" id="again">Next picture</button>
+  </div>
+  <p class="muted" style="margin-top:14px">A new picture arrives at midnight.</p>
+</dialog>
+
+<script src="/shared-auth.js"></script>
+<script src="/visit.js" defer></script>
+<script src="/play/pictures.js"></script>
+<script src="game.js"></script>
+<script>
+// Peek overlay uses the same picture as the tiles; gentle snow like the rest of the site.
+(function () {
+  var full = document.getElementById("full"), tiles = document.getElementById("tiles");
+  new MutationObserver(function () { var t = tiles.firstElementChild; if (t) full.style.backgroundImage = t.style.backgroundImage; }).observe(tiles, { subtree: true, attributes: true, attributeFilter: ["style"] });
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  var c = document.getElementById("snow"), x = c.getContext("2d"), flakes = [], w, h;
+  function size() { w = c.width = innerWidth; h = c.height = innerHeight; }
+  size(); addEventListener("resize", size);
+  for (var i = 0; i < 70; i++) flakes.push({ x: Math.random() * w, y: Math.random() * h, r: 1 + Math.random() * 2.2, s: .3 + Math.random() * .8, d: Math.random() * 6 });
+  (function draw() {
+    x.clearRect(0, 0, w, h); x.fillStyle = "rgba(255,255,255,.75)";
+    flakes.forEach(function (f) { f.y += f.s; f.d += .01; f.x += Math.sin(f.d) * .3; if (f.y > h) { f.y = -4; f.x = Math.random() * w; } x.beginPath(); x.arc(f.x, f.y, f.r, 0, 6.3); x.fill(); });
+    requestAnimationFrame(draw);
+  })();
+})();
+</script>
+</body>
+</html>
