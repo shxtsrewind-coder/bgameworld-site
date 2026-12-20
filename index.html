@@ -304,7 +304,7 @@ img{max-width:100%;height:auto;display:block}
 
 footer{margin-top:20px;border-top:1px solid var(--line);background:rgba(10,5,18,.4)}
 .foot{display:grid;grid-template-columns:1.2fr 1.6fr 1fr;gap:28px;max-width:1520px;margin:0 auto;padding:36px var(--gx) 20px}
-.foot .logo{width:180px;border-radius:12px;background:#fff;padding:8px}
+.foot-brand{color:#fff}.foot-brand b{display:inline!important}.foot-tag{margin:12px 0 0;max-width:30ch;color:var(--muted,#9aa6c4);font-size:14px;line-height:1.5}
 .foot h3{margin:0 0 12px;font-size:14px;font-weight:700;color:var(--ink)}
 .foot ul{list-style:none;margin:0;padding:0;display:grid;gap:8px;font-size:14px;color:var(--ink-2)}
 .foot a{text-decoration:none}.foot a:hover{color:#fff;text-decoration:underline}
@@ -381,7 +381,7 @@ body{background:radial-gradient(1000px 600px at 10% 30%,rgba(225,29,72,.10),tran
 .xm-hero::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(11,22,48,.35),rgba(11,22,48,.55) 55%,#0b1630 100%),radial-gradient(70% 60% at 50% 45%,rgba(11,22,48,.15),rgba(11,22,48,.55))}
 .xm-copy{width:min(820px,100%)}
 .xm-kick{display:inline-flex;gap:8px;align-items:center;margin:0 0 6px;padding:6px 14px;border-radius:999px;background:rgba(225,29,72,.85);color:#fff;font-size:13px;font-weight:700;letter-spacing:.03em}
-.xm-hero h1{font:700 clamp(54px,9vw,104px)/1 var(--slab);letter-spacing:-.02em;color:#fff;text-shadow:0 6px 40px rgba(0,0,0,.55)}
+.xm-hero h1{font:700 clamp(40px,6.4vw,84px)/1.02 var(--slab);letter-spacing:-.02em;color:#fff;text-shadow:0 6px 40px rgba(0,0,0,.55)}
 .xm-sub{margin:8px auto 26px;max-width:46ch;font-size:clamp(16px,1.8vw,20px);font-weight:600;color:#fff;text-shadow:0 2px 14px rgba(0,0,0,.6)}
 .xm-search{position:relative;display:flex;margin:0 auto;max-width:760px;border-radius:999px;background:#fff;box-shadow:0 20px 50px -20px rgba(0,0,0,.8)}
 .xm-search input{flex:1;min-width:0;height:54px;padding:0 22px;border:0;border-radius:999px 0 0 999px;background:transparent;color:#121212;font-size:16px;outline:none}
@@ -416,8 +416,9 @@ body{background:radial-gradient(1000px 600px at 10% 30%,rgba(225,29,72,.10),tran
 .xm-ctas{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:18px 0 0}
 .xm-cta{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:999px;background:rgba(11,22,48,.6);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.55);color:#fff;font-weight:700;font-size:15px;text-decoration:none;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 .xm-cta:hover{background:rgba(11,22,48,.85)}
-.xm-cta.gift{background:#E11D48;box-shadow:none}
-.xm-cta.gift:hover{background:#be123c}
+.xm-cta.main{background:var(--xm-grad);box-shadow:none;padding:0 26px}
+.xm-cta.main:hover{filter:brightness(1.08);background:var(--xm-grad)}
+@media (max-width:560px){.xm-hero{min-height:0;padding:36px var(--gx) 40px}.xm-sub{margin-bottom:18px}.xm-ctas{gap:8px}.xm-cta{min-height:42px;padding:0 14px;font-size:14px}.xm-cta.main{flex-basis:100%;justify-content:center}}
 .xm-shoptab{color:#FDE68A!important;font-weight:700}
 .lx-nav .tabs{min-width:0;flex:1 1 auto}.chal,.me{flex:none;white-space:nowrap}
 @media (max-width:1360px){.tabs a,.tabs button{padding:8px 12px}.tabs a[href="/tips/"]{display:none}}
@@ -455,15 +456,15 @@ body{background:radial-gradient(1000px 600px at 10% 30%,rgba(225,29,72,.10),tran
   <img class="xm-bg" src="https://images.unsplash.com/photo-1763463607941-b76605cb8576?auto=format&fit=crop&w=1800&h=900&q=70" alt="" width="1800" height="900" fetchpriority="high">
   <div class="xm-copy">
     <p class="xm-kick"><span aria-hidden="true">&#127876;</span> Merry Christmas from BGameWorld</p>
-    <h1 id="xmTitle">Welcome</h1>
-    <p class="xm-sub">The cosy home of free daily puzzles. Thirteen games, new every day. Explore now&hellip;</p>
+    <h1 id="xmTitle">Free puzzles, new every day</h1>
+    <p class="xm-sub">Thirteen word, logic and picture games. A fresh puzzle in each one at midnight, nothing to download and no sign-up.</p>
     <form class="xm-search" role="search" id="xmForm">
       <label class="sr-only" for="xmQ">Search for a game</label>
       <input id="xmQ" type="search" placeholder="Search for a game&hellip;" autocomplete="off" spellcheck="false" aria-controls="xmResults" aria-expanded="false">
       <button type="submit">Search</button>
       <ul class="results" id="xmResults" hidden></ul>
     </form>
-    <p class="xm-ctas"><a class="xm-cta" href="#games">Play free games</a><a class="xm-cta gift" href="/shop/">&#127873; Christmas puzzle packs</a><a class="xm-cta" href="/play/make/">&#10024; Make your own puzzle or quiz</a></p>
+    <p class="xm-ctas"><a class="xm-cta main" href="#games">Play today&rsquo;s puzzles</a><a class="xm-cta" href="/play/make/">Make your own puzzle</a><a class="xm-cta" href="/shop/">Christmas puzzle packs</a></p>
   </div>
 </section>
 
@@ -499,6 +500,17 @@ body{background:radial-gradient(1000px 600px at 10% 30%,rgba(225,29,72,.10),tran
       </div>
     </div>
 
+    <section class="games" id="games" aria-labelledby="gamesTitle">
+      <div class="row-head">
+        <div><h2 id="gamesTitle">All games</h2><p id="gamesCount"></p></div>
+        <div class="rail-ctl"><button type="button" data-rail="grid" data-dir="-1" aria-label="Scroll left"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button type="button" data-rail="grid" data-dir="1" aria-label="Scroll right"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div>
+      </div>
+      <div class="chips" id="catChips" role="group" aria-label="Filter by category" style="margin-bottom:14px">
+        <button type="button" data-cat="" aria-pressed="true">All</button><button type="button" data-cat="Word" aria-pressed="false">Word</button><button type="button" data-cat="Logic" aria-pressed="false">Logic</button><button type="button" data-cat="Trivia" aria-pressed="false">Trivia</button>
+      </div>
+      <ul class="rail" id="grid"></ul>
+    </section>
+
     <section class="seven glass glow" id="challenge" aria-labelledby="sevenTitle">
       <div>
         <p class="kicker"><span class="spark" aria-hidden="true">&#10022;</span> Members only &middot; daily</p>
@@ -514,17 +526,12 @@ body{background:radial-gradient(1000px 600px at 10% 30%,rgba(225,29,72,.10),tran
       </div>
     </section>
 
-
-
-    <section class="games" id="games" aria-labelledby="gamesTitle">
+    <section class="xm-shop" id="shop" aria-labelledby="shopTitle">
       <div class="row-head">
-        <div><h2 id="gamesTitle">All games</h2><p id="gamesCount"></p></div>
-        <div class="rail-ctl"><button type="button" data-rail="grid" data-dir="-1" aria-label="Scroll left"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button type="button" data-rail="grid" data-dir="1" aria-label="Scroll right"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div>
+        <div><h2 id="shopTitle">Christmas puzzle shop</h2><p>150-puzzle packs to print at home or solve on your phone: word searches, scrambles and word ladders, with answer keys.</p></div>
+        <a class="xm-shopall" href="/shop/">Visit the shop</a>
       </div>
-      <div class="chips" id="catChips" role="group" aria-label="Filter by category" style="margin-bottom:14px">
-        <button type="button" data-cat="" aria-pressed="true">All</button><button type="button" data-cat="Word" aria-pressed="false">Word</button><button type="button" data-cat="Logic" aria-pressed="false">Logic</button><button type="button" data-cat="Trivia" aria-pressed="false">Trivia</button>
-      </div>
-      <ul class="rail" id="grid"></ul>
+      <ul class="rail" id="shopRow"></ul>
     </section>
 
     <section class="guides" id="peek" aria-labelledby="peekTitle">
@@ -533,14 +540,6 @@ body{background:radial-gradient(1000px 600px at 10% 30%,rgba(225,29,72,.10),tran
         <div class="rail-ctl"><button type="button" data-rail="peekRow" data-dir="-1" aria-label="Scroll left"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button type="button" data-rail="peekRow" data-dir="1" aria-label="Scroll right"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div>
       </div>
       <ul class="rail" id="peekRow"></ul>
-    </section>
-
-    <section class="xm-shop" id="shop" aria-labelledby="shopTitle">
-      <div class="row-head">
-        <div><h2 id="shopTitle">Christmas puzzle shop</h2><p>150-puzzle packs to print at home or solve on your phone: word searches, scrambles and word ladders, with answer keys.</p></div>
-        <a class="xm-shopall" href="/shop/">Visit the shop</a>
-      </div>
-      <ul class="rail" id="shopRow"></ul>
     </section>
 
     <!-- Ad slot — sits below the game rows, never above them.
@@ -657,7 +656,8 @@ body{background:radial-gradient(1000px 600px at 10% 30%,rgba(225,29,72,.10),tran
 <footer>
   <div class="foot">
     <div>
-      <img class="logo" src="logo.webp" alt="BGameWorld" width="602" height="348" loading="lazy">
+      <a href="/" class="brand foot-brand" aria-label="BGameWorld home"><span class="mark"><img src="/icon.webp" alt="" width="128" height="128" loading="lazy"></span><b>BGameWorld</b></a>
+      <p class="foot-tag">Free daily word, logic and picture puzzles, made by a small independent team.</p>
     </div>
     <div>
       <h3>Games</h3>
@@ -701,8 +701,6 @@ body{background:radial-gradient(1000px 600px at 10% 30%,rgba(225,29,72,.10),tran
   })();
 })();
 </script>
-
-
 
 <script src="/data/questions.js"></script>
 <script>

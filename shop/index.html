@@ -46,17 +46,19 @@ h1,h2,h3{font-family:"Zilla Slab",Georgia,serif;font-weight:700;margin:0}
 <style>
 header{background:var(--deep);border-bottom:1px solid #1C2A55}
 header .wrap{display:flex;align-items:center;gap:22px;flex-wrap:wrap;padding-top:12px;padding-bottom:12px}
-header .logo img{display:block;width:118px;height:auto;background:#fff;border-radius:10px;padding:5px 10px}
-header nav{display:flex;gap:20px;flex-wrap:wrap;flex:1;font-weight:600;font-size:15px}
+header .logo{display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none}header .logo img{display:block;width:36px;height:36px;border-radius:10px;box-shadow:0 0 18px -4px rgba(56,140,255,.7)}header .logo b{font:700 21px/1 "Zilla Slab",Georgia,serif;letter-spacing:-.01em}
+header nav{display:flex;gap:20px;flex-wrap:nowrap;flex:1;min-width:0;overflow-x:auto;scrollbar-width:none;font-weight:600;font-size:15px}header nav::-webkit-scrollbar{display:none}header nav a{white-space:nowrap}@media (max-width:640px){header nav{flex-basis:100%;gap:18px;font-size:14px}header .wrap{gap:4px 22px}}
 header nav a{color:var(--soft);text-decoration:none;padding:10px 0}
 header nav a[aria-current]{color:#fff;border-bottom:2px solid #FF5A64}
 .garland{height:20px;margin-bottom:-10px;position:relative;background-image:radial-gradient(circle at 12px 9px,#FF4D5E 4px,transparent 5px),radial-gradient(circle at 36px 12px,#FFD45C 4px,transparent 5px),radial-gradient(circle at 60px 9px,#4BD68B 4px,transparent 5px),radial-gradient(circle at 84px 12px,#5CB8FF 4px,transparent 5px),radial-gradient(circle at 12px 9px,rgba(255,77,94,.35) 9px,transparent 10px),radial-gradient(circle at 36px 12px,rgba(255,212,92,.35) 9px,transparent 10px),radial-gradient(circle at 60px 9px,rgba(75,214,139,.35) 9px,transparent 10px),radial-gradient(circle at 84px 12px,rgba(92,184,255,.35) 9px,transparent 10px);background-size:96px 20px;background-repeat:repeat-x}
 </style>
 <header>
   <div class="wrap">
-    <a class="logo" href="/" aria-label="BGameWorld home"><img src="/logo.webp" alt="BGameWorld" width="602" height="348"></a>
+    <a class="logo" href="/" aria-label="BGameWorld home"><img src="/icon.webp" alt="" width="128" height="128"><b>BGameWorld</b></a>
     <nav aria-label="Site">
-      <a href="/">Games</a>
+      <a href="/#games">Games</a>
+      <a href="/play/make/">Make your own</a>
+      <a href="/games/">Guides</a>
       <a href="https://printables.bgameworld.com/">Free printables</a>
       <a href="/shop/" aria-current="page">Christmas Shop</a>
     </nav>
