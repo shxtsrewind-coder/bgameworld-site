@@ -49,12 +49,12 @@ CSS = {
 .pop h1{font:400 42px/1.04 "Archivo Black",sans-serif;letter-spacing:-.015em}
 .pop.pin h1{font-size:44px}
 .pop .sub{color:#121212;font:600 17px/1.35 "Inter",sans-serif}
-.pop .vis>div:first-child{background:#fff;border:3px solid #121212;border-radius:22px;box-shadow:7px 7px 0 #121212;padding:18px 20px}
+.pop .vis>div:first-child{background:#fff;border:3px solid #121212;border-radius:22px;box-shadow:7px 7px 0 #121212;padding:12px 14px}
 .pop .t{border:2.5px solid #121212;box-shadow:2.5px 2.5px 0 #121212}
 .pop .t.q{box-shadow:none}
 .pop .foot{border-top:0;padding:4px 0 22px}
 .pop .pill{background:#FFD23F;color:#121212;border:3px solid #121212;box-shadow:4px 4px 0 #121212;font:800 16px/1 "Inter",sans-serif;padding:13px 18px}
-.pop .vis{position:relative}
+.pop .vis{position:relative;padding:6px 0 10px}
 .pop .sticker{position:absolute;top:-4px;right:-8px;z-index:3;width:100px;height:100px;border-radius:50%;background:#fff;border:3px solid #121212;
   box-shadow:3px 3px 0 #121212;display:grid;place-items:center;text-align:center;transform:rotate(9deg);font:400 15px/1.05 "Archivo Black",sans-serif;color:#121212}
 """,

@@ -7,7 +7,7 @@
 
     python3 shorts.py            # all of nov.py's puzzles -> social/shorts/<id>.mp4
 """
-import sys, wave, json, shutil, pathlib, subprocess, tempfile
+import sys, re, wave, json, shutil, pathlib, subprocess, tempfile
 import numpy as np
 from playwright.sync_api import sync_playwright
 import design as d
@@ -40,6 +40,31 @@ CSS = f"""
 .end .pill{{margin-top:30px;background:{d.INK};color:#fff;font:600 21px/1 "Libre Franklin",sans-serif;padding:18px 28px;border-radius:999px}}
 """
 
+# The new look (themes.py). Shorts only need Christmas Night so far; other themes fall back to the white card.
+XMAS_CSS = """
+.s.xmas{background:radial-gradient(130% 55% at 50% 0%,#1E3270 0%,#0F1D48 50%,#091333 100%);color:#fff}
+.s.xmas::before{content:"";position:absolute;inset:0;background-image:SNOW;background-size:140px 140px;opacity:.5;pointer-events:none}
+.s.xmas .lights{position:absolute;left:0;top:0}
+.s.xmas .band{position:relative;background:transparent;padding-top:40px}
+.s.xmas .vis{top:316px;height:340px}
+.s.xmas .band .ic{background:var(--tile);border:0;box-shadow:0 0 0 3px #fff,0 0 26px var(--tile)}
+.s.xmas .band small{color:#F4C95D;text-transform:uppercase;letter-spacing:.12em;font-size:13px;font-weight:700}
+.s.xmas .qq{position:relative;color:#fff}.s.xmas .sub,.s.xmas .tag{position:absolute;color:#C9D4F2}.s.xmas .sub{position:relative}
+.s.xmas .t.blank,.s.xmas .lt,.s.xmas .sct{background:#fff;color:#0F1D48;border-color:#fff}
+.s.xmas .t.q{background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.6);color:#fff}
+.s.xmas .t:not(.blank):not(.q){box-shadow:0 0 0 2px rgba(255,255,255,.85),0 0 22px rgba(255,255,255,.25)}
+.s.xmas .scs,.s.xmas .sl{border-color:rgba(255,255,255,.55);color:#C9D4F2}.s.xmas .hint{color:#C9D4F2}.s.xmas .hint b{color:#fff}
+.s.xmas .wr{color:#fff;border-bottom-color:rgba(255,255,255,.18)}.s.xmas .wr.secret{border-color:#fff;color:#C9D4F2}
+.s.xmas .alist li{color:#C9D4F2;border-top-color:rgba(255,255,255,.18)}.s.xmas .alist li b{color:#fff}
+.s.xmas .close div{color:#fff;border-top-color:rgba(255,255,255,.18)}.s.xmas .close span{color:#C9D4F2}
+.s.xmas .moves{color:#fff}
+.s.xmas .cd{left:0;right:0;padding:0 30px;background:#0B1638}
+.s.xmas .num{background:#D7263D}.s.xmas .track{background:#fff}
+.s.xmas.ans .num,.s.xmas.ans .track{background:#3A8B55}
+.s.xmas.end>*{position:relative}.s.xmas.end h2{color:#fff}.s.xmas.end p{color:#C9D4F2}.s.xmas.end .pill{background:#D7263D}
+"""
+BAR_BG = {"xmas": "0x0B1638"}      # the countdown strip behind the draining bar
+
 def lead(h):
     h = h.strip()
     return h if h[-1:] in ".?!" else h + "."
@@ -58,7 +83,13 @@ def page(p, state, k=10):
         body = (f'<div class="s ans" style="--tile:{g["color"]}">{band}<h1 class="qq"{' style="font-size:28px;min-height:58px"' if len(p["ans_title"]) > 26 else ''}>{d.e(p["ans_title"])}</h1>'
                 f'<p class="sub">{d.e(p["ans_text"])}</p><div class="vis"><div style="zoom:{p.get("azoom", 1)}">{p["ans_vis"]}</div></div>'
                 f'<p class="tag" style="top:690px">Play today\'s {d.e(g["name"])} free at bgameworld.com</p></div>')
-    return f'<!doctype html><html><head><meta charset="utf-8"><style>{d.FONT}{d.VIS_CSS}{CSS}</style></head><body>{body}</body></html>'
+    css = ""
+    if p.get("theme") == "xmas":
+        import themes
+        css = XMAS_CSS.replace("SNOW", themes.SNOW)
+        body = body.replace('<div class="s', '<div class="xmas s', 1).replace('class="xmas s', 'class="s xmas', 1)
+        body = re.sub(r'(<div class="s xmas[^"]*"[^>]*>)', lambda m: m.group(1) + themes._lights(540), body, count=1)
+    return f'<!doctype html><html><head><meta charset="utf-8"><style>{d.FONT}{d.VIS_CSS}{CSS}{css}</style></head><body>{body}</body></html>'
 
 FIT = """() => { const v = document.querySelector('.vis'); if (!v) return 1; const c = v.firstElementChild;
   const r = c.getBoundingClientRect(), vr = v.getBoundingClientRect();
@@ -115,7 +146,7 @@ def make(posts, out=OUT):
             total = INTRO + COUNT + REVEAL + END
             soundtrack(tmp / "a.wav", total)
             x, y, w, h = BAR
-            ff("-f", "concat", "-safe", "0", "-i", str(lst), "-f", "lavfi", "-i", f"color=c=white:s={w}x{h}:r={FPS}", "-i", str(tmp / "a.wav"),
+            ff("-f", "concat", "-safe", "0", "-i", str(lst), "-f", "lavfi", "-i", f"color=c={BAR_BG.get(p.get('theme'), 'white')}:s={w}x{h}:r={FPS}", "-i", str(tmp / "a.wav"),
                "-filter_complex",
                f"[0:v]fps={FPS},format=yuv420p[base];"
                f"[base][1:v]overlay=x='if(between(t,{INTRO},{INTRO + COUNT}),{x}+{w}*(1-(t-{INTRO})/{COUNT}),2000)':y={y}:shortest=1:eval=frame,format=yuv420p[v]",
