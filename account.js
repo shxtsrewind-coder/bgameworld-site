@@ -187,6 +187,8 @@
 
   // ---------- 1. join: email, then the code from the email, then a name ----------
   var EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  // Sample addresses (name@example.com and the like) can never get the code, and the email service refuses them.
+  var SAMPLE_RE = /@(?:[^@\s]+\.)?example\.(?:com|org|net)$|@test\.com$|\.(?:test|example|invalid|localhost)$/i;
   var NAME_RE = /^[A-Za-z0-9 _.\-]{2,20}$/;
   var PERKS = ["Profile and badges", "Leaderboards", "Favourite games", "Streak on every device"];
   function errText(r) { var j = (r && r.j) || {}; return String(j.msg || j.message || j.error_description || j.error || ""); }
@@ -250,7 +252,8 @@
       q("[data-switch]").onclick = function () { mode = up ? "login" : "signup"; email = q("input").value.trim(); askEmail(); };
     }
     function sendCode(addr, again, note) {
-      if (!EMAIL_RE.test(addr)) { say("Enter your email, like name@example.com.", "err"); var i = q("input"); if (i) i.focus(); return; }
+      if (!EMAIL_RE.test(addr)) { say("Enter your email address so we can send you a code.", "err"); var i = q("input"); if (i) i.focus(); return; }
+      if (SAMPLE_RE.test(addr)) { say("That's a sample address. Enter your own email so the code can reach you.", "err"); var j = q("input"); if (j) j.focus(); return; }
       email = addr; busy(true); say(again ? "Sending a new code..." : "Sending your code...");
       if (!again) logStep("started", place);
       var req = mode === "login"

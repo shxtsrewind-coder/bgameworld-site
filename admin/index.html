@@ -459,7 +459,7 @@ img.thumb{width:40px;height:40px;border-radius:9px;object-fit:cover;background:#
       if(mt.capped)a.push(["warn","&#128236;","<b>"+fmt(mt.waiting)+"</b> subscriber"+(mt.waiting>1?"s":"")+" didn't get today's email: the daily limit ("+fmt(MX.daily_cap)+") was reached. Resend's free plan allows 100 emails a day; upgrade it, then raise MAIL_DAILY_CAP."]);
       var ll=daysLeft(MX.ladders_until);if(ll!==null&&ll<=30)a.push(["warn","&#128236;","The daily email's ladders run out "+(ll<=0?"today":"in "+ll+" days")+". Ask Claude to run tools/mail/ladders.ts."])}
     var SH=data.shop;if(SH&&!SH.last_ping_at)a.push(["warn","&#128717;","<b>Shop sales aren't connected yet.</b> Paste your Ping address into Gumroad so every sale shows in <a href=\"#shop\">Shop</a>."]);
-    var S=data.signups;if(S&&S.steps&&S.steps.send_failed)a.push(["warn","&#9993;","<b>"+fmt(S.steps.send_failed)+"</b> sign-up email"+(S.steps.send_failed>1?"s":"")+" couldn't be sent (email limit). Sending from your own domain fixes this. <a href=\"#settings\">See Settings</a>"]);
+    var S=data.signups;if(S&&S.steps&&S.steps.send_failed)a.push(["warn","&#9993;","<b>"+fmt(S.steps.send_failed)+"</b> sign-up email"+(S.steps.send_failed>1?"s":"")+" couldn't be sent in the last 2 weeks. The email service refused "+(S.steps.send_failed>1?"them":"it")+": check Resend &rarr; Logs for the reason (a mistyped address is the usual one)."]);
     return a}
   function alertsHtml(list){return list.length?'<div class="alerts">'+list.map(function(x){return '<div class="alert '+x[0]+'"><span class="ic">'+x[1]+'</span><span>'+x[2]+'</span></div>'}).join("")+'</div>':""}
 

@@ -79,7 +79,7 @@ input.code{letter-spacing:.3em;text-align:center;font-size:24px;font-weight:800;
         <input id="name" maxlength="20" autocomplete="nickname" placeholder="e.g. WordWizard" spellcheck="false">
       </div>
       <label for="email">Email</label>
-      <input id="email" type="email" autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false" placeholder="you@example.com">
+      <input id="email" type="email" autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false" placeholder="Your email address">
       <div id="pwRow" hidden>
         <label for="pw">Password</label>
         <input id="pw" type="password" autocomplete="current-password">
@@ -136,6 +136,7 @@ input.code{letter-spacing:.3em;text-align:center;font-size:24px;font-weight:800;
   var $ = function (id) { return document.getElementById(id); };
   var q = new URLSearchParams(location.search);
   var EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  var SAMPLE_RE = /@(?:[^@\s]+\.)?example\.(?:com|org|net)$|@test\.com$|\.(?:test|example|invalid|localhost)$/i; // sample addresses never get the code
 
   // Where to go afterwards: only our own sites.
   var next = "/";
@@ -261,7 +262,8 @@ input.code{letter-spacing:.3em;text-align:center;font-size:24px;font-weight:800;
     ["name", "email", "pw"].forEach(function (i) { $(i).removeAttribute("aria-invalid"); });
     function bad(id, text) { $(id).setAttribute("aria-invalid", "true"); $(id).focus(); say(msg, text, "err"); }
     if (mode === "signup" && !/^[A-Za-z0-9 _.\-]{2,20}$/.test(name)) return bad("name", "Choose a name of 2 to 20 letters or numbers (spaces, dots, dashes and underscores are fine).");
-    if (!EMAIL_RE.test(email)) return bad("email", "Enter your email address, like name@example.com.");
+    if (!EMAIL_RE.test(email)) return bad("email", "Enter your email address so we can send you a code.");
+    if (SAMPLE_RE.test(email)) return bad("email", "That's a sample address. Enter your own email so the code can reach you.");
     if (mode === "login" && usePw && !pw) return bad("pw", "Type your password, or get a code instead.");
     $("go").disabled = true;
     say(msg, mode === "login" && usePw ? "Logging in..." : "Sending your code...");
