@@ -66,7 +66,7 @@
   function hash(s) { var h = 2166136261; for (var i = 0; i < s.length; i += 7) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36); }
   function keep(data) { try { sessionStorage.setItem(OWN, data); return true; } catch (e) { return false; } }
   function get() { try { return sessionStorage.getItem(OWN); } catch (e) { return null; } }
-  function wanted() { return /[?&]own=1\b/.test(location.search) && !!get(); }
+  function wanted() { return /[?&]own=1\b/.test(location.search) && !!get() && member(); }
   function mark(on) { // keep ?own=1 in the address so a reload reopens your photo
     try {
       var u = new URL(location.href);
@@ -74,6 +74,57 @@
       history.replaceState(history.state, "", u.pathname + u.search + u.hash);
     } catch (e) {}
   }
+
+  // ---------- making your own puzzle is for members ----------
+  // Same sign-in as every BGameWorld page (shared-auth.js / account.js): the
+  // bgw-auth.N cookies hold the session; a guest session is "is_anonymous".
+  function member() {
+    var raw = "", parts = document.cookie.split("; "), i, v;
+    function ck(n) { for (var j = 0; j < parts.length; j++) if (parts[j].indexOf(n + "=") === 0) return parts[j].slice(n.length + 1); return null; }
+    for (i = 0; (v = ck("bgw-auth." + i)) !== null; i++) raw += v;
+    try { raw = raw ? decodeURIComponent(raw) : (localStorage.getItem("bgw-auth") || ""); } catch (e) { raw = ""; }
+    try { var s = JSON.parse(raw); return !!(s && s.user && !s.user.is_anonymous); } catch (e) { return false; }
+  }
+  var GATE_CSS = ".bgw-gate{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;padding:16px;background:rgba(6,12,28,.72);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}" +
+    ".bgw-gate .gc{position:relative;width:min(440px,100%);max-height:calc(100vh - 32px);overflow:auto;border-radius:22px;background:#fff;color:#15171a;padding:24px 22px 20px;text-align:left;box-shadow:0 30px 80px -20px rgba(0,0,0,.7);font:15px/1.45 system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif}" +
+    ".bgw-gate .gk{display:inline-block;padding:4px 10px;border-radius:999px;background:#FDF0CC;color:#8a5a00;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase}" +
+    ".bgw-gate h2{margin:10px 0 6px;font:700 24px/1.15 'Zilla Slab',Georgia,serif;color:#111}.bgw-gate p{margin:0 0 14px;color:#4b5563}" +
+    ".bgw-gate ul{margin:0 0 16px;padding:0;list-style:none;display:grid;gap:6px;color:#374151;font-size:14px}.bgw-gate li::before{content:'\\2713';color:#16a34a;font-weight:800;margin-right:8px}" +
+    ".bgw-gate .gx{position:absolute;top:10px;right:10px;width:38px;height:38px;border:0;border-radius:50%;background:#f3f4f6;color:#111;font-size:20px;cursor:pointer}" +
+    ".bgw-gate .gj{display:block;text-align:center;padding:13px 16px;border-radius:999px;background:linear-gradient(90deg,#F59E0B,#E11D48);color:#fff;font-weight:800;text-decoration:none}" +
+    ".bgw-gate .gl{display:block;margin-top:12px;text-align:center;font-size:14px;color:#374151}.bgw-gate .gl a{color:#b45309;font-weight:700}";
+  function gate() {
+    if (document.querySelector(".bgw-gate")) return;
+    var next = encodeURIComponent(location.href.split("#")[0]);
+    var w = document.createElement("div");
+    w.className = "bgw-gate"; w.setAttribute("role", "dialog"); w.setAttribute("aria-modal", "true"); w.setAttribute("aria-labelledby", "bgwGateT");
+    w.innerHTML = "<style>" + GATE_CSS + "</style><div class='gc'><button type='button' class='gx' aria-label='Close'>&times;</button>" +
+      "<span class='gk'>Members only</span><h2 id='bgwGateT'>Join free to make your own puzzle</h2>" +
+      "<p>Turning your photos into jigsaws and sliders, and making word quizzes for friends, is for BGameWorld members. Joining is free and takes a minute.</p>" +
+      "<ul><li>Make jigsaws and sliders from your photos</li><li>Make a word quiz to send a friend</li><li>Your streaks, badges and a spot on the leaderboards</li></ul>" +
+      "<div class='gf'><a class='gj' href='/join/?next=" + next + "'>Join free</a></div>" +
+      "<span class='gl'>Already a member? <a href='/join/?mode=login&next=" + next + "'>Sign in</a></span></div>";
+    document.body.appendChild(w);
+    var last = document.activeElement;
+    function close() { w.remove(); document.removeEventListener("keydown", esc); if (last && last.focus) last.focus(); }
+    function esc(e) { if (e.key === "Escape") close(); }
+    document.addEventListener("keydown", esc);
+    w.addEventListener("click", function (e) { if (e.target === w) close(); });
+    w.querySelector(".gx").onclick = close;
+    w.querySelector(".gx").focus();
+    // The join form right here when the account script is ready, so nobody leaves the page.
+    var A = window.bgwAccount;
+    if (A && A.join) {
+      var box = w.querySelector(".gf"); box.innerHTML = ""; w.querySelector(".gl").remove();
+      A.join(box, { place: "make_gate", title: "Start with your email", why: "We send a 6-digit code. No password.", onDone: function () { setTimeout(function () { location.reload(); }, 600); } });
+    }
+    if (A && A.logStep) A.logStep("asked", "make_gate");
+  }
+  // Guests who tap "Choose from gallery" or "Take a photo" get the join card instead of the file picker.
+  document.addEventListener("click", function (e) {
+    var t = e.target;
+    if (t && t.matches && t.matches("input[type=file][data-own], label[data-own], [data-own] input[type=file]") && !member()) { e.preventDefault(); e.stopPropagation(); gate(); }
+  }, true);
   // Drop a picture anywhere on the page, or paste one, to use it.
   function listen(use) {
     var over = 0;
@@ -83,13 +134,13 @@
     document.addEventListener("drop", function (e) {
       over = 0; document.body.classList.remove("dropping");
       var f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
-      if (f) { e.preventDefault(); use(f); }
+      if (f) { e.preventDefault(); if (member()) use(f); else gate(); }
     });
     document.addEventListener("paste", function (e) {
       var items = (e.clipboardData && e.clipboardData.items) || [];
-      for (var i = 0; i < items.length; i++) if (items[i].kind === "file" && /^image\//.test(items[i].type)) { use(items[i].getAsFile()); e.preventDefault(); return; }
+      for (var i = 0; i < items.length; i++) if (items[i].kind === "file" && /^image\//.test(items[i].type)) { e.preventDefault(); if (member()) use(items[i].getAsFile()); else gate(); return; }
     });
     function hasFile(e) { return e.dataTransfer && [].indexOf.call(e.dataTransfer.types || [], "Files") >= 0; }
   }
-  window.BGW_OWN = { fromFile: fromFile, keep: keep, get: get, wanted: wanted, mark: mark, listen: listen, id: hash };
+  window.BGW_OWN = { member: member, gate: gate, fromFile: fromFile, keep: keep, get: get, wanted: wanted, mark: mark, listen: listen, id: hash };
 })();

@@ -105,7 +105,7 @@ body.dropping::after{content:"Drop your picture";position:fixed;inset:12px;z-ind
 
 <main>
   <h1>Make your own puzzle</h1>
-  <p class="lede">Turn any photo into a jigsaw or a sliding puzzle, or write a word quiz and send it to a friend.</p>
+  <p class="lede">Turn any photo into a jigsaw or a sliding puzzle, or write a word quiz and send it to a friend.<span id="memNote"> A members feature: <a href="/join/?next=%2Fplay%2Fmake%2F" id="joinLink" style="color:#F2C14E;font-weight:700">join free</a> to start.</span></p>
   <nav class="jump" aria-label="What to make"><a href="#pick">&#128247; Photo puzzle</a><a href="#quiz">&#128172; Word quiz for a friend</a></nav>
 
   <section class="card pick" id="pick" aria-label="Choose a photo">
@@ -113,11 +113,11 @@ body.dropping::after{content:"Drop your picture";position:fixed;inset:12px;z-ind
     <div class="big">Choose a photo to start</div>
     <p class="muted drophint" style="margin:0">or drag one onto this page, or paste it</p>
     <div class="btns">
-      <label class="btn gold"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 8"/></svg>Choose from gallery<input type="file" accept="image/*" id="photo" class="sr"></label>
-      <label class="btn line cam"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/></svg>Take a photo<input type="file" accept="image/*" capture="environment" id="camera" class="sr"></label>
+      <label class="btn gold"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 8"/></svg>Choose from gallery<input type="file" data-own accept="image/*" id="photo" class="sr"></label>
+      <label class="btn line cam"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/></svg>Take a photo<input type="file" data-own accept="image/*" capture="environment" id="camera" class="sr"></label>
     </div>
     <p class="err" id="err" role="alert"></p>
-    <p class="muted" style="margin:4px 0 0;font-size:13px">Your photo stays on your device. It is never uploaded.</p>
+    <p class="muted" style="margin:4px 0 0;font-size:13px">For members (free to join). Your photo stays on your device and is never uploaded.</p>
   </section>
 
   <section id="result" aria-label="Pick a puzzle">
@@ -180,8 +180,8 @@ body.dropping::after{content:"Drop your picture";position:fixed;inset:12px;z-ind
       <p>Bright pictures with lots of different colours and details: faces, pets, decorations. Big areas of plain sky or snow make tiles look alike.</p>
       <h3>Can I share my puzzle?</h3>
       <p>Your photo isn't uploaded, so a photo puzzle stays on your device. You can share your time with the share button at the end. A Lingoezy quiz is different: it's made to be sent, as a link anyone can open.</p>
-      <h3>Is it free?</h3>
-      <p>Yes, with no account and no download.</p>
+      <h3>Is it free? Do I need an account?</h3>
+      <p>Yes, it is free. Making your own puzzle or quiz is for members, and joining is free: an email and a 6-digit code, no password. Your friends can play the quiz you send them without an account.</p>
     </div>
   </section>
 </main>
@@ -211,7 +211,12 @@ body.dropping::after{content:"Drop your picture";position:fixed;inset:12px;z-ind
   });
   OWN.listen(use);
   $("again").addEventListener("click", function () { $("result").classList.remove("on"); $("pick").style.display = ""; window.scrollTo({ top: 0, behavior: "smooth" }); });
-  if (OWN.get() && /[?&]own=1\b/.test(location.search)) show(OWN.get());
+  if (OWN.wanted()) show(OWN.get());
+  // Members only: guests get the join card instead of the maker.
+  if (OWN.member()) $("memNote").hidden = true;
+  document.querySelectorAll('a[href="/play/lingoezy/#make"], #joinLink').forEach(function (a) {
+    a.addEventListener("click", function (e) { if (!OWN.member()) { e.preventDefault(); OWN.gate(); } });
+  });
 
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   var c = $("snow"), x = c.getContext("2d"), flakes = [], w, h;

@@ -160,7 +160,7 @@ body.dropping::after{content:"Drop your picture to make a puzzle";position:fixed
     <div class="tools">
       <button type="button" class="ghost-btn" id="peek" aria-pressed="false"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span>Hold to peek</span></button>
       <button type="button" class="ghost-btn" id="nums" aria-pressed="false"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9h16M4 15h16M10 3L8 21M16 3l-2 18"/></svg><span>Numbers</span></button>
-      <label class="ghost-btn" title="Use your own photo"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/></svg><span>Your photo</span><input type="file" accept="image/*" id="photo2" class="sr"></label>
+      <label class="ghost-btn" title="Use your own photo"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/></svg><span>Your photo</span><input type="file" data-own accept="image/*" id="photo2" class="sr"></label>
     <button type="button" class="ghost-btn" id="restart"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg><span>Start over</span></button>
     </div>
   </section>
@@ -177,11 +177,11 @@ body.dropping::after{content:"Drop your picture to make a puzzle";position:fixed
       <h2>Make it your own</h2>
       <p class="muted" style="margin:4px 0 0">Turn any picture from your gallery, or a photo you take now, into a sliding puzzle.</p>
       <div class="ownbtns">
-        <label><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#F2C14E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 8"/></svg>Choose from gallery<input type="file" accept="image/*" id="photo" class="sr"></label>
-        <label class="cam"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#F2C14E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/></svg>Take a photo<input type="file" accept="image/*" capture="environment" id="camera" class="sr"></label>
+        <label><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#F2C14E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 8"/></svg>Choose from gallery<input type="file" data-own accept="image/*" id="photo" class="sr"></label>
+        <label class="cam"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#F2C14E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/></svg>Take a photo<input type="file" data-own accept="image/*" capture="environment" id="camera" class="sr"></label>
       </div>
       <p class="muted drophint" style="margin:10px 0 0;font-size:13px">You can also drag a picture onto this page, or paste one.</p>
-      <p class="muted" style="margin:6px 0 0;font-size:13px">Your photo stays on your device. It is never uploaded.</p>
+      <p class="muted" style="margin:6px 0 0;font-size:13px">For members (free to join). Your photo stays on your device and is never uploaded.</p>
     </div>
     <div class="card">
       <h2>More pictures</h2>

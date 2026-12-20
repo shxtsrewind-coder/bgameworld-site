@@ -426,6 +426,7 @@
   }
 
   // ---------- 2. play next ----------
+  var BOOST = { timeguess: 1.6, slider: 0.8, jigsaw: 0.5 };
   function pick(st) {
     var seven = (st && st.seven) || [], today = (st && st.today) || [], fav = (st && st.favs) || [];
     var cand = GAMES.filter(function (g) { return !current || g.art !== current.art; });
@@ -434,6 +435,7 @@
       if (today.indexOf(g.art) < 0) s += 2;          // not played today
       if (seven.indexOf(g.art) >= 0) s += 1.5;       // in today's Daily Challenge
       if (fav.indexOf(g.art) >= 0) s += 1.2;         // a favourite
+      if (BOOST[g.art]) s += BOOST[g.art];           // games we're giving a push (When & Where, the new ones)
       return s;
     }
     return cand.map(function (g) { return [score(g), g]; }).sort(function (a, b) { return b[0] - a[0]; }).slice(0, 3).map(function (x) { return x[1]; });
@@ -468,6 +470,26 @@
     if (!t && game === "timeguess") wnwToken().then(send); else send(t);
   }
   window.addEventListener("bgw:finished", logFinish);
+
+
+  // ---------- on the finish card: the new games and the Christmas shop ----------
+  var NEW_GAMES = ["slider", "jigsaw"]; // newest first
+  function promoBlock() {
+    var fresh = GAMES.filter(function (g) { return NEW_GAMES.indexOf(g.art) >= 0 && (!current || g.art !== current.art); })[0];
+    return fresh ? "<a class='promo newg' href='" + fresh.url + "?ref=finish-new'><img src='" + SITE + "/art/" + fresh.guide + "-poster.webp' alt=''>" +
+        "<span><i>New game</i><b>" + esc(fresh.name) + "</b><small>" + esc(fresh.line) + "</small></span><span class='arr' aria-hidden='true'>&rarr;</span></a>" : "";
+  }
+  function shopPromo() {
+    return "<a class='promo shop' href='" + SITE + "/shop/?ref=finish'><img src='" + SITE + "/shop/img/christmas-puzzle-pack-cover.jpg' alt=''>" +
+        "<span><i>Christmas puzzle packs</i><b>150 puzzles to print or solve on your phone</b><small>From $4 &middot; all four packs $9</small></span><span class='arr' aria-hidden='true'>&rarr;</span></a>";
+  }
+  var PROMO_CSS = "a.promo{display:flex;align-items:center;gap:12px;margin-top:10px;text-align:left;text-decoration:none;color:#2c3340;border-radius:18px;padding:10px 14px;transition:transform .15s}" +
+    "a.promo:hover,a.promo:focus-visible{transform:translateY(-2px);outline:none}" +
+    "a.promo img{width:46px;height:46px;border-radius:12px;object-fit:cover;flex:none;background:#24123a}" +
+    "a.promo i{display:block;font-style:normal;font-size:11px;font-weight:800;letter-spacing:.07em;text-transform:uppercase}" +
+    "a.promo b{display:block;font-size:15px;font-weight:800;line-height:1.25}a.promo small{display:block;font-size:13px;color:#6a6f7a}a.promo .arr{margin-left:auto;font-size:20px}" +
+    "a.promo.newg{background:#eef6ff;border:1.5px solid #cfe3fb}a.promo.newg i{color:#1d5fb8}" +
+    "a.promo.shop{background:#fff1f2;border:1.5px solid #fecdd3}a.promo.shop i{color:#be123c}";
 
   var lastFinish = 0;
   var MINUTES = { wordezy: 3, wordsearch: 5, scramble: 3, ladder: 2, warmezy: 4, letterezy: 4, lingoezy: 2, sortezy: 3, linkezy: 2, mergezy: 5, timeguess: 3, jigsaw: 6, slider: 4 };
@@ -571,6 +593,7 @@
             (current ? "Today's " + esc(current.name) + " is done." : "Puzzle done.") + " Keep going?</p></div></div>" +
           (next ? "<a class='next' href='" + next.url + "'><img src='" + SITE + "/art/" + next.guide + "-poster.webp' alt=''>" +
             "<span><b>Play " + esc(next.name) + "</b><small>" + (MINUTES[next.art] || 3) + " min" + (inSeven ? " &middot; Daily Challenge" : "") + "</small></span><span class='arr' aria-hidden='true'>&rarr;</span></a>" : "") +
+          shopPromo() +
           statsBlock(prof, guest) +
           (guest ? "<div data-join></div>" : "") +
           (offerMail ? "<button type='button' class='mailme' data-mailme><span class='em' aria-hidden='true'>&#128236;</span>" +
@@ -586,10 +609,11 @@
             "<span class='t'><b>" + (doneSeven >= seven.length ? "Daily Challenge complete!" : "Today's Daily Challenge") + "</b>" +
             "<span class='bar'><u style='width:" + Math.round(doneSeven / (seven.length || 3) * 100) + "%'></u></span>" +
             "<small>" + doneSeven + " / " + (seven.length || 3) + " games played</small></span></a>") +
+          promoBlock() +
           (picks.length > 1 ? "<p class='also'>Or try " + picks.slice(1).map(function (g) { return "<a href='" + g.url + "'>" + esc(g.name) + "</a>"; }).join(" or ") + "</p>" : ""),
           { label: "Play next", onClose: function () { if (pitch && pitch.open && !joined) logStep("dismissed", pitch.place); } },
           function (r, dismiss) {
-            r.querySelector(".card").insertAdjacentHTML("afterbegin", "<style>" + NEXT_CSS + "</style>");
+            r.querySelector(".card").insertAdjacentHTML("afterbegin", "<style>" + NEXT_CSS + PROMO_CSS + "</style>");
             var jb = r.querySelector("[data-join]");
             if (jb && pitch) {
               logStep("asked", pitch.place);
@@ -691,7 +715,7 @@
       var seven = (st && st.seven) || sevenToday(), today = (st && st.today) || [], fav = (st && st.favs) || [], member = registered();
       var list = GAMES.filter(function (g) { return g.art !== here; }).map(function (g) {
         var played = today.indexOf(g.art) >= 0, inSeven = seven.indexOf(g.art) >= 0, isFav = fav.indexOf(g.art) >= 0;
-        return { g: g, played: played, inSeven: inSeven, fav: isFav, rank: (played ? 0 : 4) + (inSeven ? 2 : 0) + (isFav ? 2.5 : 0) + Math.random() };
+        return { g: g, played: played, inSeven: inSeven, fav: isFav, rank: (played ? 0 : 4) + (inSeven ? 2 : 0) + (isFav ? 2.5 : 0) + (BOOST[g.art] || 0) + Math.random() };
       }).sort(function (a, b) { return b.rank - a.rank; }).slice(0, 6);
       var left = seven.filter(function (a) { return today.indexOf(a) < 0; }).length;
       var strip = member
@@ -849,6 +873,39 @@
   }
   document.addEventListener("keydown", function (e) { if (e.key === "Escape" && menuHost) closeMenu(); });
   window.bgwMenu = { open: openMenu, close: closeMenu, onclose: null };
+
+
+  // ---------- "New game" alert: guests and members, on the site's pages (games show it on the finish card) ----------
+  // A small card in the corner, shown until it's tapped or closed (at most 3 visits), once per new game.
+  (function newGameAlert() {
+    if (current || /^\/(admin|a|join)\//.test(location.pathname) || !/(^|\.)bgameworld\.com$|^127\.0\.0\.1$|^localhost$/.test(location.hostname)) return;
+    var g = GAMES.filter(function (x) { return x.art === NEW_GAMES[0]; })[0];
+    if (!g || location.pathname.indexOf("/play/" + g.guide + "/") === 0) return;
+    var key = "bgw-new:" + g.art, n = parseInt(store(key) || "0", 10);
+    if (n < 0 || n >= 3) return;
+    store(key, String(n + 1));
+    setTimeout(function () {
+      if (document.querySelector('[role="dialog"][aria-modal="true"]')) return;
+      var host = document.createElement("div");
+      host.setAttribute("data-bgw", "new-game");
+      var root = host.attachShadow ? host.attachShadow({ mode: "open" }) : host;
+      root.innerHTML = "<style>:host{all:initial}" +
+        ".t{position:fixed;z-index:900;right:16px;bottom:16px;width:min(360px,calc(100vw - 32px));display:flex;gap:12px;align-items:center;padding:12px 40px 12px 12px;border-radius:18px;background:#fff;color:#15171a;" +
+        "box-shadow:0 18px 50px -12px rgba(0,0,0,.55),0 0 0 1px rgba(0,0,0,.06);font:14px/1.35 system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;animation:in .35s ease-out}" +
+        "@keyframes in{from{transform:translateY(20px);opacity:0}}@media (prefers-reduced-motion:reduce){.t{animation:none}}" +
+        "img{width:64px;height:64px;border-radius:12px;object-fit:cover;flex:none;background:#24123a}" +
+        "i{display:inline-block;font-style:normal;font-size:11px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:#fff;background:#E11D48;border-radius:999px;padding:2px 8px}" +
+        "b{display:block;margin:4px 0 1px;font-size:16px}small{display:block;color:#5b6270}" +
+        "a.go{display:inline-block;margin-top:6px;padding:6px 14px;border-radius:999px;background:linear-gradient(90deg,#F59E0B,#E11D48);color:#fff;font-weight:800;text-decoration:none;font-size:13px}" +
+        "button{position:absolute;top:6px;right:6px;width:32px;height:32px;border:0;border-radius:50%;background:#f3f4f6;color:#111;font-size:18px;cursor:pointer}" +
+        "@media (max-width:560px){.t{left:16px;right:16px;width:auto}}</style>" +
+        "<div class='t' role='status'><img src='" + SITE + "/art/" + g.guide + "-poster.webp' alt=''><div><i>New game</i><b>" + esc(g.name) + "</b><small>" + esc(g.line) + " Free, a new picture every day.</small>" +
+        "<a class='go' href='" + g.url + "?ref=new-alert'>Play it now</a></div><button type='button' aria-label='Close'>&times;</button></div>";
+      document.body.appendChild(host);
+      root.querySelector("button").onclick = function () { store(key, "-1"); host.remove(); };
+      root.querySelector("a.go").onclick = function () { store(key, "-1"); };
+    }, 2500);
+  })();
 
   // ---------- for pages ----------
   window.bgwAccount = {
