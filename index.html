@@ -56,7 +56,6 @@
     "logo": "https://bgameworld.com/logo.webp"
   },
   "hasPart": [
-    { "@type": "VideoGame", "name": "Christmas Jigsaw", "url": "https://bgameworld.com/play/jigsaw/", "genre": "Puzzle", "isAccessibleForFree": true },
     { "@type": "VideoGame", "name": "When & Where", "url": "https://bgameworld.com/play/when-and-where/", "genre": "Trivia", "isAccessibleForFree": true },
     { "@type": "VideoGame", "name": "Wordezy", "url": "https://bgameworld.com/play/wordezy/", "genre": ["Puzzle", "Word Game"], "isAccessibleForFree": true },
     { "@type": "VideoGame", "name": "Wordezy Search", "url": "https://bgameworld.com/play/wordezy-search/", "genre": ["Puzzle", "Word Game"], "isAccessibleForFree": true },
@@ -506,10 +505,6 @@ footer{margin-top:20px;border-top:1px solid var(--line);background:rgba(10,5,18,
           <dd>Place the day's tiles and join three of a kind to merge them into bigger numbers, with three tries to top the daily leaderboard. <a href="https://bgameworld.com/play/mergezy/">Play Mergezy</a> &middot; <a href="/games/mergezy/">How to play</a></dd>
         </div>
         <div class="faq-item">
-          <dt><a href="/games/jigsaw/">Christmas Jigsaw</a> <span class="gcat">Logic</span></dt>
-          <dd>A new Christmas picture every day. Pick 24, 48 or 96 pieces, classic or shard cut, and drag the pieces home against the clock, or make a jigsaw from your own photo. <a href="https://bgameworld.com/play/jigsaw/">Play Christmas Jigsaw</a> &middot; <a href="/games/jigsaw/">How to play</a></dd>
-        </div>
-        <div class="faq-item">
           <dt><a href="/games/when-and-where/">When &amp; Where</a> <span class="gcat">Trivia</span></dt>
           <dd>Look at a real archival photo, then guess the year, the place and even the day of the week it was taken. <a href="https://bgameworld.com/play/when-and-where/">Play When &amp; Where</a> &middot; <a href="/games/when-and-where/">How to play</a></dd>
         </div>
@@ -587,8 +582,6 @@ footer{margin-top:20px;border-top:1px solid var(--line);background:rgba(10,5,18,
    art: the game's id (also used by each game to report its challenge score; don't rename).
    line: the one-line description on its card. cat: Word, Logic or Trivia. color: the game's flat tile colour (ink #121212 sits on it). */
 const GAMES = [
-  { name: "Christmas Jigsaw", line: "A new Christmas jigsaw every day.", cat: "Logic", art: "jigsaw", guide: "jigsaw", color: "#8FD19E", url: "https://bgameworld.com/play/jigsaw/",
-    blurb: "A new Christmas picture every day: pick 24, 48 or 96 pieces, classic or shard cut, drag them home and beat your best time. You can also make a jigsaw from your own photo." },
   { name: "Wordezy", line: "Guess the daily word in six tries.", cat: "Word", art: "wordezy", guide: "wordezy", color: "#7CC4A4", url: "https://bgameworld.com/play/wordezy/",
     blurb: "Guess the daily word in six tries, warm up first with a free practice round, and race the clock for a spot on the speed leaderboard." },
   { name: "Wordezy Search", line: "Find 24 hidden words on today's board.", cat: "Word", art: "wordsearch", guide: "wordezy-search", color: "#F5C54A", url: "https://bgameworld.com/play/wordezy-search/",
