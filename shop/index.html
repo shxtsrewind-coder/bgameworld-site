@@ -90,8 +90,8 @@ header nav a[aria-current]{color:#fff;border-bottom:2px solid #FF5A64}
     <div class="say">
       <span class="crumb">Shop / Christmas</span>
       <h1>The Christmas Puzzle Shop</h1>
-      <p>Printable puzzle packs for the holidays, with 100 puzzles in every pack: 30 easy, 40 medium and 30 hard. Buy, download the PDF, print at home.</p>
-      <div class="chips"><span class="chip">100 puzzles per pack</span><span class="chip">Easy, medium, hard</span><span class="chip">Answer keys</span><span class="chip">Instant download</span></div>
+      <p>Printable puzzle packs for the holidays, every one going from easy to hard, with answer keys at the back. Buy, download the PDF, print at home.</p>
+      <div class="chips"><span class="chip">100 to 150 puzzles per pack</span><span class="chip">Easy, medium, hard</span><span class="chip">Answer keys</span><span class="chip">Instant download</span></div>
     </div>
     <div class="bundle">
       <div class="fan" aria-hidden="true">
@@ -103,7 +103,7 @@ header nav a[aria-current]{color:#fff;border-bottom:2px solid #FF5A64}
       <div class="txt">
         <span class="tag">BEST VALUE</span>
         <h2>Christmas Bundle</h2>
-        <span style="color:var(--muted);font-size:15px">All 4 Christmas packs: 400 pages of puzzles</span>
+        <span style="color:var(--muted);font-size:15px">The 4 Christmas packs: Puzzle Pack, Large Print, Kids and Word Ladders</span>
         <span class="price"><b>$24</b><s>$31</s><i>Save $7</i></span>
         <a class="btn buy" data-product="christmas-bundle" href="#packs">Get the bundle</a>
       </div>
@@ -114,7 +114,7 @@ header nav a[aria-current]{color:#fff;border-bottom:2px solid #FF5A64}
 <main class="wrap" style="padding-top:48px;padding-bottom:24px;display:flex;flex-direction:column;gap:64px">
 
 <style>
-.packs{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:24px;margin-top:22px}
+.packs{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:22px;margin-top:22px}
 .pack{background:var(--card);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
 .pack .pic{position:relative;background:#0F1D45;padding:18px 18px 0;display:flex;justify-content:center}
 .pack .pic img{width:72%;height:auto;aspect-ratio:8.5/11;object-fit:cover;border-radius:6px 6px 0 0;box-shadow:0 -4px 20px rgba(0,0,0,.35);display:block}
@@ -204,6 +204,8 @@ dialog .foot{display:flex;justify-content:space-between;align-items:center;gap:1
   // permalink (the part after /l/ in the product's link). Empty username = buttons say "Coming soon".
   const GUMROAD_USER = "";
   const PRODUCTS = [
+    { id: "christmas-word-search-book", name: "Christmas Word Search Book", price: 12, permalink: "christmas-word-search-book", tag: "150 puzzles",
+      line: "150 Christmas and winter word searches, 45 easy, 60 medium and 45 hard, on grids from 13 x 13 up to 17 x 17." },
     { id: "christmas-puzzle-pack", name: "Christmas Puzzle Pack", price: 9, permalink: "christmas-puzzle-pack", tag: "100 puzzles",
       line: "100 puzzles for grown-ups, 30 easy, 40 medium and 30 hard: 50 word searches, 30 word scrambles and 20 sheets of word ladders." },
     { id: "large-print-christmas-word-search", name: "Large Print Christmas Word Search", price: 9, permalink: "large-print-christmas-word-search", tag: "100 large print puzzles",

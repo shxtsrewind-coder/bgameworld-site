@@ -41,7 +41,11 @@ PACKS = [
     dict(slug="christmas-word-ladders", title="Christmas Word Ladders", price="$6", pic="christmas-village",
          sub="600 Christmas word ladders on 100 pages, from easy to hard. Change one letter at a time",
          chips=["600 ladders", "Easy to hard", "Answer keys"]),
+    dict(slug="christmas-word-search-book", title="Christmas Word Search Book", price="$12", pic="christmas-village",
+         sub="150 Christmas and winter word searches, from easy to hard",
+         chips=["150 puzzles", "Easy to hard", "Answer keys"], levels=[("easy", 45), ("medium", 60), ("hard", 45)]),
 ]
+def levels_of(pack): return pack.get("levels", LEVELS)
 
 # ------------------------------------------------------------------ levels
 D2 = [(0, 1), (1, 0)]
@@ -52,6 +56,7 @@ SEARCH = {  # (grid size, directions, words, cell px)
     "adult": {"easy": (12, D3, 12, 40), "medium": (15, D8, 16, 32), "hard": (17, D8, 22, 28)},
     "large": {"easy": (10, D2, 10, 50), "medium": (12, D3, 12, 42), "hard": (13, D8, 15, 35)},
     "kids":  {"easy": (8, D2, 8, 58), "medium": (10, D2, 10, 48), "hard": (12, D3, 12, 41)},
+    "book":  {"easy": (13, D3, 14, 37), "medium": (15, D8, 18, 31), "hard": (17, D8, 24, 27)},
 }
 SCRAMBLE = {  # (words, shortest, longest, first letter shown)
     "adult": {"easy": (10, 4, 6, False), "medium": (12, 6, 8, False), "hard": (12, 8, 11, False)},
@@ -192,14 +197,16 @@ def specs(pack):
     def ladder(level):
         return dict(type="ladder", kind="adult", level=level, title=name("Christmas Word Ladders"), paths=lad.sheet(level, rnd), color=next(col))
     out = []
-    for li, (level, count) in enumerate(LEVELS):
+    for li, (level, count) in enumerate(levels_of(pack)):
         if s == "christmas-puzzle-pack":
             a, b = count // 2, count * 3 // 10; c = count - a - b
-            grp = mix([search(B.ADULT, "adult", level, li * 50 + i) for i in range(a)],
+            grp = mix([search(B.ADULT[:46], "adult", level, li * 50 + i) for i in range(a)],
                       [scramble(scramble_groups("adult"), "adult", level, i) for i in range(b)],
                       [ladder(level) for i in range(c)])
         elif s == "large-print-christmas-word-search":
-            grp = [search(B.ADULT, "large", level, li * 40 + i) for i in range(count)]
+            grp = [search(B.ADULT[:46], "large", level, li * 40 + i) for i in range(count)]
+        elif s == "christmas-word-search-book":
+            grp = [search(B.ADULT, "book", level, li * 61 + i * 3 + 5) for i in range(count)]
         elif s == "kids-christmas-activity-pack":
             a = count * 7 // 10; b = count - a
             grp = mix([search(B.KIDS, "kids", level, li * 30 + i) for i in range(a)],
@@ -220,14 +227,14 @@ SHEET_EXTRA = """
 """
 
 def footer(p):
-    return (f'<div class="foot"><div><b>{E(CUR["title"])}</b> &middot; {CUR["unit"]} {p["num"]} of 100 &middot; {p["level"].capitalize()}<br>'
+    return (f'<div class="foot"><div><b>{E(CUR["title"])}</b> &middot; {CUR["unit"]} {p["num"]} of {CUR["total"]} &middot; {p["level"].capitalize()}<br>'
             f'&copy; 2026 BGameWorld &middot; For personal and classroom use</div><div>Answers at the back<br><b>bgameworld.com</b></div></div>')
 
 def kicker(p):
     return f'<div class="kick" style="--lv:{LEVEL_COLOR[p["level"]]}"><span class="lv">{p["level"]}</span><span>{KICK[p["type"]]} &middot; No. {p["num"]}</span></div>'
 
 def search_sheet(p, grid, place, answers):
-    n, cell = p["n"], p["cell"]; fs = round(cell * (0.6 if p["kind"] == "adult" else 0.62))
+    n, cell = p["n"], p["cell"]; fs = round(cell * (0.6 if p["kind"] in ("adult", "book") else 0.62))
     rows = "".join("<tr>" + "".join(f'<td style="width:{cell}px;height:{cell}px;font-size:{fs}px">{ch}</td>' for ch in r) + "</tr>" for r in grid)
     label = {x.replace("_", ""): x.replace("_", " ") for x in p["words"]}
     words = sorted(place, key=lambda w: label[w])
@@ -235,7 +242,7 @@ def search_sheet(p, grid, place, answers):
         lines = "".join(f'<line x1="{(c[0][1] + .5) * cell}" y1="{(c[0][0] + .5) * cell}" x2="{(c[-1][1] + .5) * cell}" y2="{(c[-1][0] + .5) * cell}" stroke="var(--c)" stroke-opacity=".32" stroke-width="{cell * .72}" stroke-linecap="round"/>' for c in place.values())
         svg = f'<svg width="{n * cell}" height="{n * cell}">{lines}</svg>'
         return f'<div class="sheet ans" style="--c:{p["color"]}"><h1>No. {p["num"]}: {E(p["title"])}</h1><div class="bar"></div><div class="gwrap"><table class="grid">{rows}</table>{svg}</div></div>'
-    bs = {"adult": "15px", "large": "19px", "kids": "20px"}[p["kind"]]
+    bs = {"adult": "15px", "book": "15px", "large": "19px", "kids": "20px"}[p["kind"]]
     cols = 4 if len(words) > 16 else 3
     if cols == 4: bs = "14px"
     bank = f'<div class="bank" style="--cols:{cols};--bs:{bs}"><b>Find these {len(words)} words</b><ul>{"".join(f"<li>{E(label[w])}</li>" for w in words)}</ul></div>'
@@ -297,6 +304,7 @@ PACK_CSS = """
 .toc b.h{display:block;font:700 13px/1 "Libre Franklin";color:#fff;background:var(--lv);border-radius:6px;padding:5px 8px;margin-bottom:3px}
 .toc div.e{display:flex;gap:5px;font:400 9.6px/1.36 "Libre Franklin";color:#333;border-bottom:1px dotted #ddd;white-space:nowrap;overflow:hidden}
 .toc div.e i{font-style:normal;font-weight:700;width:19px;flex:none;color:#6B6B6B}
+.toc .es.two{columns:2;column-gap:8px}.toc .es.two div.e{break-inside:avoid;font-size:8.6px}
 .fine{display:grid;grid-template-columns:1fr 1fr;gap:2px 24px}
 .divider{width:8.5in;height:11in;display:flex;flex-direction:column;align-items:center;justify-content:center;page-break-after:always;font-family:"Libre Franklin";color:#121212;text-align:center}
 .divider .lv{color:#fff;background:var(--lv);border-radius:999px;padding:10px 22px;font:800 18px/1 "Libre Franklin";letter-spacing:.14em;text-transform:uppercase}
@@ -329,9 +337,9 @@ def cover(pack):
 def inside(pack, items):
     mixed = pack["slug"] in ("christmas-puzzle-pack", "kids-christmas-activity-pack")
     cols = ""
-    for level, _ in LEVELS:
+    for level, count in levels_of(pack):
         es = "".join(f'<div class="e"><i>{p["num"]}</i>{E(p["title"])}{" &middot; " + KICK[p["type"]].split()[1] if mixed else ""}</div>' for p in items if p["level"] == level)
-        cols += f'<div style="--lv:{LEVEL_COLOR[level]}"><b class="h">{level.capitalize()}</b>{es}</div>'
+        cols += f'<div style="--lv:{LEVEL_COLOR[level]}"><b class="h">{level.capitalize()}</b><div class="es{" two" if count > 40 else ""}">{es}</div></div>'
     _, credit = photo_for(pack)
     credit_line = f'<p style="margin-top:4px;color:#6B6B6B">Cover photo: {E(credit)}</p>' if credit else ""
     return (f'<div class="inside"><h2>Inside this pack</h2><p>{E(pack["sub"])}. Answers are at the back, four to a page.</p>'
@@ -351,7 +359,7 @@ def sheets(pack):
     f = CACHE / f'{pack["slug"]}.json'
     if f.exists() and "--covers" in sys.argv: return json.loads(f.read_text())
     items = specs(pack)
-    CUR.update(title=pack["title"], unit="Sheet" if pack["slug"] == "christmas-word-ladders" else "Puzzle")
+    CUR.update(title=pack["title"], unit="Sheet" if pack["slug"] == "christmas-word-ladders" else "Puzzle", total=sum(c for _, c in levels_of(pack)))
     fronts, backs = [], []
     for p in items:
         a, b = make(p, 9000 + p["num"] * 37 + len(pack["slug"]))
@@ -363,7 +371,7 @@ def sheets(pack):
 def build_pack(pack, out_dir, browser):
     data = sheets(pack); items = data["items"]
     body, i = "", 0
-    for level, count in LEVELS:
+    for level, count in levels_of(pack):
         body += divider(level, i + 1, i + count) + "".join(data["fronts"][i:i + count]); i += count
     keys = ""
     for j in range(0, len(data["backs"]), 4):
@@ -393,7 +401,8 @@ def main(out):
         b.close()
     z = out / "BGameWorld-christmas-bundle.zip"
     with zipfile.ZipFile(z, "w", zipfile.ZIP_DEFLATED) as zf:
-        for p in made: zf.write(p, p.name)
+        for p in made:
+            if "word-search-book" not in p.name: zf.write(p, p.name)     # the book is sold on its own
     print(z.name)
 
 if __name__ == "__main__":

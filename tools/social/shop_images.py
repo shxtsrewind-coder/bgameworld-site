@@ -56,7 +56,8 @@ def main(pdf_dir, only):
             pdf = pdf_dir / f"BGameWorld-{s}.pdf"
             cover = render_page(pdf, 1, 600); cover.save(IMG / f"{s}-cover.jpg", quality=84)
             big = render_page(pdf, 1, 900); big.save(tmpd / f"{s}-c.png")
-            for i, n in enumerate((4, 35, 76), 1):    # the first easy, medium and hard puzzles
+            (_, e), (_, m), _h = sp.levels_of(pack)
+            for i, n in enumerate((4, 5 + e, 6 + e + m), 1):    # the first easy, medium and hard puzzles
                 pg = render_page(pdf, n, 600); pg.save(IMG / f"{s}-{i}.jpg", quality=84)
                 if i >= 2: render_page(pdf, n, 900).save(tmpd / f"{s}-{i - 1}.png")
             body = (f'<div class="l"></div><div class="t"><b>INSTANT PDF DOWNLOAD</b><h1>{E(pack["title"])}</h1><p>{E(pack["sub"])}</p>'
@@ -67,7 +68,7 @@ def main(pdf_dir, only):
             body = f'<div class="l"></div><div class="f" style="left:0;right:0;top:40px;width:600px;height:560px">{fan([tmpd / f"{s}-1.png", tmpd / f"{s}-c.png"], [(250, 50, 8, 300), (110, 20, -4, 360)])}</div>'
             shoot(page, CARD.format(font=d.FONT, w=600, h=600, body=body), gum / f"{s}-thumb.jpg", 600, 600)
             print(s, "pictures done")
-        covers = [IMG / f'{p["slug"]}-cover.jpg' for p in reversed(sp.PACKS)]
+        covers = [IMG / f'{p["slug"]}-cover.jpg' for p in reversed(sp.PACKS) if p["slug"] != "christmas-word-search-book"]
         pos = [(0, 70, -12, 250), (100, 40, -4, 250), (200, 40, 4, 250), (300, 70, 12, 250)]
         body = (f'<div class="l"></div><div class="t"><b>BEST VALUE</b><h1>Christmas Bundle</h1><p>All four Christmas puzzle packs, 400 pages of puzzles: '
                 f'word searches, large print, kids\' puzzles and word ladders.</p><div class="chips"><span>4 packs</span><span>Answer keys</span><span>Save $7</span></div></div>'
