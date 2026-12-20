@@ -920,8 +920,16 @@
     if (!g || location.pathname.indexOf("/play/" + g.guide + "/") === 0) return;
     var key = "bgw-new:" + g.art, n = parseInt(store(key) || "0", 10);
     if (n < 0 || n >= 3) return;
-    store(key, String(n + 1));
-    setTimeout(function () {
+    // Shown only once the visitor starts using the page (a scroll or a tap), never as a pop-up on arrival.
+    var shown = false;
+    function go() {
+      if (shown) return; shown = true;
+      removeEventListener("scroll", go); removeEventListener("pointerdown", go);
+      store(key, String(n + 1));
+      later();
+    }
+    addEventListener("scroll", go, { passive: true }); addEventListener("pointerdown", go);
+    function later() { setTimeout(function () {
       if (document.querySelector('[role="dialog"][aria-modal="true"]')) return;
       var host = document.createElement("div");
       host.setAttribute("data-bgw", "new-game");
@@ -941,7 +949,7 @@
       document.body.appendChild(host);
       root.querySelector("button").onclick = function () { store(key, "-1"); host.remove(); };
       root.querySelector("a.go").onclick = function () { store(key, "-1"); };
-    }, 2500);
+    }, 1200); }
   })();
 
   // ---------- for pages ----------
