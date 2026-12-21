@@ -5,7 +5,7 @@ Each theme reuses design.post_html (same puzzle visuals and size checks) and add
   pop   - Bold Pop: the game's own colour full-bleed, chunky black outlines and hard shadows, a sticker
   book  - Puzzle Book: cream newsprint page, navy ink, a red rubber stamp
 
-    python3 themes.py   # renders samples of every theme to /home/claude/theme-samples/
+    python3 themes.py   # renders samples of every theme to theme-samples/ in the system temp folder
 """
 import design as d
 
@@ -124,7 +124,7 @@ if __name__ == "__main__":
     import render, dec2
     P = {p["id"]: p for p in dec2.build_puzzles()}
     samples = [("p174", "pin"), ("p173", "fb"), ("p175", "pin"), ("p177", "fb")]
-    out = pathlib.Path("/home/claude/theme-samples"); out.mkdir(exist_ok=True); tmp = pathlib.Path(tempfile.mkdtemp())
+    out = pathlib.Path(tempfile.gettempdir()) / "theme-samples"; out.mkdir(exist_ok=True); tmp = pathlib.Path(tempfile.mkdtemp())
     with sync_playwright() as pw:
         b = pw.chromium.launch()
         for theme in CSS:

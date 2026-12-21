@@ -26,5 +26,13 @@ Needs Python 3 with playwright, numpy and Pillow, plus Node 22+ (it runs Scrambl
   clips), images in social/fan/, schedule in src/fanposts.json, posted by src/fanpage.js. Facebook links always go in
   the Page's first comment, never in the post (src/fblink.js).
 
+- `dec2.py`, `dec3.py`: the later fortnights (p173-p242, p243-p312). dec3.py finds and checks its puzzles automatically
+  from word lists; copy it for the next batch (see AGENTS.md at the repo root for the full steps).
+- `themes.py`: the post and Pin looks (Christmas Night until 6 Jan 2027, then Bold Pop); `theme_for(date)`.
+- `fanpage2.py`: the fan page's second fortnight (21 Dec - 3 Jan). `shorts_dec3.py`, `instagram_dec3.py`: Shorts and
+  Instagram for the same period. `reels_schedule.py`: Facebook Reels from the Short videos.
+- `shop_pins.py`: Pins for the shop's own Pinterest board (`/feed/pins/shop.xml`).
+- `pinaccounts.py`: CSVs for Pinterest accounts 3-5.
+
 Outputs: `social/fb/<id>.png` (1080x1350), `social/pin/<id>.jpg` (1000x1500), `a/<id>/index.html`,
 and new rows in `src/posts.json` and `src/pins.json`.

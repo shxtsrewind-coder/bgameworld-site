@@ -6,6 +6,7 @@ wrangler.jsonc
 src
 PRODUCT.md
 DESIGN.md
+AGENTS.md
 .impeccable
 tools
 .wrangler
