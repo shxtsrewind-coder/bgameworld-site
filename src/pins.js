@@ -30,7 +30,7 @@ export function pinFeed(url, now) {
   const board = m[1];
   const [name, about] = BOARDS[board];
   const items = pins
-    .filter((p) => (board === "all" ? p.board !== "shop" : p.board === board) && Date.parse(p.at) <= now)
+    .filter((p) => (board === "all" ? p.board !== "shop" : p.board === board) && !p.via && Date.parse(p.at) <= now)  // via: posted another way (a CSV upload)
     .sort((a, b) => Date.parse(b.at) - Date.parse(a.at));
   const x = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
   const body = items.map((p) => `
