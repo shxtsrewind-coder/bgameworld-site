@@ -170,9 +170,11 @@ def find_searches(need):
     raise SystemExit(f"only {len(out)} searches")
 
 # ------------------------------------------------------------------ Warmezy: rows picked from the game's own rankings
-WARM = [("sweater", "A cosy secret word", "Pull it over your head. "), ("cocoa", "A warming secret word", "Marshmallows on top. "),
-        ("fireworks", "A sparkly secret word", "Look up at midnight. "), ("resolution", "A fresh-start secret word", "New year, new you. "),
-        ("snowstorm", "A wintry secret word", "Stay indoors tonight. "), ("sledge", "A snowy secret word", "Down the hill we go. ")]
+WARM = [("sweater", "A cosy secret word", "Pull it over your head. "), ("sleigh", "A festive secret word", "Dashing through the snow. "),
+        ("fireworks", "A sparkly secret word", "Look up at midnight. "), ("countdown", "A New Year's secret word", "Ten, nine, eight... "),
+        ("snowstorm", "A wintry secret word", "Stay indoors tonight. "), ("confetti", "A party secret word", "Throw it in the air. ")]
+# Each secret word's closest words in Warmezy were read before picking it: cocoa (commodities), sledge (hammers)
+# and resolution (the UN kind) were dropped because their neighbours don't match the season.
 def warm_auto(secret, headline, flavour):
     o = g.warm_options(secret)
     top = [w for w, _ in o["top"] if w != secret and secret not in w and w not in secret]

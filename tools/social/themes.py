@@ -35,6 +35,10 @@ CSS = {
 .xmas .scs{{border-color:rgba(255,255,255,.55)}}
 .xmas .sl{{border-color:rgba(255,255,255,.55);color:#C9D4F2}}
 .xmas .wr{{color:#fff;border-bottom-color:rgba(255,255,255,.18)}}.xmas .wr.secret{{border-color:#fff;color:#C9D4F2}}
+.xmas .alist li{{color:#C9D4F2;border-top-color:rgba(255,255,255,.18)}}.xmas .alist li b{{color:#fff}}
+.xmas .alist li.good b:first-child{{background:#3A8B55;color:#fff}}
+.xmas .close div{{color:#fff;border-top-color:rgba(255,255,255,.18)}}.xmas .close span{{color:#C9D4F2}}
+.xmas .moves{{color:#fff}}
 .xmas .foot{{border-top:2px solid rgba(255,255,255,.2)}}
 .xmas .pill{{background:#D7263D;color:#fff;box-shadow:0 6px 20px rgba(215,38,61,.5);font-weight:700}}
 """,

@@ -40,12 +40,34 @@ h1{margin:16px 0 0;font:700 54px/.98 "Zilla Slab",serif;letter-spacing:-.02em}
 .pill{background:#121212;color:#fff;font:600 15px/1 "Libre Franklin",sans-serif;padding:12px 18px;border-radius:999px}
 """
 
+THEME_CSS = {   # the new look (themes.py): Christmas Night until 6 Jan, then Bold Pop
+"xmas": """
+.post{position:relative;background:radial-gradient(130% 75% at 50% 0%,#1E3270 0%,#0F1D48 52%,#091333 100%);color:#fff;padding-top:46px}
+.post::before{content:"";position:absolute;inset:0;background-image:SNOW;background-size:140px 140px;opacity:.55;pointer-events:none}
+.post>*{position:relative;z-index:1}.post>.lights{position:absolute;left:0;top:0;z-index:2}
+.date{border-bottom-color:rgba(255,255,255,.2)}.date span{color:#F4C95D;text-transform:uppercase;letter-spacing:.1em;font-size:13px}
+.sub{color:#C9D4F2}.sq{box-shadow:0 0 0 3px #fff,0 0 24px var(--tile)}.sq i{background:#D7263D}
+.foot{border-top:2px solid rgba(255,255,255,.2)}.pill{background:#D7263D;font-weight:700}
+""",
+"pop": """
+.post{position:relative;background:#FFD23F}
+.post::before{content:"";position:absolute;inset:0;background:radial-gradient(rgba(0,0,0,.09) 1.3px,transparent 1.7px) 0 0/13px 13px;pointer-events:none}
+.post>*{position:relative;z-index:1}
+h1{font:400 50px/1 "Archivo Black",sans-serif;letter-spacing:-.015em}.sub{color:#121212;font-weight:600}
+.date{border-bottom:3px solid #121212}.sq{border:3px solid #121212;box-shadow:5px 5px 0 #121212}
+.foot{border-top:0}.pill{background:#fff;color:#121212;border:3px solid #121212;box-shadow:4px 4px 0 #121212;font-weight:800}
+"""}
+
 def html(day, guides, launch=False):
     date = dt.date.fromisoformat(day)
     tiles = "".join(f'<div class="g"><span class="sq" style="--tile:{d.GAMES[x]["color"]}">{d.GAMES[x]["icon"]}<i>{i + 1}</i></span><b>{d.e(d.GAMES[x]["name"])}</b></div>'
                     for i, x in enumerate(guides))
-    return f"""<!doctype html><html><head><meta charset="utf-8"><style>{d.FONT}{CSS}</style></head><body>
-<div class="post"><div class="date">{date.strftime('%A')}, {date.strftime('%B')} {date.day}<span>The Daily Challenge</span></div>
+    import themes
+    th = themes.theme_for(day) if day >= "2026-12-25" else None
+    css = THEME_CSS[th].replace("SNOW", themes.SNOW) if th else ""
+    lights = themes._lights(540) if th == "xmas" else ""
+    return f"""<!doctype html><html><head><meta charset="utf-8"><style>{d.FONT}{CSS}{css}</style></head><body>
+<div class="post">{lights}<div class="date">{date.strftime('%A')}, {date.strftime('%B')} {date.day}<span>The Daily Challenge</span></div>
 <h1>Today's three</h1>
 <p class="sub">The same three games for everyone. Finish all three to grow your streak and climb the leaderboard.</p>
 <div class="seven">{tiles}</div>
@@ -68,7 +90,10 @@ ENDS = ["Which one will slow you down? 👇", "Comment when you've finished all 
         "Can you get through all three? 👇", "Tag someone who'd beat you 👇", "What's your streak? 👇"]
 SPECIAL = {"2026-11-26": "Happy Thanksgiving! 🦃 Today's Daily Challenge is live.",
            "2026-12-24": "It's Christmas Eve! 🎄 Today's Daily Challenge is live.",
-           "2026-12-25": "Merry Christmas! 🎄 Today's Daily Challenge is live."}
+           "2026-12-25": "Merry Christmas! 🎄 Today's Daily Challenge is live.",
+           "2026-12-26": "Boxing Day brain workout 🎁 Today's Daily Challenge is live.",
+           "2026-12-31": "Last challenge of the year! 🎆 Finish strong.",
+           "2027-01-01": "Happy New Year! 🎉 The first Daily Challenge of 2027 is live."}
 
 def captions(day, guides, i):
     date = dt.date.fromisoformat(day)

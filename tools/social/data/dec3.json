@@ -60,8 +60,8 @@
   "game": "lingoezy",
   "at": "2026-12-26T19:00:00Z",
   "theme": "xmas",
-  "headline": "\u201cArgument\u201d in Italian?",
-  "ans_title": "The answer is A: litigio"
+  "headline": "\u201cTo become\u201d in German?",
+  "ans_title": "The answer is A: werden"
  },
  {
   "id": "p251",
@@ -116,8 +116,8 @@
   "game": "warmezy",
   "at": "2026-12-28T16:00:00Z",
   "theme": "xmas",
-  "headline": "A warming secret word",
-  "ans_title": "The secret word was COCOA"
+  "headline": "A festive secret word",
+  "ans_title": "The secret word was SLEIGH"
  },
  {
   "id": "p258",
@@ -148,8 +148,8 @@
   "game": "lingoezy",
   "at": "2026-12-29T16:00:00Z",
   "theme": "xmas",
-  "headline": "\u201cEmbarrassed\u201d in Spanish?",
-  "ans_title": "The answer is A: avergonzado"
+  "headline": "\u201cTo record\u201d in Spanish?",
+  "ans_title": "The answer is A: grabar"
  },
  {
   "id": "p262",
@@ -220,8 +220,8 @@
   "game": "lingoezy",
   "at": "2026-12-31T19:00:00Z",
   "theme": "xmas",
-  "headline": "\u201cEventually\u201d in German?",
-  "ans_title": "The answer is A: schlie\u00dflich"
+  "headline": "\u201cInjury\u201d in French?",
+  "ans_title": "The answer is A: blessure"
  },
  {
   "id": "p271",
@@ -252,8 +252,8 @@
   "game": "warmezy",
   "at": "2027-01-01T19:00:00Z",
   "theme": "xmas",
-  "headline": "A fresh-start secret word",
-  "ans_title": "The secret word was RESOLUTION"
+  "headline": "A New Year's secret word",
+  "ans_title": "The secret word was COUNTDOWN"
  },
  {
   "id": "p275",
@@ -308,8 +308,8 @@
   "game": "lingoezy",
   "at": "2027-01-03T16:00:00Z",
   "theme": "xmas",
-  "headline": "\u201cShop\u201d in French?",
-  "ans_title": "The answer is B: magasin"
+  "headline": "\u201cExpert\u201d in Portuguese?",
+  "ans_title": "The answer is B: especialista"
  },
  {
   "id": "p282",
@@ -404,16 +404,16 @@
   "game": "warmezy",
   "at": "2027-01-06T16:00:00Z",
   "theme": "xmas",
-  "headline": "A snowy secret word",
-  "ans_title": "The secret word was SLEDGE"
+  "headline": "A party secret word",
+  "ans_title": "The secret word was CONFETTI"
  },
  {
   "id": "p294",
   "game": "lingoezy",
   "at": "2027-01-06T19:00:00Z",
   "theme": "xmas",
-  "headline": "\u201cRumour\u201d in Italian?",
-  "ans_title": "The answer is A: diceria"
+  "headline": "\u201cLecture\u201d in Spanish?",
+  "ans_title": "The answer is A: conferencia"
  },
  {
   "id": "p295",
