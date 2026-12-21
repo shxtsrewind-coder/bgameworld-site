@@ -1,13 +1,13 @@
 """Pins for the shop (bgameworld.com/shop/), on their own Pinterest board: "Printable Puzzle Packs".
 
-Every product gets two Pin designs (Pinterest likes fresh pictures for the same page):
+Every product gets four Pin designs (Pinterest likes fresh pictures for the same page), among them:
   packs   - "fan": the photo cover over two sample pages, on the shop's Christmas navy
           - "inside": one sample page up close, on cream paper
   bundle  - "fan" of the four covers / a 2x2 grid with the saving
   kids    - the product picture on its theme colour (Christmas red, ocean teal) / on white with the age up top
 Each Pin links to its product on the shop page (/shop/#<id> scrolls to it), tagged utm_campaign=shop.
 
-Schedule: twice a day (08:00, 20:00 UTC): Christmas products 21-31 Dec, then the Ocean ones 1-4 Jan.
+Schedule: four a day (06, 12, 18, 23 UTC): Christmas products 21-31 Dec (44 Pins), then the Ocean ones 1-4 Jan (16).
 The Pins join src/pins.json with board "shop"; src/pins.js serves them at /feed/pins/shop.xml only
 (the puzzle feeds, all.xml included, leave them out).
 
@@ -84,6 +84,44 @@ h1{{margin:12px 0 0;font:700 40px/1.03 "Zilla Slab",serif;letter-spacing:-.015em
 .kidw .sub{{color:#4A4A4A;font-weight:500}}
 .kidw .pill{{color:#fff}}.kidw.christmas .pill{{background:#C81F2D}}.kidw.ocean .pill{{background:#1A9DBB}}
 .kidw .price{{background:#FFD23F;color:#121212}}
+/* red levels */
+.red{{background:radial-gradient(120% 80% at 50% 0%,#E8434F 0%,#C81F2D 60%,#9E1220 100%);color:#fff;padding:52px 28px 0}}
+.red .lab{{background:#fff;color:#C81F2D}}.red .sub{{color:#FFE3E5}}
+.red .lvl{{position:absolute;z-index:4;font:800 12px/1 "Libre Franklin";letter-spacing:.12em;text-transform:uppercase;padding:7px 10px;border-radius:999px;background:#fff;color:#C81F2D;transform:translateX(-50%)}}
+.red .pill{{background:#FFD23F;color:#121212}}.red .price{{background:#FFD23F;color:#121212}}
+/* pine photo */
+.pine{{background:radial-gradient(120% 80% at 50% 0%,#2E7D5B 0%,#1E5C46 55%,#123D2F 100%);color:#fff;padding:52px 28px 0}}
+.pine .lab{{background:#F4C95D;color:#123D2F}}.pine .sub{{color:#D8EFE4}}
+.pine .pill{{background:#D7263D;color:#fff}}.pine .price{{background:#F4C95D;color:#123D2F}}
+.pine ul{{position:absolute;left:30px;right:30px;margin:0;padding:0;list-style:none;font:600 16px/1.35 "Libre Franklin"}}
+.pine li{{padding-left:24px;position:relative;margin:0 0 8px}}.pine li::before{{content:"✓";position:absolute;left:0;font-weight:800;color:#F4C95D}}
+/* cream checklist */
+.list{{background:#F6EFDD;color:#1D2B4F;padding:34px 28px 0}}
+.list .lab{{background:#C81F2D;color:#fff}}
+.list .rows{{position:absolute;left:28px;right:28px;top:210px;margin:0;padding:0;list-style:none}}
+.list .rows li{{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1.5px dashed #1D2B4F;font:700 18px/1.2 "Libre Franklin"}}
+.list .rows li span{{font:700 20px/1 "Zilla Slab",serif;color:#4B5675;text-decoration:line-through}}
+.list .tot{{position:absolute;left:28px;right:28px;top:470px;display:flex;justify-content:space-between;align-items:baseline;font:700 22px/1 "Zilla Slab",serif}}
+.list .tot b{{font-size:54px;color:#C81F2D}}
+.list .pill{{background:#1D2B4F;color:#fff}}
+/* kids: tilted card on the theme colour, kids: cream checklist */
+.kidt{{color:#fff;padding:40px 28px 0;text-align:center}}
+.kidt.christmas{{background:radial-gradient(120% 80% at 50% 0%,#2E7D5B 0%,#1E5C46 60%,#123D2F 100%)}}
+.kidt.ocean{{background:radial-gradient(120% 80% at 50% 0%,#5B8DEF 0%,#3A66C9 60%,#26489A 100%)}}
+.kidt h1{{font:400 44px/1.02 "Archivo Black",sans-serif;text-shadow:0 3px 0 rgba(0,0,0,.18)}}
+.kidt .lab{{background:#FFD23F;color:#121212}}.kidt .sub{{color:#fff;opacity:.92}}
+.kidt .card{{position:absolute;left:30px;right:30px;border-radius:18px;overflow:hidden;background:#fff;border:6px solid #fff;box-shadow:0 18px 40px rgba(0,0,0,.35);transform:rotate(-3deg)}}
+.kidt .card img{{display:block;width:100%;height:auto}}
+.kidt .pill{{background:#FFD23F;color:#121212}}.kidt .price{{background:#fff;color:#121212}}
+.kidc{{background:#FFFDF8;color:#121212;padding:34px 28px 0;border:10px solid var(--k)}}
+.kidc.christmas{{--k:#C81F2D}}.kidc.ocean{{--k:#1A9DBB}}
+.kidc .lab{{background:var(--k);color:#fff}}
+.kidc h1{{font:400 32px/1.06 "Archivo Black",sans-serif}}
+.kidc .card{{position:absolute;left:24px;right:24px;border-radius:14px;overflow:hidden;border:3px solid #121212}}
+.kidc .card img{{display:block;width:100%;height:auto}}
+.kidc ul{{position:absolute;left:26px;right:26px;margin:0;padding:0;list-style:none;font:600 16px/1.35 "Libre Franklin"}}
+.kidc li{{padding-left:26px;position:relative;margin:0 0 8px}}.kidc li::before{{content:"☐";position:absolute;left:0;font-weight:800;color:var(--k)}}
+.kidc .pill{{background:var(--k);color:#fff}}.kidc .price{{background:#FFD23F;color:#121212}}
 """
 LOGO = f'<img src="file://{SITE}/logo.webp" alt="">'
 
@@ -149,6 +187,66 @@ def kid_white(p):
 <div class="price" style="right:22px;top:254px">${p['price']}<small>PDF</small></div>
 <div class="cta">{LOGO}<span class="pill">{E(p['age'])} · Print at home</span></div></div>"""
 
+HOOK = {"christmas-word-search-book": "A cozy puzzle book for the holidays",
+        "christmas-puzzle-pack": "Christmas puzzles for grown-ups",
+        "large-print-christmas-word-search": "Big, clear letters. Easy on the eyes.",
+        "kids-christmas-activity-pack": "Keep the kids busy over the holidays",
+        "christmas-word-ladders": "900 word ladders for word lovers"}
+WHAT = {"christmas-word-search-book": ["150 word searches", "Christmas and winter themes", "Grids from 13 x 13 to 17 x 17"],
+        "christmas-puzzle-pack": ["74 word searches", "44 word scrambles", "32 sheets of word ladders"],
+        "large-print-christmas-word-search": ["150 large print word searches", "Grids from 10 x 10 to 13 x 13", "Great for seniors"],
+        "kids-christmas-activity-pack": ["104 word searches", "46 word scrambles", "For ages 6 to 10"],
+        "christmas-word-ladders": ["900 ladders on 150 pages", "From 3 moves up to 7", "Change one letter at a time"]}
+
+def pack_levels(p):
+    pages = "".join(f'<img class="sheet" src="{img(p["id"] + f"-{k}.jpg")}" style="width:142px;left:{28 + (k - 1) * 151}px;top:{300 + (k == 2) * -14}px;transform:rotate({(-4, 0, 4)[k - 1]}deg)">'
+                    f'<span class="lvl" style="left:{99 + (k - 1) * 151}px;top:{500 + (k == 2) * -14}px">{("Easy", "Medium", "Hard")[k - 1]}</span>' for k in (1, 2, 3))
+    return f"""<div class="p red snow">{themes._lights(500)}<span class="lab">{E(p['name'])}</span><h1>Easy, medium or hard?</h1>
+<p class="sub">All three are inside: {E(p['tag'])}, from a gentle warm-up to a real challenge.</p>
+{pages}<div class="price" style="right:24px;top:556px">${p['price']}<small>PDF</small></div>
+<div class="cta">{LOGO}<span class="pill">Answer keys included</span></div></div>"""
+
+def pack_photo(p):
+    pts = "".join(f"<li>{E(x)}</li>" for x in WHAT[p["id"]])
+    return f"""<div class="p pine snow">{themes._lights(500)}<span class="lab">Printable PDF</span><h1>{E(HOOK[p['id']])}</h1>
+<img class="sheet" src="{img(p['id'] + '-cover.jpg')}" style="width:230px;left:30px;top:250px;transform:rotate(-4deg)">
+<div class="price" style="left:200px;top:226px">${p['price']}<small>PDF</small></div>
+<ul style="left:286px;top:300px;right:24px">{pts}<li>Answer keys</li></ul>
+<div class="cta">{LOGO}<span class="pill">{E(p['name'])}</span></div></div>"""
+
+def bundle_gift(b, total):
+    covers = ["christmas-puzzle-pack", "large-print-christmas-word-search", "kids-christmas-activity-pack", "christmas-word-ladders"]
+    fan = "".join(f'<img class="sheet" src="{img(c + "-cover.jpg")}" style="width:180px;left:{40 + i * 74}px;top:{300 + abs(i - 1.5) * 12}px;transform:rotate({-10 + i * 7}deg)">'
+                  for i, c in enumerate(covers))
+    return f"""<div class="p pine snow">{themes._lights(500)}<span class="lab">Last-minute gift</span><h1>A Christmas gift that arrives in seconds</h1>
+<p class="sub">4 printable puzzle packs for the whole family. Buy, download, print. No shipping.</p>
+{fan}<div class="price" style="right:24px;top:262px;background:#D7263D;color:#fff">${b['price']}<small><s>${total}</s></small></div>
+<div class="cta">{LOGO}<span class="pill">Instant download</span></div></div>"""
+
+def bundle_list(b, packs, total):
+    names = ["christmas-puzzle-pack", "large-print-christmas-word-search", "kids-christmas-activity-pack", "christmas-word-ladders"]
+    rows = "".join(f"<li>{E(packs[n]['name'])}<span>${packs[n]['price']}</span></li>" for n in names)
+    return f"""<div class="p list"><span class="lab">Christmas Bundle</span><h1>Everything in one download</h1>
+<p class="sub" style="color:#4B5675">Four printable packs, easy to hard, answer keys in every one.</p>
+<ul class="rows">{rows}</ul><div class="tot"><span>All four, <s style="color:#4B5675">${total}</s></span><b>${b['price']}</b></div>
+<div class="cta">{LOGO}<span class="pill">Save ${total - b['price']} · Instant download</span></div></div>"""
+
+def kid_tilt(p):
+    hook = "Holiday boredom buster!" if p["theme"] == "christmas" else "Ocean fun for little explorers!"
+    return f"""<div class="p kidt {p['theme']} snow"><span class="lab">{E(p['age'])}</span><h1>{E(hook)}</h1>
+<p class="sub">{E(p['name'])} · printable PDF</p>
+<div class="card" style="top:300px"><img src="{img('pr-' + p['id'] + '.jpg')}"></div>
+<div class="price" style="right:18px;top:262px">${p['price']}<small>PDF</small></div>
+<div class="cta">{LOGO}<span class="pill">Download, print, play</span></div></div>"""
+
+def kid_check(p):
+    pts = "".join(f"<li>{E(x[0].upper() + x[1:])}</li>" for x in bullets(p["line"])[:3]) + "<li>US Letter and A4</li>"
+    return f"""<div class="p kidc {p['theme']}"><span class="lab">Printable for kids</span><h1>{E(p['name'])}</h1>
+<div class="card" style="top:176px"><img src="{img('pr-' + p['id'] + '.jpg')}"></div>
+<div class="price" style="right:14px;top:150px">${p['price']}<small>PDF</small></div>
+<ul style="top:438px">{pts}</ul>
+<div class="cta">{LOGO}<span class="pill">{E(p['age'])}</span></div></div>"""
+
 # ------------------------------------------------------------------ titles and descriptions (what Pinterest search reads)
 KEYS = {"christmas-word-search-book": "Christmas word search printable, puzzle book for adults, winter word search",
         "christmas-puzzle-pack": "Christmas puzzles for adults, word scramble, word ladder, printable puzzle pack",
@@ -175,22 +273,28 @@ def pin_text(p, kind):
 def link(prod_id, pid):
     return f"https://bgameworld.com/shop/?utm_source=pinterest&utm_medium=social&utm_campaign=shop&utm_content={pid}#{prod_id}"
 
+SLOTS = (6, 12, 18, 23)       # UTC: four a day
+
 def plan():
     S = products(); packs = {p["id"]: p for p in S["PRODUCTS"]}; kids = {p["id"]: p for p in S["KIDS"]}; b = S["BUNDLE"]
     fan_b, total = bundle_fan(b, S["PRODUCTS"])
     xmas_kids = [k for k in kids.values() if k["theme"] == "christmas"]; ocean = [k for k in kids.values() if k["theme"] == "ocean"]
     P = list(packs.values())
-    first = [("christmas-bundle", "bundle", fan_b)]
-    for pk, kd in zip(P, xmas_kids):
-        first += [(pk["id"], "pack", pack_fan(pk)), (kd["id"], "kid", kid_color(kd))]
-    second = [("christmas-bundle", "bundle", bundle_grid(b, total))]
-    for pk, kd in zip(P, xmas_kids):
-        second += [(pk["id"], "pack", pack_inside(pk)), (kd["id"], "kid", kid_white(kd))]
-    xmas = first + second
-    oc = [(k["id"], "kid", kid_color(k)) for k in ocean] + [(k["id"], "kid", kid_white(k)) for k in ocean]
-    slots = [dt.datetime(2026, 12, 21, 8, tzinfo=dt.timezone.utc) + dt.timedelta(hours=12 * i) for i in range(len(xmas))]
-    assert slots[-1] < dt.datetime(2027, 1, 1, tzinfo=dt.timezone.utc), slots[-1]
-    oslots = [dt.datetime(2027, 1, 1, 8, tzinfo=dt.timezone.utc) + dt.timedelta(hours=12 * i) for i in range(len(oc))]
+    rounds = [  # every product once per round; the gift Pin goes out before Christmas
+        (fan_b, pack_fan, kid_color), (bundle_gift(b, total), pack_inside, kid_white),
+        (bundle_grid(b, total), pack_levels, kid_tilt), (bundle_list(b, packs, total), pack_photo, kid_check)]
+    xmas = []
+    for bundle_html, pack_f, kid_f in rounds:
+        xmas.append(("christmas-bundle", "bundle", bundle_html))
+        for pk, kd in zip(P, xmas_kids):
+            xmas += [(pk["id"], "pack", pack_f(pk)), (kd["id"], "kid", kid_f(kd))]
+    oc = [(k["id"], "kid", f(k)) for f in (kid_color, kid_white, kid_tilt, kid_check) for k in ocean]
+    day0, ocean0 = dt.datetime(2026, 12, 21, tzinfo=dt.timezone.utc), dt.datetime(2027, 1, 1, tzinfo=dt.timezone.utc)
+    slots = [day0 + dt.timedelta(days=i // 4, hours=SLOTS[i % 4]) for i in range(len(xmas))]
+    oslots = [ocean0 + dt.timedelta(days=i // 4, hours=SLOTS[i % 4]) for i in range(len(oc))]
+    assert slots[-1] < ocean0, slots[-1]
+    gift = next(i for i, x in enumerate(xmas) if "Last-minute gift" in x[2])
+    assert slots[gift] < dt.datetime(2026, 12, 24, 12, tzinfo=dt.timezone.utc), slots[gift]
     rows = []
     for k, ((prod, kind, html), at) in enumerate(zip(xmas + oc, slots + oslots)):
         pid = f"s{k + 1:03d}"

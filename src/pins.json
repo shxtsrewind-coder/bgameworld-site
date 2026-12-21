@@ -2377,7 +2377,7 @@
  },
  {
   "id": "s001",
-  "at": "2026-12-21T08:00:00Z",
+  "at": "2026-12-21T06:00:00Z",
   "board": "shop",
   "game": "shop",
   "title": "Christmas Puzzle Bundle: 4 Printable Packs, 600 Pages, $9",
@@ -2396,6 +2396,17 @@
   "link": "https://bgameworld.com/play/wordezy/?utm_source=pinterest&utm_medium=social&utm_campaign=wordezy&utm_content=p213",
   "image": "https://bgameworld.com/social/pin/p213.jpg",
   "bytes": 90833
+ },
+ {
+  "id": "s002",
+  "at": "2026-12-21T12:00:00Z",
+  "board": "shop",
+  "game": "shop",
+  "title": "Christmas Word Search Book: 150 Puzzles, Printable PDF",
+  "description": "150 Christmas and winter word searches, 45 easy, 60 medium and 45 hard, on grids from 13 x 13 up to 17 x 17. Answer keys included. Instant PDF download: print at home or solve on screen. Christmas word search printable, puzzle book for adults, winter word search.",
+  "link": "https://bgameworld.com/shop/?utm_source=pinterest&utm_medium=social&utm_campaign=shop&utm_content=s002#christmas-word-search-book",
+  "image": "https://bgameworld.com/social/shoppin/s002.jpg",
+  "bytes": 190581
  },
  {
   "id": "p239",
@@ -2420,15 +2431,26 @@
   "bytes": 97966
  },
  {
-  "id": "s002",
-  "at": "2026-12-21T20:00:00Z",
+  "id": "s003",
+  "at": "2026-12-21T18:00:00Z",
   "board": "shop",
   "game": "shop",
-  "title": "Christmas Word Search Book: 150 Puzzles, Printable PDF",
-  "description": "150 Christmas and winter word searches, 45 easy, 60 medium and 45 hard, on grids from 13 x 13 up to 17 x 17. Answer keys included. Instant PDF download: print at home or solve on screen. Christmas word search printable, puzzle book for adults, winter word search.",
-  "link": "https://bgameworld.com/shop/?utm_source=pinterest&utm_medium=social&utm_campaign=shop&utm_content=s002#christmas-word-search-book",
-  "image": "https://bgameworld.com/social/shoppin/s002.jpg",
-  "bytes": 190581
+  "title": "Christmas Activity Pack for Kids: Printable PDF, Ages 4 to 8",
+  "description": "24 pages of holiday fun: coloring pages, easy word searches, mazes and dot-to-dots, all in the same cozy style. Printable PDF, US Letter and A4, instant download. Screen-free fun for kids at home or in class. Christmas Activity Pack for Kids printable.",
+  "link": "https://bgameworld.com/shop/?utm_source=pinterest&utm_medium=social&utm_campaign=shop&utm_content=s003#christmas-activity-pack-for-kids",
+  "image": "https://bgameworld.com/social/shoppin/s003.jpg",
+  "bytes": 174202
+ },
+ {
+  "id": "s004",
+  "at": "2026-12-21T23:00:00Z",
+  "board": "shop",
+  "game": "shop",
+  "title": "Christmas Puzzle Pack: 150 Puzzles, Printable PDF",
+  "description": "150 puzzles for grown-ups, 45 easy, 60 medium and 45 hard: 74 word searches, 44 word scrambles and 32 sheets of word ladders. Answer keys included. Instant PDF download: print at home or solve on screen. Christmas puzzles for adults, word scramble, word ladder, printable puzzle pack.",
+  "link": "https://bgameworld.com/shop/?utm_source=pinterest&utm_medium=social&utm_campaign=shop&utm_content=s004#christmas-puzzle-pack",
+  "image": "https://bgameworld.com/social/shoppin/s004.jpg",
+  "bytes": 207735
  },
  {
   "id": "p219",
@@ -2442,15 +2464,15 @@
   "bytes": 105794
  },
  {
-  "id": "s003",
-  "at": "2026-12-22T08:00:00Z",
+  "id": "s005",
+  "at": "2026-12-22T06:00:00Z",
   "board": "shop",
   "game": "shop",
-  "title": "Christmas Activity Pack for Kids: Printable PDF, Ages 4 to 8",
-  "description": "24 pages of holiday fun: coloring pages, easy word searches, mazes and dot-to-dots, all in the same cozy style. Printable PDF, US Letter and A4, instant download. Screen-free fun for kids at home or in class. Christmas Activity Pack for Kids printable.",
-  "link": "https://bgameworld.com/shop/?utm_source=pinterest&utm_medium=social&utm_campaign=shop&utm_content=s003#christmas-activity-pack-for-kids",
-  "image": "https://bgameworld.com/social/shoppin/s003.jpg",
-  "bytes": 174202
+  "title": "Cute Christmas Coloring Book for Kids: Printable PDF, Ages 3 to 8",
+  "description": "20 big coloring pages: a jolly Santa, a little reindeer, a happy snowman, a gingerbread friend, a penguin in a beanie and more. Printable PDF, US Letter and A4, instant download. Screen-free fun for kids at home or in class. Cute Christmas Coloring Book for Kids printable.",
+  "link": "https://bgameworld.com/shop/?utm_source=pinterest&utm_medium=social&utm_campaign=shop&utm_content=s005#cute-christmas-coloring-book-for-kids",
+  "image": "https://bgameworld.com/social/shoppin/s005.jpg",
+  "bytes": 180127
  },
  {
   "id": "p217",
@@ -2462,6 +2484,17 @@
   "link": "https://bgameworld.com/play/wordezy-scramble/?utm_source=pinterest&utm_medium=social&utm_campaign=scramble&utm_content=p217",
   "image": "https://bgameworld.com/social/pin/p217.jpg",
   "bytes": 97672
+ },
+ {
+  "id": "s006",
+  "at": "2026-12-22T12:00:00Z",
+  "board": "shop",
+  "game": "shop",
+  "title": "Large Print Christmas Word Search: 150 Large Print Puzzles, Printable PDF",
+  "description": "150 Christmas word searches with big, clear letters, 45 easy, 60 medium and 45 hard, on grids from 10 x 10 to 13 x 13. Answer keys included. Instant PDF download: print at home or solve on screen. large print word search, puzzles for seniors, Christmas word search printable.",
+  "link": "https://bgameworld.com/shop/?utm_source=pinterest&utm_medium=social&utm_campaign=shop&utm_content=s006#large-print-christmas-word-search",
+  "image": "https://bgameworld.com/social/shoppin/s006.jpg",
+  "bytes": 214972
  },
  {
   "id": "p240",
@@ -2486,15 +2519,26 @@
   "bytes": 116895
  },
  {
-  "id": "s004",
-  "at": "2026-12-22T20:00:00Z",
+  "id": "s007",
+  "at": "2026-12-22T18:00:00Z",
   "board": "shop",
   "game": "shop",
-  "title": "Christmas Puzzle Pack: 150 Puzzles, Printable PDF",
-  "description": "150 puzzles for grown-ups, 45 easy, 60 medium and 45 hard: 74 word searches, 44 word scrambles and 32 sheets of word ladders. Answer keys included. Instant PDF download: print at home or solve on screen. Christmas puzzles for adults, word scramble, word ladder, printable puzzle pack.",
-  "link": "https://bgameworld.com/shop/?utm_source=pinterest&utm_medium=social&utm_campaign=shop&utm_content=s004#christmas-puzzle-pack",
-  "image": "https://bgameworld.com/social/shoppin/s004.jpg",
-  "bytes": 207735
+  "title": "Christmas Word Search for Kids: Printable PDF, Ages 7 to 9",
+  "description": "20 Christmas word searches with big, clear letters, from Christmas Eve to Snow Day. Answers included. Printable PDF, US Letter and A4, instant download. Screen-free fun for kids at home or in class. Christmas Word Search for Kids printable.",
+  "link": "https://bgameworld.com/shop/?utm_source=pinterest&utm_medium=social&utm_campaign=shop&utm_content=s007#christmas-word-search-for-kids",
+  "image": "https://bgameworld.com/social/shoppin/s007.jpg",
+  "bytes": 190240
+ },
+ {
+  "id": "s008",
+  "at": "2026-12-22T23:00:00Z",
+  "board": "shop",
+  "game": "shop",
+  "title": "Kids Christmas Activity Pack: 150 Puzzles, Ages 6 to 10, Printable PDF",
+  "description": "150 puzzles for ages 6 to 10, 45 easy, 60 medium and 45 hard: 104 word searches and 46 word scrambles. Answer keys included. Instant PDF download: print at home or solve on screen. kids Christmas activities, word search for kids, Christmas printables for kids.",
+  "link": "https://bgameworld.com/shop/?utm_source=pinterest&utm_medium=social&utm_campaign=shop&utm_content=s008#kids-christmas-activity-pack",
+  "image": "https://bgameworld.com/social/shoppin/s008.jpg",
+  "bytes": 175841
  },
  {
   "id": "p223",
@@ -2508,15 +2552,15 @@
   "bytes": 102792
  },
  {
-  "id": "s005",
-  "at": "2026-12-23T08:00:00Z",
+  "id": "s009",
+  "at": "2026-12-23T06:00:00Z",
   "board": "shop",
   "game": "shop",
-  "title": "Cute Christmas Coloring Book for Kids: Printable PDF, Ages 3 to 8",
-  "description": "20 big coloring pages: a jolly Santa, a little reindeer, a happy snowman, a gingerbread friend, a penguin in a beanie and more. Printable PDF, US Letter and A4, instant download. Screen-free fun for kids at home or in class. Cute Christmas Coloring Book for Kids printable.",
-  "link": "https://bgameworld.com/shop/?utm_source=pinterest&utm_medium=social&utm_campaign=shop&utm_content=s005#cute-christmas-coloring-book-for-kids",
-  "image": "https://bgameworld.com/social/shoppin/s005.jpg",
-  "bytes": 180127
+  "title": "Christmas Mazes for Kids: Printable PDF, Ages 4 to 10",
+  "description": "24 Christmas mazes from easy to tricky, many shaped like the pictures: a tree maze, a stocking maze, a snowman maze. Printable PDF, US Letter and A4, instant download. Screen-free fun for kids at home or in class. Christmas Mazes for Kids printable.",
+  "link": "https://bgameworld.com/shop/?utm_source=pinterest&utm_medium=social&utm_campaign=shop&utm_content=s009#christmas-mazes-for-kids",
+  "image": "https://bgameworld.com/social/shoppin/s009.jpg",
+  "bytes": 175979
  },
  {
   "id": "p221",
@@ -2528,6 +2572,17 @@
   "link": "https://bgameworld.com/play/wordezy/?utm_source=pinterest&utm_medium=social&utm_campaign=wordezy&utm_content=p221",
   "image": "https://bgameworld.com/social/pin/p221.jpg",
   "bytes": 97963
+ },
+ {
+  "id": "s010",
+  "at": "2026-12-23T12:00:00Z",
+  "board": "shop",
+  "game": "shop",
+  "title": "Christmas Word Ladders: 900 Ladders, Printable PDF",
+  "description": "900 Christmas word ladders on 150 pages, 45 easy, 60 medium and 45 hard, from 3 moves up to 7. Change one letter at a time. Answer keys included. Instant PDF download: print at home or solve on screen. word ladder puzzles, Christmas word games, brain teasers printable.",
+  "link": "https://bgameworld.com/shop/?utm_source=pinterest&utm_medium=social&utm_campaign=shop&utm_content=s010#christmas-word-ladders",
+  "image": "https://bgameworld.com/social/shoppin/s010.jpg",
+  "bytes": 182782
  },
  {
   "id": "p241",
@@ -2552,15 +2607,26 @@
   "bytes": 98651
  },
  {
-  "id": "s006",
-  "at": "2026-12-23T20:00:00Z",
+  "id": "s011",
+  "at": "2026-12-23T18:00:00Z",
   "board": "shop",
   "game": "shop",
-  "title": "Large Print Christmas Word Search: 150 Large Print Puzzles, Printable PDF",
-  "description": "150 Christmas word searches with big, clear letters, 45 easy, 60 medium and 45 hard, on grids from 10 x 10 to 13 x 13. Answer keys included. Instant PDF download: print at home or solve on screen. large print word search, puzzles for seniors, Christmas word search printable.",
-  "link": "https://bgameworld.com/shop/?utm_source=pinterest&utm_medium=social&utm_campaign=shop&utm_content=s006#large-print-christmas-word-search",
-  "image": "https://bgameworld.com/social/shoppin/s006.jpg",
-  "bytes": 214972
+  "title": "Christmas Dot to Dot for Kids: Printable PDF, Ages 4 to 8",
+  "description": "16 cute Christmas pictures to join and color, growing from 20 to 50 dots to build counting skills. Printable PDF, US Letter and A4, instant download. Screen-free fun for kids at home or in class. Christmas Dot to Dot for Kids printable.",
+  "link": "https://bgameworld.com/shop/?utm_source=pinterest&utm_medium=social&utm_campaign=shop&utm_content=s011#christmas-dot-to-dot-for-kids",
+  "image": "https://bgameworld.com/social/shoppin/s011.jpg",
+  "bytes": 173880
+ },
+ {
+  "id": "s012",
+  "at": "2026-12-23T23:00:00Z",
+  "board": "shop",
+  "game": "shop",
+  "title": "Christmas Puzzle Bundle: 4 Printable Packs, 600 Pages, $9",
+  "description": "Four printable Christmas puzzle packs in one download: Christmas Puzzle Pack, Large Print Christmas Word Search, Kids Christmas Activity Pack and Christmas Word Ladders. Easy, medium and hard puzzles with answer keys. Print at home or solve on screen. Christmas puzzle bundle, printable puzzle books, Christmas word search printable.",
+  "link": "https://bgameworld.com/shop/?utm_source=pinterest&utm_medium=social&utm_campaign=shop&utm_content=s012#christmas-bundle",
+  "image": "https://bgameworld.com/social/shoppin/s012.jpg",
+  "bytes": 199013
  },
  {
   "id": "p226",
@@ -2574,15 +2640,15 @@
   "bytes": 101118
  },
  {
-  "id": "s007",
-  "at": "2026-12-24T08:00:00Z",
+  "id": "s013",
+  "at": "2026-12-24T06:00:00Z",
   "board": "shop",
   "game": "shop",
-  "title": "Christmas Word Search for Kids: Printable PDF, Ages 7 to 9",
-  "description": "20 Christmas word searches with big, clear letters, from Christmas Eve to Snow Day. Answers included. Printable PDF, US Letter and A4, instant download. Screen-free fun for kids at home or in class. Christmas Word Search for Kids printable.",
-  "link": "https://bgameworld.com/shop/?utm_source=pinterest&utm_medium=social&utm_campaign=shop&utm_content=s007#christmas-word-search-for-kids",
-  "image": "https://bgameworld.com/social/shoppin/s007.jpg",
-  "bytes": 190240
+  "title": "Christmas Word Search Book: 150 Puzzles, Printable PDF",
+  "description": "150 Christmas and winter word searches, 45 easy, 60 medium and 45 hard, on grids from 13 x 13 up to 17 x 17. Answer keys included. Instant PDF download: print at home or solve on screen. Christmas word search printable, puzzle book for adults, winter word search.",
+  "link": "https://bgameworld.com/shop/?utm_source=pinterest&utm_medium=social&utm_campaign=shop&utm_content=s013#christmas-word-search-book",
+  "image": "https://bgameworld.com/social/shoppin/s013.jpg",
+  "bytes": 165394
  },
  {
   "id": "p225",
@@ -2594,6 +2660,17 @@
   "link": "https://bgameworld.com/play/wordezy-search/?utm_source=pinterest&utm_medium=social&utm_campaign=search&utm_content=p225",
   "image": "https://bgameworld.com/social/pin/p225.jpg",
   "bytes": 131265
+ },
+ {
+  "id": "s014",
+  "at": "2026-12-24T12:00:00Z",
+  "board": "shop",
+  "game": "shop",
+  "title": "Christmas Activity Pack for Kids: Printable PDF, Ages 4 to 8",
+  "description": "24 pages of holiday fun: coloring pages, easy word searches, mazes and dot-to-dots, all in the same cozy style. Printable PDF, US Letter and A4, instant download. Screen-free fun for kids at home or in class. Christmas Activity Pack for Kids printable.",
+  "link": "https://bgameworld.com/shop/?utm_source=pinterest&utm_medium=social&utm_campaign=shop&utm_content=s014#christmas-activity-pack-for-kids",
+  "image": "https://bgameworld.com/social/shoppin/s014.jpg",
+  "bytes": 173825
  },
  {
   "id": "p242",
@@ -2618,15 +2695,26 @@
   "bytes": 94513
  },
  {
-  "id": "s008",
-  "at": "2026-12-24T20:00:00Z",
+  "id": "s015",
+  "at": "2026-12-24T18:00:00Z",
   "board": "shop",
   "game": "shop",
-  "title": "Kids Christmas Activity Pack: 150 Puzzles, Ages 6 to 10, Printable PDF",
-  "description": "150 puzzles for ages 6 to 10, 45 easy, 60 medium and 45 hard: 104 word searches and 46 word scrambles. Answer keys included. Instant PDF download: print at home or solve on screen. kids Christmas activities, word search for kids, Christmas printables for kids.",
-  "link": "https://bgameworld.com/shop/?utm_source=pinterest&utm_medium=social&utm_campaign=shop&utm_content=s008#kids-christmas-activity-pack",
-  "image": "https://bgameworld.com/social/shoppin/s008.jpg",
-  "bytes": 175841
+  "title": "Christmas Puzzle Pack: 150 Puzzles, Printable PDF",
+  "description": "150 puzzles for grown-ups, 45 easy, 60 medium and 45 hard: 74 word searches, 44 word scrambles and 32 sheets of word ladders. Answer keys included. Instant PDF download: print at home or solve on screen. Christmas puzzles for adults, word scramble, word ladder, printable puzzle pack.",
+  "link": "https://bgameworld.com/shop/?utm_source=pinterest&utm_medium=social&utm_campaign=shop&utm_content=s015#christmas-puzzle-pack",
+  "image": "https://bgameworld.com/social/shoppin/s015.jpg",
+  "bytes": 161505
+ },
+ {
+  "id": "s016",
+  "at": "2026-12-24T23:00:00Z",
+  "board": "shop",
+  "game": "shop",
+  "title": "Cute Christmas Coloring Book for Kids: Printable PDF, Ages 3 to 8",
+  "description": "20 big coloring pages: a jolly Santa, a little reindeer, a happy snowman, a gingerbread friend, a penguin in a beanie and more. Printable PDF, US Letter and A4, instant download. Screen-free fun for kids at home or in class. Cute Christmas Coloring Book for Kids printable.",
+  "link": "https://bgameworld.com/shop/?utm_source=pinterest&utm_medium=social&utm_campaign=shop&utm_content=s016#cute-christmas-coloring-book-for-kids",
+  "image": "https://bgameworld.com/social/shoppin/s016.jpg",
+  "bytes": 181587
  },
  {
   "id": "p244",
@@ -2640,15 +2728,15 @@
   "bytes": 123274
  },
  {
-  "id": "s009",
-  "at": "2026-12-25T08:00:00Z",
+  "id": "s017",
+  "at": "2026-12-25T06:00:00Z",
   "board": "shop",
   "game": "shop",
-  "title": "Christmas Mazes for Kids: Printable PDF, Ages 4 to 10",
-  "description": "24 Christmas mazes from easy to tricky, many shaped like the pictures: a tree maze, a stocking maze, a snowman maze. Printable PDF, US Letter and A4, instant download. Screen-free fun for kids at home or in class. Christmas Mazes for Kids printable.",
-  "link": "https://bgameworld.com/shop/?utm_source=pinterest&utm_medium=social&utm_campaign=shop&utm_content=s009#christmas-mazes-for-kids",
-  "image": "https://bgameworld.com/social/shoppin/s009.jpg",
-  "bytes": 175979
+  "title": "Large Print Christmas Word Search: 150 Large Print Puzzles, Printable PDF",
+  "description": "150 Christmas word searches with big, clear letters, 45 easy, 60 medium and 45 hard, on grids from 10 x 10 to 13 x 13. Answer keys included. Instant PDF download: print at home or solve on screen. large print word search, puzzles for seniors, Christmas word search printable.",
+  "link": "https://bgameworld.com/shop/?utm_source=pinterest&utm_medium=social&utm_campaign=shop&utm_content=s017#large-print-christmas-word-search",
+  "image": "https://bgameworld.com/social/shoppin/s017.jpg",
+  "bytes": 166734
  },
  {
   "id": "p243",
@@ -2660,6 +2748,17 @@
   "link": "https://bgameworld.com/play/wordezy//?utm_source=pinterest&utm_medium=social&utm_campaign=wordezy&utm_content=p243",
   "image": "https://bgameworld.com/social/pin/p243.jpg",
   "bytes": 130615
+ },
+ {
+  "id": "s018",
+  "at": "2026-12-25T12:00:00Z",
+  "board": "shop",
+  "game": "shop",
+  "title": "Christmas Word Search for Kids: Printable PDF, Ages 7 to 9",
+  "description": "20 Christmas word searches with big, clear letters, from Christmas Eve to Snow Day. Answers included. Printable PDF, US Letter and A4, instant download. Screen-free fun for kids at home or in class. Christmas Word Search for Kids printable.",
+  "link": "https://bgameworld.com/shop/?utm_source=pinterest&utm_medium=social&utm_campaign=shop&utm_content=s018#christmas-word-search-for-kids",
+  "image": "https://bgameworld.com/social/shoppin/s018.jpg",
+  "bytes": 183817
  },
  {
   "id": "p299",
@@ -2684,15 +2783,26 @@
   "bytes": 126220
  },
  {
-  "id": "s010",
-  "at": "2026-12-25T20:00:00Z",
+  "id": "s019",
+  "at": "2026-12-25T18:00:00Z",
   "board": "shop",
   "game": "shop",
-  "title": "Christmas Word Ladders: 900 Ladders, Printable PDF",
-  "description": "900 Christmas word ladders on 150 pages, 45 easy, 60 medium and 45 hard, from 3 moves up to 7. Change one letter at a time. Answer keys included. Instant PDF download: print at home or solve on screen. word ladder puzzles, Christmas word games, brain teasers printable.",
-  "link": "https://bgameworld.com/shop/?utm_source=pinterest&utm_medium=social&utm_campaign=shop&utm_content=s010#christmas-word-ladders",
-  "image": "https://bgameworld.com/social/shoppin/s010.jpg",
-  "bytes": 182782
+  "title": "Kids Christmas Activity Pack: 150 Puzzles, Ages 6 to 10, Printable PDF",
+  "description": "150 puzzles for ages 6 to 10, 45 easy, 60 medium and 45 hard: 104 word searches and 46 word scrambles. Answer keys included. Instant PDF download: print at home or solve on screen. kids Christmas activities, word search for kids, Christmas printables for kids.",
+  "link": "https://bgameworld.com/shop/?utm_source=pinterest&utm_medium=social&utm_campaign=shop&utm_content=s019#kids-christmas-activity-pack",
+  "image": "https://bgameworld.com/social/shoppin/s019.jpg",
+  "bytes": 150766
+ },
+ {
+  "id": "s020",
+  "at": "2026-12-25T23:00:00Z",
+  "board": "shop",
+  "game": "shop",
+  "title": "Christmas Mazes for Kids: Printable PDF, Ages 4 to 10",
+  "description": "24 Christmas mazes from easy to tricky, many shaped like the pictures: a tree maze, a stocking maze, a snowman maze. Printable PDF, US Letter and A4, instant download. Screen-free fun for kids at home or in class. Christmas Mazes for Kids printable.",
+  "link": "https://bgameworld.com/shop/?utm_source=pinterest&utm_medium=social&utm_campaign=shop&utm_content=s020#christmas-mazes-for-kids",
+  "image": "https://bgameworld.com/social/shoppin/s020.jpg",
+  "bytes": 164910
  },
  {
   "id": "p248",
@@ -2706,15 +2816,15 @@
   "bytes": 123714
  },
  {
-  "id": "s011",
-  "at": "2026-12-26T08:00:00Z",
+  "id": "s021",
+  "at": "2026-12-26T06:00:00Z",
   "board": "shop",
   "game": "shop",
-  "title": "Christmas Dot to Dot for Kids: Printable PDF, Ages 4 to 8",
-  "description": "16 cute Christmas pictures to join and color, growing from 20 to 50 dots to build counting skills. Printable PDF, US Letter and A4, instant download. Screen-free fun for kids at home or in class. Christmas Dot to Dot for Kids printable.",
-  "link": "https://bgameworld.com/shop/?utm_source=pinterest&utm_medium=social&utm_campaign=shop&utm_content=s011#christmas-dot-to-dot-for-kids",
-  "image": "https://bgameworld.com/social/shoppin/s011.jpg",
-  "bytes": 173880
+  "title": "Christmas Word Ladders: 900 Ladders, Printable PDF",
+  "description": "900 Christmas word ladders on 150 pages, 45 easy, 60 medium and 45 hard, from 3 moves up to 7. Change one letter at a time. Answer keys included. Instant PDF download: print at home or solve on screen. word ladder puzzles, Christmas word games, brain teasers printable.",
+  "link": "https://bgameworld.com/shop/?utm_source=pinterest&utm_medium=social&utm_campaign=shop&utm_content=s021#christmas-word-ladders",
+  "image": "https://bgameworld.com/social/shoppin/s021.jpg",
+  "bytes": 146825
  },
  {
   "id": "p247",
@@ -2726,6 +2836,17 @@
   "link": "https://bgameworld.com/play/warmezy//?utm_source=pinterest&utm_medium=social&utm_campaign=warmezy&utm_content=p247",
   "image": "https://bgameworld.com/social/pin/p247.jpg",
   "bytes": 147522
+ },
+ {
+  "id": "s022",
+  "at": "2026-12-26T12:00:00Z",
+  "board": "shop",
+  "game": "shop",
+  "title": "Christmas Dot to Dot for Kids: Printable PDF, Ages 4 to 8",
+  "description": "16 cute Christmas pictures to join and color, growing from 20 to 50 dots to build counting skills. Printable PDF, US Letter and A4, instant download. Screen-free fun for kids at home or in class. Christmas Dot to Dot for Kids printable.",
+  "link": "https://bgameworld.com/shop/?utm_source=pinterest&utm_medium=social&utm_campaign=shop&utm_content=s022#christmas-dot-to-dot-for-kids",
+  "image": "https://bgameworld.com/social/shoppin/s022.jpg",
+  "bytes": 166383
  },
  {
   "id": "p300",
@@ -2750,15 +2871,26 @@
   "bytes": 121830
  },
  {
-  "id": "s012",
-  "at": "2026-12-26T20:00:00Z",
+  "id": "s023",
+  "at": "2026-12-26T18:00:00Z",
   "board": "shop",
   "game": "shop",
   "title": "Christmas Puzzle Bundle: 4 Printable Packs, 600 Pages, $9",
   "description": "Four printable Christmas puzzle packs in one download: Christmas Puzzle Pack, Large Print Christmas Word Search, Kids Christmas Activity Pack and Christmas Word Ladders. Easy, medium and hard puzzles with answer keys. Print at home or solve on screen. Christmas puzzle bundle, printable puzzle books, Christmas word search printable.",
-  "link": "https://bgameworld.com/shop/?utm_source=pinterest&utm_medium=social&utm_campaign=shop&utm_content=s012#christmas-bundle",
-  "image": "https://bgameworld.com/social/shoppin/s012.jpg",
+  "link": "https://bgameworld.com/shop/?utm_source=pinterest&utm_medium=social&utm_campaign=shop&utm_content=s023#christmas-bundle",
+  "image": "https://bgameworld.com/social/shoppin/s023.jpg",
   "bytes": 248469
+ },
+ {
+  "id": "s024",
+  "at": "2026-12-26T23:00:00Z",
+  "board": "shop",
+  "game": "shop",
+  "title": "Christmas Word Search Book: 150 Puzzles, Printable PDF",
+  "description": "150 Christmas and winter word searches, 45 easy, 60 medium and 45 hard, on grids from 13 x 13 up to 17 x 17. Answer keys included. Instant PDF download: print at home or solve on screen. Christmas word search printable, puzzle book for adults, winter word search.",
+  "link": "https://bgameworld.com/shop/?utm_source=pinterest&utm_medium=social&utm_campaign=shop&utm_content=s024#christmas-word-search-book",
+  "image": "https://bgameworld.com/social/shoppin/s024.jpg",
+  "bytes": 190533
  },
  {
   "id": "p252",
@@ -2772,15 +2904,15 @@
   "bytes": 134218
  },
  {
-  "id": "s013",
-  "at": "2026-12-27T08:00:00Z",
+  "id": "s025",
+  "at": "2026-12-27T06:00:00Z",
   "board": "shop",
   "game": "shop",
-  "title": "Christmas Word Search Book: 150 Puzzles, Printable PDF",
-  "description": "150 Christmas and winter word searches, 45 easy, 60 medium and 45 hard, on grids from 13 x 13 up to 17 x 17. Answer keys included. Instant PDF download: print at home or solve on screen. Christmas word search printable, puzzle book for adults, winter word search.",
-  "link": "https://bgameworld.com/shop/?utm_source=pinterest&utm_medium=social&utm_campaign=shop&utm_content=s013#christmas-word-search-book",
-  "image": "https://bgameworld.com/social/shoppin/s013.jpg",
-  "bytes": 165394
+  "title": "Christmas Activity Pack for Kids: Printable PDF, Ages 4 to 8",
+  "description": "24 pages of holiday fun: coloring pages, easy word searches, mazes and dot-to-dots, all in the same cozy style. Printable PDF, US Letter and A4, instant download. Screen-free fun for kids at home or in class. Christmas Activity Pack for Kids printable.",
+  "link": "https://bgameworld.com/shop/?utm_source=pinterest&utm_medium=social&utm_campaign=shop&utm_content=s025#christmas-activity-pack-for-kids",
+  "image": "https://bgameworld.com/social/shoppin/s025.jpg",
+  "bytes": 155859
  },
  {
   "id": "p251",
@@ -2792,6 +2924,17 @@
   "link": "https://bgameworld.com/play/wordezy//?utm_source=pinterest&utm_medium=social&utm_campaign=wordezy&utm_content=p251",
   "image": "https://bgameworld.com/social/pin/p251.jpg",
   "bytes": 129769
+ },
+ {
+  "id": "s026",
+  "at": "2026-12-27T12:00:00Z",
+  "board": "shop",
+  "game": "shop",
+  "title": "Christmas Puzzle Pack: 150 Puzzles, Printable PDF",
+  "description": "150 puzzles for grown-ups, 45 easy, 60 medium and 45 hard: 74 word searches, 44 word scrambles and 32 sheets of word ladders. Answer keys included. Instant PDF download: print at home or solve on screen. Christmas puzzles for adults, word scramble, word ladder, printable puzzle pack.",
+  "link": "https://bgameworld.com/shop/?utm_source=pinterest&utm_medium=social&utm_campaign=shop&utm_content=s026#christmas-puzzle-pack",
+  "image": "https://bgameworld.com/social/shoppin/s026.jpg",
+  "bytes": 190006
  },
  {
   "id": "p301",
@@ -2816,15 +2959,26 @@
   "bytes": 153589
  },
  {
-  "id": "s014",
-  "at": "2026-12-27T20:00:00Z",
+  "id": "s027",
+  "at": "2026-12-27T18:00:00Z",
   "board": "shop",
   "game": "shop",
-  "title": "Christmas Activity Pack for Kids: Printable PDF, Ages 4 to 8",
-  "description": "24 pages of holiday fun: coloring pages, easy word searches, mazes and dot-to-dots, all in the same cozy style. Printable PDF, US Letter and A4, instant download. Screen-free fun for kids at home or in class. Christmas Activity Pack for Kids printable.",
-  "link": "https://bgameworld.com/shop/?utm_source=pinterest&utm_medium=social&utm_campaign=shop&utm_content=s014#christmas-activity-pack-for-kids",
-  "image": "https://bgameworld.com/social/shoppin/s014.jpg",
-  "bytes": 173825
+  "title": "Cute Christmas Coloring Book for Kids: Printable PDF, Ages 3 to 8",
+  "description": "20 big coloring pages: a jolly Santa, a little reindeer, a happy snowman, a gingerbread friend, a penguin in a beanie and more. Printable PDF, US Letter and A4, instant download. Screen-free fun for kids at home or in class. Cute Christmas Coloring Book for Kids printable.",
+  "link": "https://bgameworld.com/shop/?utm_source=pinterest&utm_medium=social&utm_campaign=shop&utm_content=s027#cute-christmas-coloring-book-for-kids",
+  "image": "https://bgameworld.com/social/shoppin/s027.jpg",
+  "bytes": 157485
+ },
+ {
+  "id": "s028",
+  "at": "2026-12-27T23:00:00Z",
+  "board": "shop",
+  "game": "shop",
+  "title": "Large Print Christmas Word Search: 150 Large Print Puzzles, Printable PDF",
+  "description": "150 Christmas word searches with big, clear letters, 45 easy, 60 medium and 45 hard, on grids from 10 x 10 to 13 x 13. Answer keys included. Instant PDF download: print at home or solve on screen. large print word search, puzzles for seniors, Christmas word search printable.",
+  "link": "https://bgameworld.com/shop/?utm_source=pinterest&utm_medium=social&utm_campaign=shop&utm_content=s028#large-print-christmas-word-search",
+  "image": "https://bgameworld.com/social/shoppin/s028.jpg",
+  "bytes": 194912
  },
  {
   "id": "p256",
@@ -2838,15 +2992,15 @@
   "bytes": 129177
  },
  {
-  "id": "s015",
-  "at": "2026-12-28T08:00:00Z",
+  "id": "s029",
+  "at": "2026-12-28T06:00:00Z",
   "board": "shop",
   "game": "shop",
-  "title": "Christmas Puzzle Pack: 150 Puzzles, Printable PDF",
-  "description": "150 puzzles for grown-ups, 45 easy, 60 medium and 45 hard: 74 word searches, 44 word scrambles and 32 sheets of word ladders. Answer keys included. Instant PDF download: print at home or solve on screen. Christmas puzzles for adults, word scramble, word ladder, printable puzzle pack.",
-  "link": "https://bgameworld.com/shop/?utm_source=pinterest&utm_medium=social&utm_campaign=shop&utm_content=s015#christmas-puzzle-pack",
-  "image": "https://bgameworld.com/social/shoppin/s015.jpg",
-  "bytes": 161505
+  "title": "Christmas Word Search for Kids: Printable PDF, Ages 7 to 9",
+  "description": "20 Christmas word searches with big, clear letters, from Christmas Eve to Snow Day. Answers included. Printable PDF, US Letter and A4, instant download. Screen-free fun for kids at home or in class. Christmas Word Search for Kids printable.",
+  "link": "https://bgameworld.com/shop/?utm_source=pinterest&utm_medium=social&utm_campaign=shop&utm_content=s029#christmas-word-search-for-kids",
+  "image": "https://bgameworld.com/social/shoppin/s029.jpg",
+  "bytes": 164510
  },
  {
   "id": "p255",
@@ -2858,6 +3012,17 @@
   "link": "https://bgameworld.com/play/wordezy-scramble//?utm_source=pinterest&utm_medium=social&utm_campaign=scramble&utm_content=p255",
   "image": "https://bgameworld.com/social/pin/p255.jpg",
   "bytes": 117091
+ },
+ {
+  "id": "s030",
+  "at": "2026-12-28T12:00:00Z",
+  "board": "shop",
+  "game": "shop",
+  "title": "Kids Christmas Activity Pack: 150 Puzzles, Ages 6 to 10, Printable PDF",
+  "description": "150 puzzles for ages 6 to 10, 45 easy, 60 medium and 45 hard: 104 word searches and 46 word scrambles. Answer keys included. Instant PDF download: print at home or solve on screen. kids Christmas activities, word search for kids, Christmas printables for kids.",
+  "link": "https://bgameworld.com/shop/?utm_source=pinterest&utm_medium=social&utm_campaign=shop&utm_content=s030#kids-christmas-activity-pack",
+  "image": "https://bgameworld.com/social/shoppin/s030.jpg",
+  "bytes": 184606
  },
  {
   "id": "p302",
@@ -2882,15 +3047,26 @@
   "bytes": 150001
  },
  {
-  "id": "s016",
-  "at": "2026-12-28T20:00:00Z",
+  "id": "s031",
+  "at": "2026-12-28T18:00:00Z",
   "board": "shop",
   "game": "shop",
-  "title": "Cute Christmas Coloring Book for Kids: Printable PDF, Ages 3 to 8",
-  "description": "20 big coloring pages: a jolly Santa, a little reindeer, a happy snowman, a gingerbread friend, a penguin in a beanie and more. Printable PDF, US Letter and A4, instant download. Screen-free fun for kids at home or in class. Cute Christmas Coloring Book for Kids printable.",
-  "link": "https://bgameworld.com/shop/?utm_source=pinterest&utm_medium=social&utm_campaign=shop&utm_content=s016#cute-christmas-coloring-book-for-kids",
-  "image": "https://bgameworld.com/social/shoppin/s016.jpg",
-  "bytes": 181587
+  "title": "Christmas Mazes for Kids: Printable PDF, Ages 4 to 10",
+  "description": "24 Christmas mazes from easy to tricky, many shaped like the pictures: a tree maze, a stocking maze, a snowman maze. Printable PDF, US Letter and A4, instant download. Screen-free fun for kids at home or in class. Christmas Mazes for Kids printable.",
+  "link": "https://bgameworld.com/shop/?utm_source=pinterest&utm_medium=social&utm_campaign=shop&utm_content=s031#christmas-mazes-for-kids",
+  "image": "https://bgameworld.com/social/shoppin/s031.jpg",
+  "bytes": 149125
+ },
+ {
+  "id": "s032",
+  "at": "2026-12-28T23:00:00Z",
+  "board": "shop",
+  "game": "shop",
+  "title": "Christmas Word Ladders: 900 Ladders, Printable PDF",
+  "description": "900 Christmas word ladders on 150 pages, 45 easy, 60 medium and 45 hard, from 3 moves up to 7. Change one letter at a time. Answer keys included. Instant PDF download: print at home or solve on screen. word ladder puzzles, Christmas word games, brain teasers printable.",
+  "link": "https://bgameworld.com/shop/?utm_source=pinterest&utm_medium=social&utm_campaign=shop&utm_content=s032#christmas-word-ladders",
+  "image": "https://bgameworld.com/social/shoppin/s032.jpg",
+  "bytes": 172035
  },
  {
   "id": "p260",
@@ -2904,15 +3080,15 @@
   "bytes": 122467
  },
  {
-  "id": "s017",
-  "at": "2026-12-29T08:00:00Z",
+  "id": "s033",
+  "at": "2026-12-29T06:00:00Z",
   "board": "shop",
   "game": "shop",
-  "title": "Large Print Christmas Word Search: 150 Large Print Puzzles, Printable PDF",
-  "description": "150 Christmas word searches with big, clear letters, 45 easy, 60 medium and 45 hard, on grids from 10 x 10 to 13 x 13. Answer keys included. Instant PDF download: print at home or solve on screen. large print word search, puzzles for seniors, Christmas word search printable.",
-  "link": "https://bgameworld.com/shop/?utm_source=pinterest&utm_medium=social&utm_campaign=shop&utm_content=s017#large-print-christmas-word-search",
-  "image": "https://bgameworld.com/social/shoppin/s017.jpg",
-  "bytes": 166734
+  "title": "Christmas Dot to Dot for Kids: Printable PDF, Ages 4 to 8",
+  "description": "16 cute Christmas pictures to join and color, growing from 20 to 50 dots to build counting skills. Printable PDF, US Letter and A4, instant download. Screen-free fun for kids at home or in class. Christmas Dot to Dot for Kids printable.",
+  "link": "https://bgameworld.com/shop/?utm_source=pinterest&utm_medium=social&utm_campaign=shop&utm_content=s033#christmas-dot-to-dot-for-kids",
+  "image": "https://bgameworld.com/social/shoppin/s033.jpg",
+  "bytes": 153226
  },
  {
   "id": "p259",
@@ -2924,6 +3100,17 @@
   "link": "https://bgameworld.com/play/wordezy//?utm_source=pinterest&utm_medium=social&utm_campaign=wordezy&utm_content=p259",
   "image": "https://bgameworld.com/social/pin/p259.jpg",
   "bytes": 128014
+ },
+ {
+  "id": "s034",
+  "at": "2026-12-29T12:00:00Z",
+  "board": "shop",
+  "game": "shop",
+  "title": "Christmas Puzzle Bundle: 4 Printable Packs, 600 Pages, $9",
+  "description": "Four printable Christmas puzzle packs in one download: Christmas Puzzle Pack, Large Print Christmas Word Search, Kids Christmas Activity Pack and Christmas Word Ladders. Easy, medium and hard puzzles with answer keys. Print at home or solve on screen. Christmas puzzle bundle, printable puzzle books, Christmas word search printable.",
+  "link": "https://bgameworld.com/shop/?utm_source=pinterest&utm_medium=social&utm_campaign=shop&utm_content=s034#christmas-bundle",
+  "image": "https://bgameworld.com/social/shoppin/s034.jpg",
+  "bytes": 131522
  },
  {
   "id": "p303",
@@ -2948,15 +3135,26 @@
   "bytes": 130656
  },
  {
-  "id": "s018",
-  "at": "2026-12-29T20:00:00Z",
+  "id": "s035",
+  "at": "2026-12-29T18:00:00Z",
   "board": "shop",
   "game": "shop",
-  "title": "Christmas Word Search for Kids: Printable PDF, Ages 7 to 9",
-  "description": "20 Christmas word searches with big, clear letters, from Christmas Eve to Snow Day. Answers included. Printable PDF, US Letter and A4, instant download. Screen-free fun for kids at home or in class. Christmas Word Search for Kids printable.",
-  "link": "https://bgameworld.com/shop/?utm_source=pinterest&utm_medium=social&utm_campaign=shop&utm_content=s018#christmas-word-search-for-kids",
-  "image": "https://bgameworld.com/social/shoppin/s018.jpg",
-  "bytes": 183817
+  "title": "Christmas Word Search Book: 150 Puzzles, Printable PDF",
+  "description": "150 Christmas and winter word searches, 45 easy, 60 medium and 45 hard, on grids from 13 x 13 up to 17 x 17. Answer keys included. Instant PDF download: print at home or solve on screen. Christmas word search printable, puzzle book for adults, winter word search.",
+  "link": "https://bgameworld.com/shop/?utm_source=pinterest&utm_medium=social&utm_campaign=shop&utm_content=s035#christmas-word-search-book",
+  "image": "https://bgameworld.com/social/shoppin/s035.jpg",
+  "bytes": 155507
+ },
+ {
+  "id": "s036",
+  "at": "2026-12-29T23:00:00Z",
+  "board": "shop",
+  "game": "shop",
+  "title": "Christmas Activity Pack for Kids: Printable PDF, Ages 4 to 8",
+  "description": "24 pages of holiday fun: coloring pages, easy word searches, mazes and dot-to-dots, all in the same cozy style. Printable PDF, US Letter and A4, instant download. Screen-free fun for kids at home or in class. Christmas Activity Pack for Kids printable.",
+  "link": "https://bgameworld.com/shop/?utm_source=pinterest&utm_medium=social&utm_campaign=shop&utm_content=s036#christmas-activity-pack-for-kids",
+  "image": "https://bgameworld.com/social/shoppin/s036.jpg",
+  "bytes": 156787
  },
  {
   "id": "p264",
@@ -2970,15 +3168,15 @@
   "bytes": 135496
  },
  {
-  "id": "s019",
-  "at": "2026-12-30T08:00:00Z",
+  "id": "s037",
+  "at": "2026-12-30T06:00:00Z",
   "board": "shop",
   "game": "shop",
-  "title": "Kids Christmas Activity Pack: 150 Puzzles, Ages 6 to 10, Printable PDF",
-  "description": "150 puzzles for ages 6 to 10, 45 easy, 60 medium and 45 hard: 104 word searches and 46 word scrambles. Answer keys included. Instant PDF download: print at home or solve on screen. kids Christmas activities, word search for kids, Christmas printables for kids.",
-  "link": "https://bgameworld.com/shop/?utm_source=pinterest&utm_medium=social&utm_campaign=shop&utm_content=s019#kids-christmas-activity-pack",
-  "image": "https://bgameworld.com/social/shoppin/s019.jpg",
-  "bytes": 150766
+  "title": "Christmas Puzzle Pack: 150 Puzzles, Printable PDF",
+  "description": "150 puzzles for grown-ups, 45 easy, 60 medium and 45 hard: 74 word searches, 44 word scrambles and 32 sheets of word ladders. Answer keys included. Instant PDF download: print at home or solve on screen. Christmas puzzles for adults, word scramble, word ladder, printable puzzle pack.",
+  "link": "https://bgameworld.com/shop/?utm_source=pinterest&utm_medium=social&utm_campaign=shop&utm_content=s037#christmas-puzzle-pack",
+  "image": "https://bgameworld.com/social/shoppin/s037.jpg",
+  "bytes": 167488
  },
  {
   "id": "p265",
@@ -2990,6 +3188,17 @@
   "link": "https://bgameworld.com/play/wordezy-scramble//?utm_source=pinterest&utm_medium=social&utm_campaign=scramble&utm_content=p265",
   "image": "https://bgameworld.com/social/pin/p265.jpg",
   "bytes": 121448
+ },
+ {
+  "id": "s038",
+  "at": "2026-12-30T12:00:00Z",
+  "board": "shop",
+  "game": "shop",
+  "title": "Cute Christmas Coloring Book for Kids: Printable PDF, Ages 3 to 8",
+  "description": "20 big coloring pages: a jolly Santa, a little reindeer, a happy snowman, a gingerbread friend, a penguin in a beanie and more. Printable PDF, US Letter and A4, instant download. Screen-free fun for kids at home or in class. Cute Christmas Coloring Book for Kids printable.",
+  "link": "https://bgameworld.com/shop/?utm_source=pinterest&utm_medium=social&utm_campaign=shop&utm_content=s038#cute-christmas-coloring-book-for-kids",
+  "image": "https://bgameworld.com/social/shoppin/s038.jpg",
+  "bytes": 158948
  },
  {
   "id": "p304",
@@ -3014,15 +3223,26 @@
   "bytes": 156037
  },
  {
-  "id": "s020",
-  "at": "2026-12-30T20:00:00Z",
+  "id": "s039",
+  "at": "2026-12-30T18:00:00Z",
   "board": "shop",
   "game": "shop",
-  "title": "Christmas Mazes for Kids: Printable PDF, Ages 4 to 10",
-  "description": "24 Christmas mazes from easy to tricky, many shaped like the pictures: a tree maze, a stocking maze, a snowman maze. Printable PDF, US Letter and A4, instant download. Screen-free fun for kids at home or in class. Christmas Mazes for Kids printable.",
-  "link": "https://bgameworld.com/shop/?utm_source=pinterest&utm_medium=social&utm_campaign=shop&utm_content=s020#christmas-mazes-for-kids",
-  "image": "https://bgameworld.com/social/shoppin/s020.jpg",
-  "bytes": 164910
+  "title": "Large Print Christmas Word Search: 150 Large Print Puzzles, Printable PDF",
+  "description": "150 Christmas word searches with big, clear letters, 45 easy, 60 medium and 45 hard, on grids from 10 x 10 to 13 x 13. Answer keys included. Instant PDF download: print at home or solve on screen. large print word search, puzzles for seniors, Christmas word search printable.",
+  "link": "https://bgameworld.com/shop/?utm_source=pinterest&utm_medium=social&utm_campaign=shop&utm_content=s039#large-print-christmas-word-search",
+  "image": "https://bgameworld.com/social/shoppin/s039.jpg",
+  "bytes": 171934
+ },
+ {
+  "id": "s040",
+  "at": "2026-12-30T23:00:00Z",
+  "board": "shop",
+  "game": "shop",
+  "title": "Christmas Word Search for Kids: Printable PDF, Ages 7 to 9",
+  "description": "20 Christmas word searches with big, clear letters, from Christmas Eve to Snow Day. Answers included. Printable PDF, US Letter and A4, instant download. Screen-free fun for kids at home or in class. Christmas Word Search for Kids printable.",
+  "link": "https://bgameworld.com/shop/?utm_source=pinterest&utm_medium=social&utm_campaign=shop&utm_content=s040#christmas-word-search-for-kids",
+  "image": "https://bgameworld.com/social/shoppin/s040.jpg",
+  "bytes": 172033
  },
  {
   "id": "p268",
@@ -3036,15 +3256,15 @@
   "bytes": 122707
  },
  {
-  "id": "s021",
-  "at": "2026-12-31T08:00:00Z",
+  "id": "s041",
+  "at": "2026-12-31T06:00:00Z",
   "board": "shop",
   "game": "shop",
-  "title": "Christmas Word Ladders: 900 Ladders, Printable PDF",
-  "description": "900 Christmas word ladders on 150 pages, 45 easy, 60 medium and 45 hard, from 3 moves up to 7. Change one letter at a time. Answer keys included. Instant PDF download: print at home or solve on screen. word ladder puzzles, Christmas word games, brain teasers printable.",
-  "link": "https://bgameworld.com/shop/?utm_source=pinterest&utm_medium=social&utm_campaign=shop&utm_content=s021#christmas-word-ladders",
-  "image": "https://bgameworld.com/social/shoppin/s021.jpg",
-  "bytes": 146825
+  "title": "Kids Christmas Activity Pack: 150 Puzzles, Ages 6 to 10, Printable PDF",
+  "description": "150 puzzles for ages 6 to 10, 45 easy, 60 medium and 45 hard: 104 word searches and 46 word scrambles. Answer keys included. Instant PDF download: print at home or solve on screen. kids Christmas activities, word search for kids, Christmas printables for kids.",
+  "link": "https://bgameworld.com/shop/?utm_source=pinterest&utm_medium=social&utm_campaign=shop&utm_content=s041#kids-christmas-activity-pack",
+  "image": "https://bgameworld.com/social/shoppin/s041.jpg",
+  "bytes": 144074
  },
  {
   "id": "p267",
@@ -3056,6 +3276,17 @@
   "link": "https://bgameworld.com/play/wordezy//?utm_source=pinterest&utm_medium=social&utm_campaign=wordezy&utm_content=p267",
   "image": "https://bgameworld.com/social/pin/p267.jpg",
   "bytes": 130023
+ },
+ {
+  "id": "s042",
+  "at": "2026-12-31T12:00:00Z",
+  "board": "shop",
+  "game": "shop",
+  "title": "Christmas Mazes for Kids: Printable PDF, Ages 4 to 10",
+  "description": "24 Christmas mazes from easy to tricky, many shaped like the pictures: a tree maze, a stocking maze, a snowman maze. Printable PDF, US Letter and A4, instant download. Screen-free fun for kids at home or in class. Christmas Mazes for Kids printable.",
+  "link": "https://bgameworld.com/shop/?utm_source=pinterest&utm_medium=social&utm_campaign=shop&utm_content=s042#christmas-mazes-for-kids",
+  "image": "https://bgameworld.com/social/shoppin/s042.jpg",
+  "bytes": 156648
  },
  {
   "id": "p305",
@@ -3080,15 +3311,26 @@
   "bytes": 123334
  },
  {
-  "id": "s022",
-  "at": "2026-12-31T20:00:00Z",
+  "id": "s043",
+  "at": "2026-12-31T18:00:00Z",
+  "board": "shop",
+  "game": "shop",
+  "title": "Christmas Word Ladders: 900 Ladders, Printable PDF",
+  "description": "900 Christmas word ladders on 150 pages, 45 easy, 60 medium and 45 hard, from 3 moves up to 7. Change one letter at a time. Answer keys included. Instant PDF download: print at home or solve on screen. word ladder puzzles, Christmas word games, brain teasers printable.",
+  "link": "https://bgameworld.com/shop/?utm_source=pinterest&utm_medium=social&utm_campaign=shop&utm_content=s043#christmas-word-ladders",
+  "image": "https://bgameworld.com/social/shoppin/s043.jpg",
+  "bytes": 148684
+ },
+ {
+  "id": "s044",
+  "at": "2026-12-31T23:00:00Z",
   "board": "shop",
   "game": "shop",
   "title": "Christmas Dot to Dot for Kids: Printable PDF, Ages 4 to 8",
   "description": "16 cute Christmas pictures to join and color, growing from 20 to 50 dots to build counting skills. Printable PDF, US Letter and A4, instant download. Screen-free fun for kids at home or in class. Christmas Dot to Dot for Kids printable.",
-  "link": "https://bgameworld.com/shop/?utm_source=pinterest&utm_medium=social&utm_campaign=shop&utm_content=s022#christmas-dot-to-dot-for-kids",
-  "image": "https://bgameworld.com/social/shoppin/s022.jpg",
-  "bytes": 166383
+  "link": "https://bgameworld.com/shop/?utm_source=pinterest&utm_medium=social&utm_campaign=shop&utm_content=s044#christmas-dot-to-dot-for-kids",
+  "image": "https://bgameworld.com/social/shoppin/s044.jpg",
+  "bytes": 158400
  },
  {
   "id": "p272",
@@ -3102,14 +3344,14 @@
   "bytes": 135123
  },
  {
-  "id": "s023",
-  "at": "2027-01-01T08:00:00Z",
+  "id": "s045",
+  "at": "2027-01-01T06:00:00Z",
   "board": "shop",
   "game": "shop",
   "title": "Ocean Activity Pack for Kids: Printable PDF, Ages 4 to 8",
   "description": "24 pages under the sea: coloring pages, easy word searches, mazes and dot-to-dots, all in the same cute style. Printable PDF, US Letter and A4, instant download. Screen-free fun for kids at home or in class. Ocean Activity Pack for Kids printable.",
-  "link": "https://bgameworld.com/shop/?utm_source=pinterest&utm_medium=social&utm_campaign=shop&utm_content=s023#ocean-activity-pack-for-kids",
-  "image": "https://bgameworld.com/social/shoppin/s023.jpg",
+  "link": "https://bgameworld.com/shop/?utm_source=pinterest&utm_medium=social&utm_campaign=shop&utm_content=s045#ocean-activity-pack-for-kids",
+  "image": "https://bgameworld.com/social/shoppin/s045.jpg",
   "bytes": 167262
  },
  {
@@ -3122,6 +3364,17 @@
   "link": "https://bgameworld.com/play/wordezy-scramble//?utm_source=pinterest&utm_medium=social&utm_campaign=scramble&utm_content=p271",
   "image": "https://bgameworld.com/social/pin/p271.jpg",
   "bytes": 124791
+ },
+ {
+  "id": "s046",
+  "at": "2027-01-01T12:00:00Z",
+  "board": "shop",
+  "game": "shop",
+  "title": "Ocean Word Search for Kids: Printable PDF, Ages 7 to 9",
+  "description": "20 ocean word searches with big, clear letters, from Under the Sea to Pirate Treasure. Answers included. Printable PDF, US Letter and A4, instant download. Screen-free fun for kids at home or in class. Ocean Word Search for Kids printable.",
+  "link": "https://bgameworld.com/shop/?utm_source=pinterest&utm_medium=social&utm_campaign=shop&utm_content=s046#ocean-word-search-for-kids",
+  "image": "https://bgameworld.com/social/shoppin/s046.jpg",
+  "bytes": 183759
  },
  {
   "id": "p306",
@@ -3146,15 +3399,26 @@
   "bytes": 156248
  },
  {
-  "id": "s024",
-  "at": "2027-01-01T20:00:00Z",
+  "id": "s047",
+  "at": "2027-01-01T18:00:00Z",
   "board": "shop",
   "game": "shop",
-  "title": "Ocean Word Search for Kids: Printable PDF, Ages 7 to 9",
-  "description": "20 ocean word searches with big, clear letters, from Under the Sea to Pirate Treasure. Answers included. Printable PDF, US Letter and A4, instant download. Screen-free fun for kids at home or in class. Ocean Word Search for Kids printable.",
-  "link": "https://bgameworld.com/shop/?utm_source=pinterest&utm_medium=social&utm_campaign=shop&utm_content=s024#ocean-word-search-for-kids",
-  "image": "https://bgameworld.com/social/shoppin/s024.jpg",
-  "bytes": 183759
+  "title": "Ocean Mazes for Kids: Printable PDF, Ages 4 to 10",
+  "description": "24 ocean mazes from easy to tricky, many shaped like sea animals: a whale, a turtle, a pufferfish. Printable PDF, US Letter and A4, instant download. Screen-free fun for kids at home or in class. Ocean Mazes for Kids printable.",
+  "link": "https://bgameworld.com/shop/?utm_source=pinterest&utm_medium=social&utm_campaign=shop&utm_content=s047#ocean-mazes-for-kids",
+  "image": "https://bgameworld.com/social/shoppin/s047.jpg",
+  "bytes": 167269
+ },
+ {
+  "id": "s048",
+  "at": "2027-01-01T23:00:00Z",
+  "board": "shop",
+  "game": "shop",
+  "title": "Ocean Dot to Dot for Kids: Printable PDF, Ages 4 to 8",
+  "description": "16 cute sea creatures to join and color, growing from 20 to 50 dots to build counting skills. Printable PDF, US Letter and A4, instant download. Screen-free fun for kids at home or in class. Ocean Dot to Dot for Kids printable.",
+  "link": "https://bgameworld.com/shop/?utm_source=pinterest&utm_medium=social&utm_campaign=shop&utm_content=s048#ocean-dot-to-dot-for-kids",
+  "image": "https://bgameworld.com/social/shoppin/s048.jpg",
+  "bytes": 161156
  },
  {
   "id": "p276",
@@ -3168,15 +3432,15 @@
   "bytes": 135074
  },
  {
-  "id": "s025",
-  "at": "2027-01-02T08:00:00Z",
+  "id": "s049",
+  "at": "2027-01-02T06:00:00Z",
   "board": "shop",
   "game": "shop",
-  "title": "Ocean Mazes for Kids: Printable PDF, Ages 4 to 10",
-  "description": "24 ocean mazes from easy to tricky, many shaped like sea animals: a whale, a turtle, a pufferfish. Printable PDF, US Letter and A4, instant download. Screen-free fun for kids at home or in class. Ocean Mazes for Kids printable.",
-  "link": "https://bgameworld.com/shop/?utm_source=pinterest&utm_medium=social&utm_campaign=shop&utm_content=s025#ocean-mazes-for-kids",
-  "image": "https://bgameworld.com/social/shoppin/s025.jpg",
-  "bytes": 167269
+  "title": "Ocean Activity Pack for Kids: Printable PDF, Ages 4 to 8",
+  "description": "24 pages under the sea: coloring pages, easy word searches, mazes and dot-to-dots, all in the same cute style. Printable PDF, US Letter and A4, instant download. Screen-free fun for kids at home or in class. Ocean Activity Pack for Kids printable.",
+  "link": "https://bgameworld.com/shop/?utm_source=pinterest&utm_medium=social&utm_campaign=shop&utm_content=s049#ocean-activity-pack-for-kids",
+  "image": "https://bgameworld.com/social/shoppin/s049.jpg",
+  "bytes": 168991
  },
  {
   "id": "p275",
@@ -3188,6 +3452,17 @@
   "link": "https://bgameworld.com/play/wordezy//?utm_source=pinterest&utm_medium=social&utm_campaign=wordezy&utm_content=p275",
   "image": "https://bgameworld.com/social/pin/p275.jpg",
   "bytes": 130897
+ },
+ {
+  "id": "s050",
+  "at": "2027-01-02T12:00:00Z",
+  "board": "shop",
+  "game": "shop",
+  "title": "Ocean Word Search for Kids: Printable PDF, Ages 7 to 9",
+  "description": "20 ocean word searches with big, clear letters, from Under the Sea to Pirate Treasure. Answers included. Printable PDF, US Letter and A4, instant download. Screen-free fun for kids at home or in class. Ocean Word Search for Kids printable.",
+  "link": "https://bgameworld.com/shop/?utm_source=pinterest&utm_medium=social&utm_campaign=shop&utm_content=s050#ocean-word-search-for-kids",
+  "image": "https://bgameworld.com/social/shoppin/s050.jpg",
+  "bytes": 180342
  },
  {
   "id": "p307",
@@ -3212,15 +3487,26 @@
   "bytes": 123079
  },
  {
-  "id": "s026",
-  "at": "2027-01-02T20:00:00Z",
+  "id": "s051",
+  "at": "2027-01-02T18:00:00Z",
+  "board": "shop",
+  "game": "shop",
+  "title": "Ocean Mazes for Kids: Printable PDF, Ages 4 to 10",
+  "description": "24 ocean mazes from easy to tricky, many shaped like sea animals: a whale, a turtle, a pufferfish. Printable PDF, US Letter and A4, instant download. Screen-free fun for kids at home or in class. Ocean Mazes for Kids printable.",
+  "link": "https://bgameworld.com/shop/?utm_source=pinterest&utm_medium=social&utm_campaign=shop&utm_content=s051#ocean-mazes-for-kids",
+  "image": "https://bgameworld.com/social/shoppin/s051.jpg",
+  "bytes": 161054
+ },
+ {
+  "id": "s052",
+  "at": "2027-01-02T23:00:00Z",
   "board": "shop",
   "game": "shop",
   "title": "Ocean Dot to Dot for Kids: Printable PDF, Ages 4 to 8",
   "description": "16 cute sea creatures to join and color, growing from 20 to 50 dots to build counting skills. Printable PDF, US Letter and A4, instant download. Screen-free fun for kids at home or in class. Ocean Dot to Dot for Kids printable.",
-  "link": "https://bgameworld.com/shop/?utm_source=pinterest&utm_medium=social&utm_campaign=shop&utm_content=s026#ocean-dot-to-dot-for-kids",
-  "image": "https://bgameworld.com/social/shoppin/s026.jpg",
-  "bytes": 161156
+  "link": "https://bgameworld.com/shop/?utm_source=pinterest&utm_medium=social&utm_campaign=shop&utm_content=s052#ocean-dot-to-dot-for-kids",
+  "image": "https://bgameworld.com/social/shoppin/s052.jpg",
+  "bytes": 155293
  },
  {
   "id": "p280",
@@ -3234,15 +3520,15 @@
   "bytes": 121881
  },
  {
-  "id": "s027",
-  "at": "2027-01-03T08:00:00Z",
+  "id": "s053",
+  "at": "2027-01-03T06:00:00Z",
   "board": "shop",
   "game": "shop",
   "title": "Ocean Activity Pack for Kids: Printable PDF, Ages 4 to 8",
   "description": "24 pages under the sea: coloring pages, easy word searches, mazes and dot-to-dots, all in the same cute style. Printable PDF, US Letter and A4, instant download. Screen-free fun for kids at home or in class. Ocean Activity Pack for Kids printable.",
-  "link": "https://bgameworld.com/shop/?utm_source=pinterest&utm_medium=social&utm_campaign=shop&utm_content=s027#ocean-activity-pack-for-kids",
-  "image": "https://bgameworld.com/social/shoppin/s027.jpg",
-  "bytes": 168991
+  "link": "https://bgameworld.com/shop/?utm_source=pinterest&utm_medium=social&utm_campaign=shop&utm_content=s053#ocean-activity-pack-for-kids",
+  "image": "https://bgameworld.com/social/shoppin/s053.jpg",
+  "bytes": 160144
  },
  {
   "id": "p279",
@@ -3254,6 +3540,17 @@
   "link": "https://bgameworld.com/play/wordezy-scramble//?utm_source=pinterest&utm_medium=social&utm_campaign=scramble&utm_content=p279",
   "image": "https://bgameworld.com/social/pin/p279.jpg",
   "bytes": 124909
+ },
+ {
+  "id": "s054",
+  "at": "2027-01-03T12:00:00Z",
+  "board": "shop",
+  "game": "shop",
+  "title": "Ocean Word Search for Kids: Printable PDF, Ages 7 to 9",
+  "description": "20 ocean word searches with big, clear letters, from Under the Sea to Pirate Treasure. Answers included. Printable PDF, US Letter and A4, instant download. Screen-free fun for kids at home or in class. Ocean Word Search for Kids printable.",
+  "link": "https://bgameworld.com/shop/?utm_source=pinterest&utm_medium=social&utm_campaign=shop&utm_content=s054#ocean-word-search-for-kids",
+  "image": "https://bgameworld.com/social/shoppin/s054.jpg",
+  "bytes": 170082
  },
  {
   "id": "p308",
@@ -3278,15 +3575,26 @@
   "bytes": 152017
  },
  {
-  "id": "s028",
-  "at": "2027-01-03T20:00:00Z",
+  "id": "s055",
+  "at": "2027-01-03T18:00:00Z",
   "board": "shop",
   "game": "shop",
-  "title": "Ocean Word Search for Kids: Printable PDF, Ages 7 to 9",
-  "description": "20 ocean word searches with big, clear letters, from Under the Sea to Pirate Treasure. Answers included. Printable PDF, US Letter and A4, instant download. Screen-free fun for kids at home or in class. Ocean Word Search for Kids printable.",
-  "link": "https://bgameworld.com/shop/?utm_source=pinterest&utm_medium=social&utm_campaign=shop&utm_content=s028#ocean-word-search-for-kids",
-  "image": "https://bgameworld.com/social/shoppin/s028.jpg",
-  "bytes": 180342
+  "title": "Ocean Mazes for Kids: Printable PDF, Ages 4 to 10",
+  "description": "24 ocean mazes from easy to tricky, many shaped like sea animals: a whale, a turtle, a pufferfish. Printable PDF, US Letter and A4, instant download. Screen-free fun for kids at home or in class. Ocean Mazes for Kids printable.",
+  "link": "https://bgameworld.com/shop/?utm_source=pinterest&utm_medium=social&utm_campaign=shop&utm_content=s055#ocean-mazes-for-kids",
+  "image": "https://bgameworld.com/social/shoppin/s055.jpg",
+  "bytes": 158248
+ },
+ {
+  "id": "s056",
+  "at": "2027-01-03T23:00:00Z",
+  "board": "shop",
+  "game": "shop",
+  "title": "Ocean Dot to Dot for Kids: Printable PDF, Ages 4 to 8",
+  "description": "16 cute sea creatures to join and color, growing from 20 to 50 dots to build counting skills. Printable PDF, US Letter and A4, instant download. Screen-free fun for kids at home or in class. Ocean Dot to Dot for Kids printable.",
+  "link": "https://bgameworld.com/shop/?utm_source=pinterest&utm_medium=social&utm_campaign=shop&utm_content=s056#ocean-dot-to-dot-for-kids",
+  "image": "https://bgameworld.com/social/shoppin/s056.jpg",
+  "bytes": 153758
  },
  {
   "id": "p284",
@@ -3300,15 +3608,15 @@
   "bytes": 124107
  },
  {
-  "id": "s029",
-  "at": "2027-01-04T08:00:00Z",
+  "id": "s057",
+  "at": "2027-01-04T06:00:00Z",
   "board": "shop",
   "game": "shop",
-  "title": "Ocean Mazes for Kids: Printable PDF, Ages 4 to 10",
-  "description": "24 ocean mazes from easy to tricky, many shaped like sea animals: a whale, a turtle, a pufferfish. Printable PDF, US Letter and A4, instant download. Screen-free fun for kids at home or in class. Ocean Mazes for Kids printable.",
-  "link": "https://bgameworld.com/shop/?utm_source=pinterest&utm_medium=social&utm_campaign=shop&utm_content=s029#ocean-mazes-for-kids",
-  "image": "https://bgameworld.com/social/shoppin/s029.jpg",
-  "bytes": 161054
+  "title": "Ocean Activity Pack for Kids: Printable PDF, Ages 4 to 8",
+  "description": "24 pages under the sea: coloring pages, easy word searches, mazes and dot-to-dots, all in the same cute style. Printable PDF, US Letter and A4, instant download. Screen-free fun for kids at home or in class. Ocean Activity Pack for Kids printable.",
+  "link": "https://bgameworld.com/shop/?utm_source=pinterest&utm_medium=social&utm_campaign=shop&utm_content=s057#ocean-activity-pack-for-kids",
+  "image": "https://bgameworld.com/social/shoppin/s057.jpg",
+  "bytes": 151581
  },
  {
   "id": "p283",
@@ -3320,6 +3628,17 @@
   "link": "https://bgameworld.com/play/wordezy//?utm_source=pinterest&utm_medium=social&utm_campaign=wordezy&utm_content=p283",
   "image": "https://bgameworld.com/social/pin/p283.jpg",
   "bytes": 130179
+ },
+ {
+  "id": "s058",
+  "at": "2027-01-04T12:00:00Z",
+  "board": "shop",
+  "game": "shop",
+  "title": "Ocean Word Search for Kids: Printable PDF, Ages 7 to 9",
+  "description": "20 ocean word searches with big, clear letters, from Under the Sea to Pirate Treasure. Answers included. Printable PDF, US Letter and A4, instant download. Screen-free fun for kids at home or in class. Ocean Word Search for Kids printable.",
+  "link": "https://bgameworld.com/shop/?utm_source=pinterest&utm_medium=social&utm_campaign=shop&utm_content=s058#ocean-word-search-for-kids",
+  "image": "https://bgameworld.com/social/shoppin/s058.jpg",
+  "bytes": 168299
  },
  {
   "id": "p309",
@@ -3344,15 +3663,26 @@
   "bytes": 152696
  },
  {
-  "id": "s030",
-  "at": "2027-01-04T20:00:00Z",
+  "id": "s059",
+  "at": "2027-01-04T18:00:00Z",
+  "board": "shop",
+  "game": "shop",
+  "title": "Ocean Mazes for Kids: Printable PDF, Ages 4 to 10",
+  "description": "24 ocean mazes from easy to tricky, many shaped like sea animals: a whale, a turtle, a pufferfish. Printable PDF, US Letter and A4, instant download. Screen-free fun for kids at home or in class. Ocean Mazes for Kids printable.",
+  "link": "https://bgameworld.com/shop/?utm_source=pinterest&utm_medium=social&utm_campaign=shop&utm_content=s059#ocean-mazes-for-kids",
+  "image": "https://bgameworld.com/social/shoppin/s059.jpg",
+  "bytes": 151829
+ },
+ {
+  "id": "s060",
+  "at": "2027-01-04T23:00:00Z",
   "board": "shop",
   "game": "shop",
   "title": "Ocean Dot to Dot for Kids: Printable PDF, Ages 4 to 8",
   "description": "16 cute sea creatures to join and color, growing from 20 to 50 dots to build counting skills. Printable PDF, US Letter and A4, instant download. Screen-free fun for kids at home or in class. Ocean Dot to Dot for Kids printable.",
-  "link": "https://bgameworld.com/shop/?utm_source=pinterest&utm_medium=social&utm_campaign=shop&utm_content=s030#ocean-dot-to-dot-for-kids",
-  "image": "https://bgameworld.com/social/shoppin/s030.jpg",
-  "bytes": 155293
+  "link": "https://bgameworld.com/shop/?utm_source=pinterest&utm_medium=social&utm_campaign=shop&utm_content=s060#ocean-dot-to-dot-for-kids",
+  "image": "https://bgameworld.com/social/shoppin/s060.jpg",
+  "bytes": 148824
  },
  {
   "id": "p288",
