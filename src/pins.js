@@ -8,7 +8,8 @@
 //   /feed/pins/word.xml      Word Puzzles board
 //   /feed/pins/logic.xml     Logic Puzzles board
 //   /feed/pins/language.xml  Language Quizzes board
-//   /feed/pins/all.xml       everything, for a single board
+//   /feed/pins/shop.xml      Printable Puzzle Packs board: the shop's products (tools/social/shop_pins.py)
+//   /feed/pins/all.xml       every puzzle Pin, for a single board (not the shop's)
 //
 // Each item links to its answer page on bgameworld.com (the portal Pin links
 // to the home page) and carries a 1000x1500 image from /social/pin/.
@@ -19,16 +20,17 @@ const BOARDS = {
   word: ["Word Puzzles", "Free daily word puzzles from BGameWorld: Wordle-style, word ladders, scrambles, word search and more."],
   logic: ["Logic Puzzles", "Free daily logic puzzles from BGameWorld: water sort, tile merge and connect the dots."],
   language: ["Language Quizzes", "Spot the false friend: free daily translation quizzes between English, Spanish, French, German, Italian and Portuguese, in random directions."],
+  shop: ["Printable Puzzle Packs", "Printable puzzle books and activity packs from BGameWorld: word searches, word ladders, mazes, coloring and dot-to-dots. Instant PDF download."],
   all: ["Daily Brain Puzzles", "Free daily puzzles and brain games from BGameWorld."],
 };
 
 export function pinFeed(url, now) {
-  const m = url.pathname.match(/^\/feed\/pins\/(word|logic|language|all)\.xml$/);
+  const m = url.pathname.match(/^\/feed\/pins\/(word|logic|language|shop|all)\.xml$/);
   if (!m) return null;
   const board = m[1];
   const [name, about] = BOARDS[board];
   const items = pins
-    .filter((p) => (board === "all" || p.board === board) && Date.parse(p.at) <= now)
+    .filter((p) => (board === "all" ? p.board !== "shop" : p.board === board) && Date.parse(p.at) <= now)
     .sort((a, b) => Date.parse(b.at) - Date.parse(a.at));
   const x = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
   const body = items.map((p) => `

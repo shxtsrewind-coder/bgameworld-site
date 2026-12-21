@@ -14,7 +14,8 @@ def build():
                         "image": f"/social/fb/{p['id']}.png" if (SITE / "social/fb" / f"{p['id']}.png").exists() else None}
     for p in pins:   # Pins win: their title is written to be read on its own
         out[p["id"]] = {**out.get(p["id"], {}), "title": p["title"], "game": p.get("game"), "board": p.get("board"),
-                        "pinned": p["at"][:10], "image": f"/social/pin/{p['id']}.jpg" if (SITE / "social/pin" / f"{p['id']}.jpg").exists() else out.get(p["id"], {}).get("image")}
+                        "pinned": p["at"][:10], "image": f"/social/pin/{p['id']}.jpg" if (SITE / "social/pin" / f"{p['id']}.jpg").exists()
+                        else p["image"].replace("https://bgameworld.com", "") if p.get("board") == "shop" else out.get(p["id"], {}).get("image")}
     for p in json.load(open(SITE / "src/printpins.json")):          # Pinterest account 2 (printables, CSV upload)
         out[p["id"]] = {"title": p["title"], "game": "Pinterest 2 · printable", "board": p["board"], "pinned": p["at"][:10], "image": p["image"]}
     extra = SITE / "tools/social/data/pinaccounts/pins.json"           # Pinterest accounts 3-5 (pinaccounts.py)

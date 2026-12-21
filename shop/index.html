@@ -74,6 +74,7 @@ header nav a[aria-current]{color:#fff;border-bottom:2px solid #FF5A64}
 .hero h1{font-size:clamp(40px,6vw,64px);line-height:1;letter-spacing:-1px}
 .hero p{margin:0;font-size:19px;color:#D5DCEE;max-width:540px}
 .chips{display:flex;gap:10px;flex-wrap:wrap}
+.linked{outline:3px solid var(--gold);outline-offset:4px;transition:outline-color .6s}
 .bundle{flex:1 1 420px;background:var(--bg);border:1px solid var(--line);border-radius:20px;padding:26px;display:flex;gap:24px;align-items:center;flex-wrap:wrap}
 .fan{position:relative;width:210px;height:236px;flex:0 0 auto}
 .fan img{position:absolute;width:128px;height:166px;object-fit:cover;border-radius:6px;box-shadow:0 10px 24px rgba(0,0,0,.45)}
@@ -95,7 +96,7 @@ header nav a[aria-current]{color:#fff;border-bottom:2px solid #FF5A64}
       <p>Christmas puzzle packs for the holidays, every one going from easy to hard, with answer keys at the back. Print them at home, or solve them right on your phone, tablet or computer.</p>
       <div class="chips"><span class="chip">150 puzzles per pack</span><span class="chip">Easy, medium, hard</span><span class="chip">Print or solve on screen</span><span class="chip">Answer keys</span><span class="chip">Instant download</span></div>
     </div>
-    <div class="bundle">
+    <div class="bundle" id="christmas-bundle">
       <div class="fan" aria-hidden="true">
         <img src="img/christmas-word-ladders-cover.jpg" alt="">
         <img src="img/kids-christmas-activity-pack-cover.jpg" alt="">
@@ -277,7 +278,7 @@ dialog .foot{display:flex;justify-content:space-between;align-items:center;gap:1
     : `<span class="btn soon" aria-disabled="true">Coming soon</span>`;
 
   document.getElementById("pack-list").innerHTML = PRODUCTS.map(p => `
-    <article class="pack">
+    <article class="pack" id="${p.id}">
       <div class="pic"><img src="img/${p.id}-cover.jpg" alt="Cover of ${esc(p.name)}" width="600" height="776" loading="lazy">
         <span class="badge">$${p.price}</span></div>
       <div class="body">
@@ -289,7 +290,7 @@ dialog .foot{display:flex;justify-content:space-between;align-items:center;gap:1
 
   // Kids printables, with an All / Christmas / Ocean filter.
   document.getElementById("kid-list").innerHTML = KIDS.map(p => `
-    <article class="kid" data-theme="${p.theme}">
+    <article class="kid" id="${p.id}" data-theme="${p.theme}">
       <img src="img/pr-${p.id}.jpg" alt="${esc(p.name)}" width="800" height="450" loading="lazy">
       <div class="body">
         <h3>${esc(p.name)}</h3>
@@ -303,6 +304,17 @@ dialog .foot{display:flex;justify-content:space-between;align-items:center;gap:1
     document.querySelectorAll(".kfilter button").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
     document.querySelectorAll("#kid-list .kid").forEach(c => { c.hidden = !!b.dataset.k && c.dataset.theme !== b.dataset.k; });
   });
+
+  // A link to one product (from a Pin: /shop/#christmas-word-search-book) scrolls to it and highlights it for a moment.
+  function showLinked() {
+    const id = decodeURIComponent(location.hash.slice(1)); if (!/^[a-z0-9-]+$/.test(id)) return;
+    const el = document.getElementById(id); if (!el || !el.matches(".pack, .kid, .bundle")) return;
+    if (el.hidden) { const all = document.querySelector('.kfilter button[data-k=""]'); if (all) all.click(); }
+    el.scrollIntoView({ block: "center" });
+    el.classList.add("linked"); setTimeout(() => el.classList.remove("linked"), 2600);
+  }
+  addEventListener("hashchange", showLinked);
+  requestAnimationFrame(showLinked);
 
   // The bundle button in the hero.
   const hb = document.querySelector('.bundle .buy');
