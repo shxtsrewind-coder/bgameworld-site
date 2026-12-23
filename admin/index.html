@@ -631,6 +631,9 @@ img.thumb{width:40px;height:40px;border-radius:9px;object-fit:cover;background:#
     h+='<p class="foot">Apps like WhatsApp often hide where a visitor came from and show as Direct, so add <code>?ref=whatsapp</code> (or any name) to links you share.</p>';
     return h}
 
+  // Pages kept free of ads on purpose: the shop (people are paying) and the info pages. The games (/play/) have
+  // none for now either: Google wants ads at least 150px from game play, and Auto ads pick their own spots.
+  var AD_FREE=/^\/(shop|about|contact|privacy|terms|join|me)\//;
   function ads(){
     if(!adScan||!adScan.full){if(!ads.scanning){ads.scanning=true;scanAds(true)}}
     var h='';
@@ -642,17 +645,18 @@ img.thumb{width:40px;height:40px;border-radius:9px;object-fit:cover;background:#
       body='<div class="card-body"><div class="kpis">'+
         kpi("Publisher ID",'<span style="font-size:15px">'+esc(adScan.pub||"Not found")+'</span>',adScan.pub?"From ads.txt":"No ads.txt found")+
         kpi("ads.txt",adScan.adsTxtOk?"OK":"Check",adScan.adsTxtOk?"Lists your publisher ID":"Missing or wrong")+
-        kpi("Pages with ad code",adScan.pages.filter(function(p){return p.script}).length,"of "+adScan.pages.length+" pages checked")+
+        kpi("Pages with ad code",adScan.pages.filter(function(p){return p.script}).length,"of "+adScan.pages.length+" pages checked"+(function(n){return n?" &middot; "+n+" missing":""})(adScan.pages.filter(function(p){return !p.script&&!AD_FREE.test(p.path)&&!/^\/play\//.test(p.path)}).length))+
         kpi("Ad spaces",slots,bad?bad+" not set up":"All set up")+'</div></div>'+
         table([{t:"Page"},{t:"Ad code"},{t:"Ad spaces"},{t:"Switched off",num:1},{t:"Status"}],
           adScan.pages.map(function(p){
-            var st=!p.script?'<span class="badge off">No ads</span>':p.slots.some(function(s){return !s.ok})?'<span class="badge warn">Ad space needs its ID</span>':p.slots.length?'<span class="badge good">Ready</span>':'<span class="badge good">Auto ads only</span>';
+            var st=!p.script?(/^\/play\//.test(p.path)?'<span class="badge off">Game: no ads for now</span>':AD_FREE.test(p.path)?'<span class="badge off">Ad-free on purpose</span>':'<span class="badge warn">No ad code</span>'):p.slots.some(function(s){return !s.ok})?'<span class="badge warn">Ad space needs its ID</span>':p.slots.length?'<span class="badge good">Ready</span>':'<span class="badge good">Auto ads only</span>';
             return '<tr>'+td('<a href="'+esc(p.path)+'" target="_blank" rel="noopener">'+esc(p.label)+'</a>')+td(p.script?"Yes":"No")+td(fmt(p.slots.length),1)+td(p.off?fmt(p.off):"",1)+td(st)+'</tr>'}),"No pages checked.");
     }
     h+=card("Ads on the site (Google AdSense)",'<a href="https://adsense.google.com/" target="_blank" rel="noopener">Open AdSense</a>',body);
     if(adScan&&adScan.full){
       var offPages=adScan.pages.filter(function(p){return p.off}).map(function(p){return p.label});
       h+=alertsHtml([["ok","&#8505;","Pages with ad code show ads wherever Google places them, if <b>Auto ads</b> is on in AdSense (AdSense &rarr; Ads &rarr; By site). "+
+        "The games themselves have no ads for now: Google asks for ads to be kept away from game play (at least 150 pixels), and Auto ads choose their own spots. Turn <b>Vignette ads</b> off in AdSense (Ads &rarr; edit the site) so no full-screen ad appears when someone opens a game. "+
         (offPages.length?"There is also a fixed ad space written into the <b>"+esc(offPages.join(", "))+"</b> (below the game rows) that is switched off. To use it, make a display ad unit in AdSense and send its ad unit ID to Claude.":"")]]);
     }
     if(adScan&&adScan.pages.some(function(p){return p.slots.some(function(s){return !s.ok})}))
@@ -738,7 +742,7 @@ img.thumb{width:40px;height:40px;border-radius:9px;object-fit:cover;background:#
     var paths=["/"];
     if(full)try{var sm=await (await fetch("/sitemap.xml",{cache:"no-store"})).text();
       (sm.match(/<loc>[^<]+<\/loc>/g)||[]).forEach(function(l){var u=l.replace(/<\/?loc>/g,"");try{var x=new URL(u);if(x.hostname==="bgameworld.com"&&paths.indexOf(x.pathname)<0)paths.push(x.pathname)}catch(e){}})}catch(e){}
-    paths=paths.slice(0,30);
+    paths=paths.slice(0,80); // every page in the sitemap (it has about 50)
     var res=await Promise.all(paths.map(async function(p){
       try{var html=await (await fetch(p,{cache:"no-store"})).text();
         var doc=new DOMParser().parseFromString(html,"text/html");

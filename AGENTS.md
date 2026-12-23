@@ -121,7 +121,12 @@ Copy last batch's script for each step, change its dates, ids and word lists, ru
   lead straight to the game, with no answer page.
 - Don't draw other brands' logos (Pinterest, Facebook...).
 - Don't get around robots or bot blocks on any site.
-- AdSense: nothing that pops up and blocks content before people can play.
+- AdSense: nothing that pops up and blocks content before people can play. Ads are Auto ads only (no fixed ad
+  units). The script is in each content page's `<head>` (homepage, guides, tips, daily question). The games at
+  `/play/` have no ad code for now: Google asks for ads to be kept at least 150 px from game play and out of game
+  interfaces, and Auto ads place themselves. Once AdSense approves the site, ads on game pages should be a fixed
+  unit in the About section below the game, well away from the board and keyboard. The shop and the info pages
+  (about, contact, privacy, terms) stay ad-free on purpose. Vignette ads should be off in AdSense.
 - Etsy: never suggest listing the shop under another country.
 - Ask before launching anything new.
 
