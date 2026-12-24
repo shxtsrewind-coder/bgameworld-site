@@ -21,6 +21,7 @@ WORDS = json.load(open(os.environ.get("LADDER_WORDS", "/home/claude/work/ladder_
 # Fine inside a route, but not as a start or target word (odd pairs: BIRD/MALE, LUNG/LOBE).
 NOT_END = set("""
 male males female hind lice louse flea fleas hash diet dung duct lobe flesh chip wine wines sins fist sick
+must leak cola till gene grub mina tuna loves cares
 """.split())
 EXTRA_BLOCK = """
 coca
