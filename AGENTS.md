@@ -109,6 +109,24 @@ Copy last batch's script for each step, change its dates, ids and word lists, ru
 - **Season.** No "last-minute gift" after Christmas, nothing Christmas after New Year.
 - **Repeats across Pinterest accounts.** The extra accounts' ladders are in `pinaccounts.LADDERS`; don't reuse them.
 
+## Ladder Pass (being built, not live yet)
+
+- **What:** $4.99 once, sold through Gumroad, unlocks unlimited extra ladders in Word Ladder. The daily
+  ladder and every Pin ladder stay free; without a pass a player gets one extra ladder a day.
+- **Library:** `tools/ladder/library.py` builds the ladders (related pairs, routes from the game's own word
+  web, no blocked words, 3–7 moves). Its output is the paid content: keep it out of this public repo; it
+  lives in the database table `ladder_library`. Check every ladder with the game's code before loading.
+- **Database** (migration waiting for the owner's yes): `ladder_library`, `ladder_passes`, `ladder_pass_claims`,
+  `ladder_plays`, `ladder_pass_settings` (set `permalink` to the Gumroad product's permalink), functions
+  `ladder_pass_status`, `ladder_next`, `ladder_finish`, `ladder_pass_claim`, and a trigger on `shop_sales`
+  that turns a pass on from the claim code in the Gumroad link (`url_params[claim]`) or off on refund.
+  A pass bought with the same email as a member's account is attached when they're next seen.
+- **Game:** branch `ladder-plus` in wordezy-ladder (tap-to-change moves, moves-to-go line, hints in steps,
+  unsuitable words out of the everyday lists, the "Play another ladder" card). The word-list change shifts
+  which daily puzzle each date gets, so merge it just after midnight UTC.
+- **Site:** branch `ladder-pass` here: `/pass/` (fill in `PASS.permalink`), and `bgwAccount.rpcAsPlayer` /
+  `bgwAccount.email` in `account.js`. The pass page has no ads, like the shop.
+
 ## Rules
 
 - No tokens, keys or passwords in the repo or in chat. Secrets go into Cloudflare only, entered by the owner.

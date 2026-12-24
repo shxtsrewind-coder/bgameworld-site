@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ladder Pass: Unlimited Word Ladders | BGameWorld</title>
+<meta name="description" content="Unlimited word ladders on BGameWorld: over 600 ladders at three levels, with new ones every fortnight. $4.99 once, no subscription.">
+<link rel="canonical" href="https://bgameworld.com/pass/">
+<meta property="og:title" content="Ladder Pass: unlimited word ladders">
+<meta property="og:description" content="Over 600 word ladders at three levels. $4.99 once.">
+<meta property="og:url" content="https://bgameworld.com/pass/">
+<meta property="og:type" content="website">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preload" href="/fonts/zilla-slab-700.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/libre-franklin.woff2" as="font" type="font/woff2" crossorigin>
+<!-- No ads on this page: it sells something, like the shop. -->
+<style>
+@font-face{font-family:"Zilla Slab";font-style:normal;font-weight:700;font-display:swap;src:url(/fonts/zilla-slab-700.woff2) format("woff2")}
+@font-face{font-family:"Libre Franklin";font-style:normal;font-weight:100 900;font-display:swap;src:url(/fonts/libre-franklin.woff2) format("woff2")}
+:root{--ink:#121212;--ink-2:#4A4A4A;--ink-3:#6B6B6B;--paper:#FFFFFF;--paper-2:#F4F4F1;--rule:#DCDCD7;--focus:#2860D8;--green:#3D8B5A;--gold:#C9A227;
+  --slab:"Zilla Slab",Rockwell,"Roboto Slab",Georgia,serif;--sans:"Libre Franklin","Franklin Gothic Medium","Helvetica Neue",Arial,sans-serif}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 16px/1.55 var(--sans);-webkit-font-smoothing:antialiased}
+:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+p,h1,h2,h3{text-wrap:pretty}
+main{max-width:820px;margin:0 auto;padding:28px 20px 72px}
+.top{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px 16px;margin-bottom:36px;padding-bottom:16px;border-bottom:1px solid var(--rule)}
+.top img{width:120px;height:auto;display:block}
+.top nav{display:flex;flex-wrap:wrap;gap:4px 18px}
+.top nav a{color:var(--ink);font-size:15px;font-weight:600;text-decoration:none}
+.top nav a:hover{text-decoration:underline;text-underline-offset:4px}
+.mast{padding-bottom:18px;border-bottom:3px solid var(--ink)}
+.kicker{margin:0 0 6px;font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--green)}
+.mast h1{margin:0;font:700 clamp(2.4rem,7vw,3.6rem)/1.02 var(--slab);letter-spacing:-.02em}
+.lede{margin:14px 0 0;font-size:19px;color:var(--ink-2);max-width:36ch}
+.buy{margin:26px 0 8px;display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 26px;border-radius:999px;border:0;font:700 16px/1 var(--sans);text-decoration:none;cursor:pointer;white-space:nowrap}
+.btn-primary{background:var(--green);color:#fff}
+.btn-primary:hover{background:#2F7148}
+.btn-outline{background:var(--paper);color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--ink)}
+.btn[aria-disabled=true]{opacity:.45;pointer-events:none}
+.fine{margin:0;color:var(--ink-3);font-size:14px}
+.note{margin:18px 0 0;padding:14px 16px;border-radius:12px;background:var(--paper-2);font-size:15px}
+.note.ok{background:#E8F3EC;box-shadow:inset 0 0 0 1.5px var(--green)}
+.ladders{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-top:30px}
+.lad{border:1.5px solid var(--rule);border-radius:14px;padding:14px 16px}
+.lad h3{margin:0 0 10px;font:700 15px/1.2 var(--sans);color:var(--ink-3);text-transform:uppercase;letter-spacing:.06em}
+.row{display:flex;gap:5px;margin:5px 0}
+.row span{width:34px;height:34px;border-radius:6px;display:flex;align-items:center;justify-content:center;font:700 18px/1 var(--slab);text-transform:uppercase;background:var(--paper-2);border:2px solid var(--rule)}
+.row.dash span{background:#fff;border-style:dashed;color:transparent}
+.row.end span{background:#E8F3EC;border-color:var(--green);color:var(--green)}
+.lad p{margin:8px 0 0;font-size:14px;color:var(--ink-2)}
+section{margin-top:48px;padding-top:20px;border-top:3px solid var(--ink)}
+section h2{margin:0 0 14px;font:700 28px/1.15 var(--slab)}
+ul.gets{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+ul.gets li{padding-left:28px;position:relative}
+ul.gets li::before{content:"";position:absolute;left:4px;top:.55em;width:12px;height:12px;border-radius:3px;background:var(--green)}
+dl{margin:0}
+dt{font-weight:700;margin-top:18px}
+dd{margin:4px 0 0;color:var(--ink-2)}
+footer{margin-top:56px;padding-top:18px;border-top:1px solid var(--rule);display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px 18px;font-size:14px;color:var(--ink-3)}
+footer nav{display:flex;flex-wrap:wrap;gap:4px 16px}
+footer a{color:var(--ink-2)}
+</style>
+<script src="/visit.js" defer></script>
+<script src="/account.js" defer></script>
+</head>
+<body>
+<main>
+  <div class="top">
+    <a href="/" aria-label="BGameWorld home"><img src="/logo.webp" alt="BGameWorld" width="602" height="348"></a>
+    <nav aria-label="Site"><a href="/">Games</a><a href="/play/wordezy-ladder/">Word Ladder</a><a href="/shop/">Shop</a><a href="/about/">About</a><a href="/contact/">Contact</a></nav>
+  </div>
+
+  <div class="mast">
+    <p class="kicker">Word Ladder</p>
+    <h1>Ladder Pass</h1>
+    <p class="lede">Unlimited word ladders. Over 600 puzzles, each checked so every step is an everyday word, and new ones every fortnight.</p>
+  </div>
+
+  <div class="buy">
+    <a class="btn btn-primary" id="buyBtn" href="#" aria-disabled="true">Get the Ladder Pass · $4.99</a>
+    <p class="fine" id="buyFine">Pay once, keep it. No subscription.</p>
+  </div>
+  <p class="note" id="passNote" role="status" aria-live="polite" hidden></p>
+
+  <div class="ladders" aria-label="Example ladders">
+    <div class="lad"><h3>Easy · Around the house</h3>
+      <div class="row"><span>p</span><span>o</span><span>t</span><span>s</span></div>
+      <div class="row dash"><span></span><span></span><span></span><span></span></div>
+      <div class="row dash"><span></span><span></span><span></span><span></span></div>
+      <div class="row end"><span>p</span><span>a</span><span>n</span><span>s</span></div>
+      <p>Pots to pans in 3 moves</p></div>
+    <div class="lad"><h3>Medium · Animals</h3>
+      <div class="row"><span>c</span><span>a</span><span>t</span><span>s</span></div>
+      <div class="row dash"><span></span><span></span><span></span><span></span></div>
+      <div class="row dash"><span></span><span></span><span></span><span></span></div>
+      <div class="row end"><span>d</span><span>o</span><span>g</span><span>s</span></div>
+      <p>Cats to dogs in 5 moves</p></div>
+    <div class="lad"><h3>Hard · Opposites</h3>
+      <div class="row"><span>t</span><span>h</span><span>i</span><span>n</span></div>
+      <div class="row dash"><span></span><span></span><span></span><span></span></div>
+      <div class="row dash"><span></span><span></span><span></span><span></span></div>
+      <div class="row end"><span>f</span><span>u</span><span>l</span><span>l</span></div>
+      <p>Thin to full in 7 moves</p></div>
+  </div>
+
+  <section aria-labelledby="getsTitle">
+    <h2 id="getsTitle">What you get</h2>
+    <ul class="gets">
+      <li><b>As many ladders as you like</b>, straight after the day's one. Tap "Play another ladder" when you finish.</li>
+      <li><b>Three levels:</b> Easy (3–4 moves), Medium (5) and Hard (6–7).</li>
+      <li><b>Pairs that belong together:</b> animals, food, colours, opposites and more, each checked so every step is an everyday word.</li>
+      <li><b>New ladders every fortnight.</b></li>
+      <li><b>On all your devices</b> once you add your email to your BGameWorld account.</li>
+    </ul>
+    <p class="fine" style="margin-top:14px">Today's daily ladder and every ladder from our Pins stay free for everyone. Without a pass you get one extra ladder a day.</p>
+  </section>
+
+  <section aria-labelledby="faqTitle">
+    <h2 id="faqTitle">Questions</h2>
+    <dl>
+      <dt>How do I pay?</dt>
+      <dd>Checkout is run by Gumroad, in a window on this page. You can pay by card, PayPal and the other ways Gumroad offers. We never see your card details.</dd>
+      <dt>How does the pass reach my game?</dt>
+      <dd>As soon as the payment goes through, your pass switches on for the player on this device. Open Word Ladder and finish a ladder: "Play another ladder" has no limit.</dd>
+      <dt>I bought it on another device, or the window closed early.</dt>
+      <dd>Sign in to BGameWorld with the email you used at checkout, and the pass appears on your account. Still stuck? Write to <a href="mailto:bgameworld01@gmail.com">bgameworld01@gmail.com</a> with your receipt.</dd>
+      <dt>Can I get a refund?</dt>
+      <dd>Yes, through your Gumroad receipt. The pass switches off when the refund goes through.</dd>
+    </dl>
+  </section>
+
+  <footer>
+    <span>&copy; 2026 BGameWorld</span>
+    <nav aria-label="Footer"><a href="/about/">About</a><a href="/contact/">Contact</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a></nav>
+  </footer>
+</main>
+
+<script>
+(function () {
+  // The Gumroad product. Fill in the permalink (the part after /l/ in its link) once the product exists; until
+  // then the button stays off and says so.
+  const PASS = { user: "bodeolaoye", permalink: "" };
+  const $ = id => document.getElementById(id);
+  const btn = $("buyBtn"), note = $("passNote"), fine = $("buyFine");
+  const say = (html, ok) => { note.innerHTML = html; note.hidden = false; note.classList.toggle("ok", !!ok); };
+  const owned = () => {
+    btn.textContent = "Play Word Ladder"; btn.href = "/play/wordezy-ladder/"; btn.removeAttribute("aria-disabled");
+    fine.textContent = "Finish a ladder, then tap \u201cPlay another ladder\u201d.";
+    say("<b>Your Ladder Pass is on.</b> Unlimited ladders are waiting in Word Ladder.", true);
+  };
+  let polling = null;
+  function watchForPass() {
+    if (polling) return;
+    let tries = 0;
+    polling = setInterval(() => {
+      if (document.hidden) return;
+      if (++tries > 150) { clearInterval(polling); polling = null; return; }
+      window.bgwAccount.rpcAsPlayer("ladder_pass_status").then(st => {
+        if (st && st.has_pass) { clearInterval(polling); polling = null; owned(); }
+      });
+    }, 4000);
+  }
+  function start() {
+    const acc = window.bgwAccount;
+    if (!acc || !acc.rpcAsPlayer) return;
+    acc.rpcAsPlayer("ladder_pass_status").then(st => {
+      if (st && st.has_pass) return owned();
+      if (!st || !PASS.permalink) { fine.textContent = "Not on sale just yet. Check back soon."; return; }
+      // A one-time code in the link tells the site which player bought, so the pass switches on by itself.
+      const key = "bgw-pass-claim";
+      const cached = (() => { try { return sessionStorage.getItem(key); } catch (e) { return null; } })();
+      (cached ? Promise.resolve(cached) : acc.rpcAsPlayer("ladder_pass_claim")).then(code => {
+        if (!code) { fine.textContent = "Couldn't reach the shop. Refresh the page to try again."; return; }
+        try { sessionStorage.setItem(key, code); } catch (e) { /* private mode */ }
+        const q = new URLSearchParams({ wanted: "true", claim: code });
+        const email = acc.email && acc.email();
+        if (email) q.set("email", email);
+        btn.href = `https://${PASS.user}.gumroad.com/l/${PASS.permalink}?${q}`;
+        btn.setAttribute("data-gumroad-single-product", "true");
+        btn.removeAttribute("aria-disabled");
+        btn.addEventListener("click", () => {
+          acc.rpcAsPlayer("shop_log_click", { p_product: "ladder-pass" });
+          say("Finish paying in the Gumroad window. Your pass switches on here as soon as it goes through.");
+          watchForPass();
+        });
+        const s = document.createElement("script"); s.src = "https://gumroad.com/js/gumroad.js"; document.body.appendChild(s);
+      });
+    });
+  }
+  if (window.bgwAccount) start(); else window.addEventListener("bgw:account-ready", start, { once: true });
+})();
+</script>
+</body>
+</html>

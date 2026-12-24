@@ -955,6 +955,9 @@
   // ---------- for pages ----------
   window.bgwAccount = {
     join: mountJoin, member: registered, status: status, rpc: rpc, logStep: logStep, games: GAMES,
+    // For pages that need the player even on a first visit (the Ladder Pass page): makes a guest if needed.
+    rpcAsPlayer: function (name, args) { return playerToken().then(function (t) { return t ? rpc(name, args, t) : null; }); },
+    email: function () { var s = session(); return s && s.user && !s.user.is_anonymous ? s.user.email || null : null; },
   };
   try { window.dispatchEvent(new CustomEvent("bgw:account-ready")); } catch (e) { /* old browser */ }
 
