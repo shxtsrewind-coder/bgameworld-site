@@ -899,7 +899,7 @@ img.thumb{width:40px;height:40px;border-radius:9px;object-fit:cover;background:#
     // Never show a silent 0: say which part didn't load and why.
     var failed=[[all[1],"Visits and traffic"],[all[2],"Sign-ups"]].filter(function(x){return x[0].error}).map(function(x){return x[1]+" couldn't load ("+x[0].error.message+")"});
     $("aerr").textContent=failed.length?failed.join(". ")+". Press Refresh to try again.":"";
-    var names={"wordezy-ladder-link":"Wordezy Ladder (a Pin's puzzle)"};d.games.forEach(function(g){names[g.slug]=g.name});gameName=function(s){return names[s]||s};
+    var names={"wordezy-ladder-link":"Wordezy Ladder (Pin, extra or challenge ladder)"};d.games.forEach(function(g){names[g.slug]=g.name});gameName=function(s){return names[s]||s};
     data=d;members=null;social=null;
     $("stamp").textContent="Updated "+new Date(d.generated_at).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"});
     go(current);

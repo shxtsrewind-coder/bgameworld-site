@@ -38,6 +38,8 @@ subdomains; they now live at `/play/<game>/`.
   So "visits" are page loads, not people; count `distinct player_id` for people.
 - `game_starts`: first tap or key in a game. `game_finishes`: every finished game (the game fires `bgw:finished`,
   `account.js` calls `log_finish`). `bgw_finishes(day)` merges these with each game's own score tables.
+- `log_finish` drops a game name it doesn't know (`bgw_art_slug`), silently: add new game names there. Wordezy
+  Ladder's Pin, extra and challenge ladders are all recorded as `wordezy-ladder-link`.
 - `signup_steps`: the join funnel (`asked`, `started`, `code_sent`, `joined`, `subscribed`, ...).
 - Split by device with the user agent (`ua ~* 'android'`, `'iphone|ipad'`). That's how the Android bug below was found.
 - The admin RPCs refuse anyone but the admin; to call one from SQL, set `request.jwt.claims` to an admin's id first.
@@ -185,8 +187,6 @@ Called "Wordezy Ladder Pass" everywhere customers see it ("the Pass" on short bu
 
 ## Open items
 
-- Gumroad: the owner still has to paste the shop's Ping address (shown on `/admin/` → Shop) into Gumroad's
-  settings, so sales show on the admin page.
 - Facebook link comments need a page token with `pages_manage_engagement`; YouTube may need reconnecting. The admin
   page shows these errors when they happen.
 - Pinterest accounts 2–5: check with the owner that their Pins are live, and what Analytics shows.
