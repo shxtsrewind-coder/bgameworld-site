@@ -138,6 +138,12 @@ Called "Wordezy Ladder Pass" everywhere customers see it ("the Pass" on short bu
   a card at the top of `/shop/`; 5 Pins on the shop board, s061–s065, one a day 25–29 Dec at 15:00 UTC
   (`tools/social/pass_pins.py`, game `pass`; `shop_pins.py` keeps them). Links are tagged `utm_campaign=ladder-pass`
   with `utm_content` = the spot (`end-card`, `locked-card`, `top-bar`, `shop-card`, or the Pin id).
+  On the site (Dec 2026): a blue Pass ticket on every game's finish card (`account.js` `passPromo`, first thing
+  after "Nice one!" for Word Ladder, after the next-game link elsewhere; it replaces the shop promo, and is left
+  out for pass holders or when the status check fails), a closable banner above the home page's featured row
+  (`#passBar`, hidden 3 days after closing and for pass holders), and a box on `/games/wordezy-ladder/`.
+  Spots: `finish-ladder`, `finish-<art>`, `home-banner`, `guide`. Every ad can be closed or scrolled past:
+  no locked screens (AdSense rules).
 
 ## Challenge a friend (Wordezy Ladder, turn by turn)
 

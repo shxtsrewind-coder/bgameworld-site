@@ -433,6 +433,18 @@ body{background:radial-gradient(1000px 600px at 10% 30%,rgba(225,29,72,.10),tran
 .b3 .m{flex:none;font-size:18px}.b3 .n{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:700 17px/1.2 var(--slab);color:#1d150c}.b3 .v{flex:none;font-weight:800}
 .b3 li.you .n{color:#A3122E}.b3 li.none{color:#6a5a45}
 @media (max-width:560px){.b3-cols{grid-template-columns:1fr}}
+/* Wordezy Ladder Pass banner (hidden for pass holders; a closed banner stays away 3 days) */
+.passbar{position:relative;display:flex;align-items:center;gap:22px;margin:0 0 16px;padding:18px 56px 18px 22px;border-radius:14px;background:#9CC3F0;color:#121212;border:2px solid #121212;box-shadow:0 5px 0 #121212}
+.passbar .pl{flex:none;display:flex;flex-direction:column-reverse;gap:4px;padding:0 8px;border-left:4px solid #121212;border-right:4px solid #121212}
+.passbar .pt{display:flex;gap:4px}.passbar .pt u{display:grid;place-items:center;width:24px;height:24px;border-radius:4px;background:#fff;box-shadow:inset 0 0 0 2px #121212;font:700 14px/1 var(--slab);text-decoration:none;text-transform:uppercase}
+.passbar .pt.on u{background:#121212;color:#fff}
+.passbar .pc{flex:1;min-width:0}.passbar .pc i{display:block;font-style:normal;font-size:13px;font-weight:700}
+.passbar .pc b{display:block;font:700 clamp(21px,2.2vw,28px)/1.12 var(--slab)}.passbar .pc small{display:block;margin-top:3px;font-size:15px;line-height:1.4}
+.passbar .go{flex:none;display:inline-flex;align-items:center;min-height:48px;padding:0 22px;border-radius:999px;background:#121212;color:#fff;font-weight:800;font-size:15px;text-decoration:none;white-space:nowrap}
+.passbar .go:hover{background:#333}
+.passbar .x{position:absolute;top:8px;right:8px;width:40px;height:40px;border:0;border-radius:50%;background:transparent;color:#121212;font-size:24px;line-height:1;cursor:pointer}
+.passbar .x:hover{background:rgba(18,18,18,.1)}
+@media (max-width:700px){.passbar{flex-wrap:wrap;gap:12px;padding:16px 48px 16px 16px}.passbar .pl{display:none}.passbar .go{width:100%;justify-content:center}}
 .spot{display:grid;grid-template-columns:1.5fr 1fr;gap:16px;margin:0 0 28px}
 .spot a{position:relative;display:flex;border-radius:14px;text-decoration:none;min-height:230px;transition:transform .2s var(--ease)}
 .spot a:hover,.spot a:focus-visible{transform:translateY(-3px)}
@@ -532,6 +544,28 @@ body{background:radial-gradient(1000px 600px at 10% 30%,rgba(225,29,72,.10),tran
         <a class="me" href="/me/"><svg class="moon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg><span>My profile</span><i class="av" aria-hidden="true">B</i></a>
       </div>
     </div>
+
+    <aside class="passbar" id="passBar" aria-label="Wordezy Ladder Pass" hidden>
+      <span class="pl" aria-hidden="true"><span class="pt"><u>c</u><u>o</u><u>l</u><u>d</u></span><span class="pt on"><u>c</u><u>o</u><u>r</u><u>d</u></span><span class="pt on"><u>w</u><u>o</u><u>r</u><u>d</u></span><span class="pt on"><u>w</u><u>a</u><u>r</u><u>d</u></span></span>
+      <span class="pc"><i>New: Wordezy Ladder Pass</i><b>Unlimited word ladders, $4.99 once</b><small>Nearly 600 ladders at Easy, Medium and Hard, with new ones every fortnight. No subscription.</small></span>
+      <a class="go" href="/pass/?utm_source=site&amp;utm_medium=promo&amp;utm_campaign=ladder-pass&amp;utm_content=home-banner">Get the Pass</a>
+      <button type="button" class="x" id="passBarX" aria-label="Hide this for now">&times;</button>
+    </aside>
+    <script>
+    (function () {
+      var bar = document.getElementById("passBar"), KEY = "bgw-passbar-hidden";
+      var hiddenUntil = 0; try { hiddenUntil = +localStorage.getItem(KEY) || 0; } catch (e) {}
+      if (Date.now() < hiddenUntil) return;
+      bar.hidden = false;
+      document.getElementById("passBarX").addEventListener("click", function () {
+        bar.hidden = true; try { localStorage.setItem(KEY, String(Date.now() + 3 * 864e5)); } catch (e) {}
+      });
+      function check() { // pass holders never see it
+        window.bgwAccount.rpcAsPlayer("ladder_pass_status").then(function (st) { if (st && st.has_pass) bar.hidden = true; });
+      }
+      if (window.bgwAccount) check(); else window.addEventListener("bgw:account-ready", check, { once: true });
+    })();
+    </script>
 
     <section class="spot" aria-label="Featured">
       <a class="spot-shop" href="/shop/?ref=home-top">

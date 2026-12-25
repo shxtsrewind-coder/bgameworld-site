@@ -519,6 +519,24 @@
     return "<a class='promo shop' href='" + SITE + "/shop/?ref=finish'><img src='" + SITE + "/shop/img/christmas-puzzle-pack-cover.jpg' alt=''>" +
         "<span><i>Christmas puzzle packs</i><b>150 puzzles to print or solve on your phone</b><small>From $4 &middot; all four packs $9</small></span><span class='arr' aria-hidden='true'>&rarr;</span></a>";
   }
+  // The Wordezy Ladder Pass ($4.99 once): a blue ticket on every finish card for players without it.
+  function passPromo(spot) {
+    var tiles = function (w, on) { return "<span class='pt" + (on ? " on" : "") + "'>" + w.split("").map(function (c) { return "<u>" + c + "</u>"; }).join("") + "</span>"; };
+    return "<a class='passad' href='" + SITE + "/pass/?utm_source=site&amp;utm_medium=promo&amp;utm_campaign=ladder-pass&amp;utm_content=" + spot + "'>" +
+      "<span class='pl' aria-hidden='true'>" + tiles("warm", 1) + tiles("ward", 1) + tiles("word", 1) + tiles("cold") + "</span>" +
+      "<span class='pc'><i>Wordezy Ladder Pass</i><b>Unlimited word ladders</b><small>Nearly 600 ladders at three levels. $4.99 once, no subscription.</small>" +
+      "<span class='pb'>Get the Pass &middot; $4.99</span></span></a>";
+  }
+  var PASS_CSS = "a.passad{display:flex;align-items:stretch;gap:14px;margin:10px 0 4px;padding:14px;border-radius:14px;background:#9CC3F0;color:#121212;text-decoration:none;text-align:left;border:2px solid #121212;box-shadow:0 4px 0 #121212;transition:transform .15s}" +
+    "a.passad:hover,a.passad:focus-visible{transform:translateY(-2px);outline:none}" +
+    "a.passad .pl{flex:none;align-self:center;display:flex;flex-direction:column;gap:3px;padding:0 6px;border-left:3px solid #121212;border-right:3px solid #121212}" +
+    "a.passad .pt{display:flex;gap:3px}a.passad .pt u{display:grid;place-items:center;width:17px;height:17px;border-radius:3px;background:#fff;box-shadow:inset 0 0 0 1.5px #121212;font:700 11px/1 'Zilla Slab',Rockwell,Georgia,serif;text-decoration:none;text-transform:uppercase}" +
+    "a.passad .pt.on u{background:#121212;color:#fff}" +
+    "a.passad .pc{display:flex;flex-direction:column;min-width:0}" +
+    "a.passad i{font-style:normal;font-size:12.5px;font-weight:700}" +
+    "a.passad b{font:700 19px/1.15 'Zilla Slab',Rockwell,Georgia,serif}a.passad small{margin-top:2px;font-size:13px;line-height:1.35}" +
+    "a.passad .pb{align-self:flex-start;margin-top:8px;padding:8px 16px;border-radius:999px;background:#121212;color:#fff;font-weight:700;font-size:14px}" +
+    "@media (max-width:360px){a.passad .pl{display:none}}";
   // Promo style "Christmas card": cream paper, deep red (#A3122E) and gold, slab names, no gradients.
   var PROMO_CSS = "a.promo{display:flex;align-items:center;gap:12px;margin-top:10px;text-align:left;text-decoration:none;color:#2B2116;border-radius:12px;padding:10px 12px;background:#FBF3E4;border:1px solid #EAD9B8;transition:transform .15s}" +
     "a.promo:hover,a.promo:focus-visible{transform:translateY(-2px);outline:none;border-color:#A3122E}" +
@@ -608,8 +626,12 @@
     if (Date.now() - lastFinish < 10000) return; // one card per finish
     lastFinish = Date.now();
     var guest = !registered();
-    Promise.all([status(), boards(), guest ? Promise.resolve(null) : rpc("bgw_daily_email_status"), rpc("bgw_profile")]).then(function (res) {
-      var st = res[0], lb = res[1], mail = res[2], prof = res[3];
+    Promise.all([status(), boards(), guest ? Promise.resolve(null) : rpc("bgw_daily_email_status"), rpc("bgw_profile"),
+        playerToken().then(function (t) { return t ? rpc("ladder_pass_status", {}, t) : null; }).catch(function () { return null; })]).then(function (res) {
+      var st = res[0], lb = res[1], mail = res[2], prof = res[3], pass = res[4];
+      // The Pass ad: for everyone without a pass (left out if the check failed, so buyers are never pestered).
+      var isLadder = !!(current && current.art === "ladder");
+      var showPass = !!(pass && !pass.has_pass);
       // Members who haven't got the daily email: one tap to turn it on, offered at most once a day.
       var day = new Date().toISOString().slice(0, 10);
       var offerMail = !!(mail && mail.email && !mail.on && store("bgw-mailask") !== day);
@@ -627,10 +649,12 @@
         open(
           "<div class='done'><span class='em' aria-hidden='true'>&#127881;</span><div><h2>Nice one!</h2><p>" +
             (current ? "Today's " + esc(current.name) + " is done." : "Puzzle done.") + " Keep going?</p></div></div>" +
+          (showPass && isLadder ? passPromo("finish-ladder") : "") +
           (next ? "<a class='next' href='" + next.url + "'><img src='" + SITE + "/art/" + next.guide + "-poster.webp' alt=''>" +
             "<span><b>Play " + esc(next.name) + "</b><small>" + (MINUTES[next.art] || 3) + " min" + (inSeven ? " &middot; Daily Challenge" : "") + "</small></span><span class='arr' aria-hidden='true'>&rarr;</span></a>" : "") +
+          (showPass && !isLadder ? passPromo("finish-" + (current ? current.art : "game")) : "") +
           topBlock(lb, guest) +
-          shopPromo() +
+          (showPass ? "" : shopPromo()) +
           statsBlock(prof, guest) +
           (guest ? "<div data-join></div>" : "") +
           (offerMail ? "<button type='button' class='mailme' data-mailme><span class='em' aria-hidden='true'>&#128236;</span>" +
@@ -650,7 +674,7 @@
           (picks.length > 1 ? "<p class='also'>Or try " + picks.slice(1).map(function (g) { return "<a href='" + g.url + "'>" + esc(g.name) + "</a>"; }).join(" or ") + "</p>" : ""),
           { label: "Play next", onClose: function () { if (pitch && pitch.open && !joined) logStep("dismissed", pitch.place); } },
           function (r, dismiss) {
-            r.querySelector(".card").insertAdjacentHTML("afterbegin", "<style>" + NEXT_CSS + PROMO_CSS + TOP_CSS + "</style>");
+            r.querySelector(".card").insertAdjacentHTML("afterbegin", "<style>" + NEXT_CSS + PROMO_CSS + PASS_CSS + TOP_CSS + "</style>");
             var jb = r.querySelector("[data-join]");
             if (jb && pitch) {
               logStep("asked", pitch.place);
