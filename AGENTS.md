@@ -109,7 +109,7 @@ Copy last batch's script for each step, change its dates, ids and word lists, ru
 - **Season.** No "last-minute gift" after Christmas, nothing Christmas after New Year.
 - **Repeats across Pinterest accounts.** The extra accounts' ladders are in `pinaccounts.LADDERS`; don't reuse them.
 
-## Ladder Pass (being built, not live yet)
+## Ladder Pass (live since 25 Dec 2026)
 
 - **What:** $4.99 once, sold through Gumroad, unlocks unlimited extra ladders in Word Ladder. The daily
   ladder and every Pin ladder stay free; without a pass a player gets one extra ladder a day.
@@ -121,12 +121,12 @@ Copy last batch's script for each step, change its dates, ids and word lists, ru
   `ladder_pass_status`, `ladder_next`, `ladder_finish`, `ladder_pass_claim`, and a trigger on `shop_sales`
   that turns a pass on from the claim code in the Gumroad link (`url_params[claim]`) or off on refund.
   A pass bought with the same email as a member's account is attached when they're next seen.
-- **Game:** branch `ladder-plus` in wordezy-ladder (tap-to-change moves, moves-to-go line, hints in steps,
-  unsuitable words out of the everyday lists, the "Play another ladder" card). The word-list change shifts
-  which daily puzzle each date gets, so merge it just after midnight UTC.
-- **Gumroad product:** https://bodeolaoye.gumroad.com/l/vuouo (unpublished until launch), license keys on,
+- **Game:** wordezy-ladder main (merged from `ladder-plus`: tap-to-change moves, moves-to-go line, hints in steps,
+  unsuitable words out of the everyday lists, the "Play another ladder" card). Any change to the word
+  lists shifts which daily puzzle each date gets, so ship such changes just after midnight UTC.
+- **Gumroad product:** https://bodeolaoye.gumroad.com/l/vuouo, license keys on,
   product_id `RBYbxnptXod2QgrVWBazqw==` (for `/v2/licenses/verify`; not a secret).
-- **Site:** branch `ladder-pass` here: `/pass/` (`PASS.permalink` = `vuouo`), and `bgwAccount.rpcAsPlayer` /
+- **Site:** `/pass/` (in the sitemap, `PASS.permalink` = `vuouo`), and `bgwAccount.rpcAsPlayer` /
   `bgwAccount.email` in `account.js`. The pass page has no ads, like the shop.
 
 ## Rules
