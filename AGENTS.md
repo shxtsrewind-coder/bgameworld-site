@@ -137,6 +137,21 @@ Called "Wordezy Ladder Pass" everywhere customers see it ("the Pass" on short bu
   (`tools/social/pass_pins.py`, game `pass`; `shop_pins.py` keeps them). Links are tagged `utm_campaign=ladder-pass`
   with `utm_content` = the spot (`end-card`, `locked-card`, `top-bar`, `shop-card`, or the Pin id).
 
+## Challenge a friend (Wordezy Ladder, turn by turn)
+
+- **How it works:** after any finished ladder, "Challenge a friend" makes a short link (`/play/wordezy-ladder/?c=K7P2Q`,
+  tagged `utm_medium=challenge`). Friends see the sender's score, play once (hints cost a move), then get a
+  head-to-head card and the challenge's ranking, with "Challenge back" (a fresh ladder to send back), "Pass it on"
+  and "Play today's ladder". A daily challenge opened the same day is played as the real daily. Senders see a
+  small card in the game when friends take their challenges.
+- **Database:** `ladder_challenges`, `ladder_challenge_results` (one go per player), `ladder_challenge_views`;
+  functions `ladder_challenge_create/get/submit/updates`, `admin_challenge_stats`. Nicknames are filtered
+  (`ladder_clean_name`); 30 challenges per player a day; no score below par.
+- **Code:** `src/lib/challenge.ts` and `src/components/Challenge.tsx` in wordezy-ladder; the link preview title is
+  set in this repo's `src/play.js`; the admin numbers are in Engagement → "Ladder challenges".
+- **Next, if it works** (aim: 5% of ladder finishers send one, 30% of opened challenges finished): live races
+  (friend rooms over Supabase Realtime), then a preview picture for challenge links.
+
 ## Rules
 
 - No tokens, keys or passwords in the repo or in chat. Secrets go into Cloudflare only, entered by the owner.

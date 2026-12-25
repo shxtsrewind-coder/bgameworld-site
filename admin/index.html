@@ -620,8 +620,21 @@ img.thumb{width:40px;height:40px;border-radius:9px;object-fit:cover;background:#
     var tl=[["plays","Latest plays",data.recent_plays.filter(function(r){return !r.likely_bot}).length],["players","Players",players.length],["countries","Countries",null]];
     var body=sub.engagement==="players"?playersPanel():sub.engagement==="countries"?countriesPanel():playsPanel();
     h+='<div class="card">'+tabs("engagement",tl)+body+'</div>';
+    h+=challengesCard();
     h+='<p class="foot">A player is one browser or account: guests get one automatically the first time they play. Locations are approximate, from the address a player last signed in from. &ldquo;Came from&rdquo; is the site a player first arrived from.</p>';
     return h}
+
+  // Wordezy Ladder's "Challenge a friend": is it worth building live races next? Aim: 5% of ladder finishers send
+  // a challenge, and 30% of opened challenges get finished.
+  function challengesCard(){
+    var C=data.challenges;
+    if(!C)return card("Ladder challenges","",'<div class="card-body muted">Couldn\'t load the challenge numbers. Press Refresh.</div>');
+    var sendRate=C.finishers?Math.round(100*C.senders/C.finishers):0, finishRate=C.opened?Math.round(100*C.finished/C.opened):0;
+    var ok=function(v,aim){return '<b style="color:'+(v>=aim?'#1f8a4c':'#b26a00')+'">'+v+'%</b> (aim '+aim+'%)'};
+    var body='<div class="card-body"><div class="kpis">'+kpi("Challenges sent",C.sent,fmt(C.senders)+" people sent one")+kpi("Opened",C.opened,"Friends who opened a link")+
+      kpi("Finished",C.finished,fmt(C.gave_up)+" gave up")+kpi("Challenged back",C.challenge_backs,"Replies with a new ladder")+kpi("New players",C.new_players,"First visit was a challenge link")+'</div>'+
+      '<p style="margin:12px 0 0">Ladder finishers who sent a challenge: '+ok(sendRate,5)+' &middot; Opened challenges that got finished: '+ok(finishRate,30)+'</p></div>';
+    return card("Ladder challenges","Last "+C.days+" days",body,"challenges")}
 
   function traffic(){
     var T=data.traffic;
@@ -870,7 +883,7 @@ img.thumb{width:40px;height:40px;border-radius:9px;object-fit:cover;background:#
   async function load(){
     $("aerr").textContent="";
     var days=parseInt($("range").value,10);
-    var all=await Promise.all([sb.rpc("admin_activity_overview",{p_days:days}),sb.rpc("admin_traffic_sources",{p_days:days}),sb.rpc("admin_signup_funnel",{p_days:Math.min(days,30)}),sb.rpc("admin_mail_stats"),sb.rpc("admin_shop_stats",{p_days:days})]);
+    var all=await Promise.all([sb.rpc("admin_activity_overview",{p_days:days}),sb.rpc("admin_traffic_sources",{p_days:days}),sb.rpc("admin_signup_funnel",{p_days:Math.min(days,30)}),sb.rpc("admin_mail_stats"),sb.rpc("admin_shop_stats",{p_days:days}),sb.rpc("admin_challenge_stats",{p_days:days})]);
     var r=all[0];
     if(r.error){
       $("view").innerHTML="";
@@ -882,6 +895,7 @@ img.thumb{width:40px;height:40px;border-radius:9px;object-fit:cover;background:#
     d.signups=all[2].error?null:all[2].data;
     d.mail=all[3].error?null:all[3].data;
     d.shop=all[4].error?null:all[4].data;
+    d.challenges=all[5].error?null:all[5].data;
     // Never show a silent 0: say which part didn't load and why.
     var failed=[[all[1],"Visits and traffic"],[all[2],"Sign-ups"]].filter(function(x){return x[0].error}).map(function(x){return x[1]+" couldn't load ("+x[0].error.message+")"});
     $("aerr").textContent=failed.length?failed.join(". ")+". Press Refresh to try again.":"";

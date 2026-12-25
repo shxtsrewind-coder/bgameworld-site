@@ -31,5 +31,46 @@ export function playRoute(request, env, url) {
   if (!m[2]) return Response.redirect(url.origin + "/play/" + m[1] + "/" + url.search, 301);
   const service = env[game.binding];
   if (!service) return new Response("This game is not connected yet.", { status: 503 });
+  // A friend's challenge link (?c=K7P2Q): the preview in WhatsApp, iMessage and the like names the challenge.
+  if (m[1] === "wordezy-ladder" && m[2] === "/" && CODE_RE.test(url.searchParams.get("c") || ""))
+    return challengePreview(request, service, url).catch(() => service.fetch(request));
   return service.fetch(request);
+}
+
+const SB_URL = "https://hkcvtoozpeybwehqtiif.supabase.co";
+const SB_KEY = "sb_publishable_CGTFNipWN_1IeG28m4upSg_n2HSsGai"; // public, read-only use here
+const CODE_RE = /^[A-Za-z0-9]{5}$/;
+
+async function fetchChallenge(code) {
+  try {
+    const ask = fetch(`${SB_URL}/rest/v1/rpc/ladder_challenge_get`, {
+      method: "POST",
+      headers: { apikey: SB_KEY, Authorization: `Bearer ${SB_KEY}`, "content-type": "application/json" },
+      body: JSON.stringify({ p_code: code }),
+    }).then((r) => (r.ok ? r.json() : null));
+    // Never hold the page up for the preview: give up after a second and a half.
+    const d = await Promise.race([ask, new Promise((ok) => setTimeout(() => ok(null), 1500))]);
+    return d && d.code ? d : null;
+  } catch {
+    return null;
+  }
+}
+
+async function challengePreview(request, service, url) {
+  const code = url.searchParams.get("c").toUpperCase();
+  const [res, ch] = await Promise.all([service.fetch(request), fetchChallenge(code)]);
+  if (!ch || !(res.headers.get("content-type") || "").includes("text/html")) return res;
+  const up = (w) => String(w).toUpperCase();
+  const title = `${ch.name} challenged you: ${up(ch.start)} → ${up(ch.target)} in ${ch.moves} moves`;
+  const desc = `Can you beat ${ch.name}? Climb from ${up(ch.start)} to ${up(ch.target)}, changing one letter at a time. A free word ladder on BGameWorld.`;
+  const content = (v) => ({ element: (e) => e.setAttribute("content", v) });
+  return new HTMLRewriter()
+    .on("title", { element: (e) => e.setInnerContent(`${title} | Wordezy Ladder`) })
+    .on('meta[property="og:title"]', content(title))
+    .on('meta[name="twitter:title"]', content(title))
+    .on('meta[name="description"]', content(desc))
+    .on('meta[property="og:description"]', content(desc))
+    .on('meta[name="twitter:description"]', content(desc))
+    .on('meta[property="og:url"]', content(`https://bgameworld.com/play/wordezy-ladder/?c=${code}`))
+    .transform(res);
 }
