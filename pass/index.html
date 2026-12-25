@@ -10,6 +10,10 @@
 <meta property="og:description" content="Nearly 600 word ladders at three levels. $4.99 once.">
 <meta property="og:url" content="https://bgameworld.com/pass/">
 <meta property="og:type" content="website">
+<meta property="og:image" content="https://bgameworld.com/pass/og.jpg">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="720">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preload" href="/fonts/zilla-slab-700.woff2" as="font" type="font/woff2" crossorigin>
@@ -18,50 +22,71 @@
 <style>
 @font-face{font-family:"Zilla Slab";font-style:normal;font-weight:700;font-display:swap;src:url(/fonts/zilla-slab-700.woff2) format("woff2")}
 @font-face{font-family:"Libre Franklin";font-style:normal;font-weight:100 900;font-display:swap;src:url(/fonts/libre-franklin.woff2) format("woff2")}
-:root{--ink:#121212;--ink-2:#4A4A4A;--ink-3:#6B6B6B;--paper:#FFFFFF;--paper-2:#F4F4F1;--rule:#DCDCD7;--focus:#2860D8;--green:#3D8B5A;--gold:#C9A227;
+:root{--ink:#121212;--ink-2:#4A4A4A;--ink-3:#6B6B6B;--paper:#FFFFFF;--paper-2:#F4F4F1;--rule:#DCDCD7;--focus:#2860D8;--green:#1E6B3A;
+  --lad:#9CC3F0;--lad-l:#E6F0FC;
   --slab:"Zilla Slab",Rockwell,"Roboto Slab",Georgia,serif;--sans:"Libre Franklin","Franklin Gothic Medium","Helvetica Neue",Arial,sans-serif}
-*{box-sizing:border-box}
+*{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--paper);color:var(--ink);font:400 16px/1.55 var(--sans);-webkit-font-smoothing:antialiased}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 16px/1.55 var(--sans);-webkit-font-smoothing:antialiased;overflow-x:clip}
 :focus-visible{outline:3px solid var(--focus);outline-offset:3px}
-p,h1,h2,h3{text-wrap:pretty}
-main{max-width:820px;margin:0 auto;padding:28px 20px 72px}
-.top{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px 16px;margin-bottom:36px;padding-bottom:16px;border-bottom:1px solid var(--rule)}
-.top img{width:120px;height:auto;display:block}
+p,h1,h2,h3{margin:0;text-wrap:pretty}
+.wrap{max-width:1040px;margin:0 auto;padding-left:max(20px,4vw);padding-right:max(20px,4vw)}
+.top{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px 16px;padding-top:14px;padding-bottom:14px}
+.top img{width:112px;height:auto;display:block}
 .top nav{display:flex;flex-wrap:wrap;gap:4px 18px}
 .top nav a{color:var(--ink);font-size:15px;font-weight:600;text-decoration:none}
 .top nav a:hover{text-decoration:underline;text-underline-offset:4px}
-.mast{padding-bottom:18px;border-bottom:3px solid var(--ink)}
-.kicker{margin:0 0 6px;font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--green)}
-.mast h1{margin:0;font:700 clamp(2.4rem,7vw,3.6rem)/1.02 var(--slab);letter-spacing:-.02em}
-.lede{margin:14px 0 0;font-size:19px;color:var(--ink-2);max-width:36ch}
-.buy{margin:26px 0 8px;display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px}
-.btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 26px;border-radius:999px;border:0;font:700 16px/1 var(--sans);text-decoration:none;cursor:pointer;white-space:nowrap}
-.btn-primary{background:var(--green);color:#fff}
-.btn-primary:hover{background:#2F7148}
-.btn-outline{background:var(--paper);color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--ink)}
+.band{background:var(--lad);overflow:hidden;border-top:1px solid var(--rule)}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:40px;align-items:center}
+.copy{padding:64px 0 88px}
+h1{font:700 clamp(42px,6.4vw,72px)/.98 var(--slab);letter-spacing:-.02em;max-width:12ch}
+.lede{margin-top:18px;font-size:19px;line-height:1.5;max-width:34ch}
+.climb{align-self:stretch;display:flex;flex-direction:column-reverse;justify-content:flex-start;gap:8px;padding:0 24px 72px;
+  border-left:8px solid var(--ink);border-right:8px solid var(--ink);
+  -webkit-mask:linear-gradient(to top,#000 50%,transparent 96%);mask:linear-gradient(to top,#000 50%,transparent 96%)}
+.lr{display:flex;gap:8px}
+.t{display:grid;place-items:center;width:var(--s,52px);height:var(--s,52px);border-radius:8px;font:700 calc(var(--s,52px)*.56)/1 var(--slab);text-transform:uppercase;
+  background:var(--paper);color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
+.t.on{background:var(--ink);color:var(--paper)}
+@media(max-width:760px){.hero{grid-template-columns:1fr}.climb{display:none}.copy{padding:40px 0 72px}}
+.offer{position:relative;margin-top:-44px;background:var(--paper);border:2px solid var(--ink);border-radius:14px;box-shadow:0 6px 0 var(--ink);
+  padding:22px 24px;display:flex;flex-wrap:wrap;align-items:center;gap:18px 32px}
+.price b{display:block;font:700 54px/1 var(--slab);letter-spacing:-.01em}
+.price span{display:block;margin-top:4px;font-size:15px;font-weight:600;color:var(--ink-2)}
+.offer ul{list-style:none;margin:0;padding:0;flex:1 1 240px;display:grid;gap:5px;font-weight:600}
+.offer li{padding-left:24px;position:relative}
+.offer li::before{content:"";position:absolute;left:2px;top:.35em;width:12px;height:7px;border-left:2.5px solid var(--green);border-bottom:2.5px solid var(--green);transform:rotate(-45deg)}
+.act{display:grid;justify-items:center;gap:6px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 28px;border-radius:999px;border:0;background:var(--ink);color:var(--paper);font:700 16px/1 var(--sans);text-decoration:none;cursor:pointer;white-space:nowrap}
+.btn:hover{background:#333}
 .btn[aria-disabled=true]{opacity:.45;pointer-events:none}
-.fine{margin:0;color:var(--ink-3);font-size:14px}
+.fine{color:var(--ink-3);font-size:14px;text-align:center}
+@media(max-width:560px){.act{width:100%}.btn{width:100%}}
 .note{margin:18px 0 0;padding:14px 16px;border-radius:12px;background:var(--paper-2);font-size:15px}
 .note.ok{background:#E8F3EC;box-shadow:inset 0 0 0 1.5px var(--green)}
-.ladders{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-top:30px}
-.lad{border:1.5px solid var(--rule);border-radius:14px;padding:14px 16px}
-.lad h3{margin:0 0 10px;font:700 15px/1.2 var(--sans);color:var(--ink-3);text-transform:uppercase;letter-spacing:.06em}
-.row{display:flex;gap:5px;margin:5px 0}
-.row span{width:34px;height:34px;border-radius:6px;display:flex;align-items:center;justify-content:center;font:700 18px/1 var(--slab);text-transform:uppercase;background:var(--paper-2);border:2px solid var(--rule)}
-.row.dash span{background:#fff;border-style:dashed;color:transparent}
-.row.end span{background:#E8F3EC;border-color:var(--green);color:var(--green)}
-.lad p{margin:8px 0 0;font-size:14px;color:var(--ink-2)}
-section{margin-top:48px;padding-top:20px;border-top:3px solid var(--ink)}
-section h2{margin:0 0 14px;font:700 28px/1.15 var(--slab)}
-ul.gets{list-style:none;margin:0;padding:0;display:grid;gap:10px}
-ul.gets li{padding-left:28px;position:relative}
-ul.gets li::before{content:"";position:absolute;left:4px;top:.55em;width:12px;height:12px;border-radius:3px;background:var(--green)}
+section{margin-top:56px;padding-top:18px;border-top:3px solid var(--ink)}
+section h2{margin:0 0 16px;font:700 30px/1.1 var(--slab)}
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th,td{padding:13px 10px;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top}
+thead th{font:700 19px/1.15 var(--slab);border-bottom:2px solid var(--ink)}
+td+td,th+th{text-align:center;width:24%}
+.pass{background:var(--lad-l)}
+.yes{font-weight:700;color:var(--green)}
+@media(max-width:560px){table{font-size:14px}th,td{padding:11px 6px}thead th{font-size:16px}}
+.lvls{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
+.lv{background:var(--paper-2);border-radius:12px;padding:16px 18px 18px}
+.lv h3{font:700 23px/1 var(--slab)}
+.lv p{margin:4px 0 12px;font-size:14px;color:var(--ink-3)}
+.lv .lr{gap:5px;margin-top:5px}.lv .t{--s:34px;border-radius:6px;box-shadow:inset 0 0 0 2px var(--rule)}
+.lv .t.q{background:repeating-linear-gradient(-45deg,var(--paper) 0 5px,var(--paper-2) 5px 10px)}
+.lv .t.on{box-shadow:none}
+.lv small{display:block;margin-top:10px;font-size:14px;color:var(--ink-2)}
 dl{margin:0}
-dt{font-weight:700;margin-top:18px}
-dd{margin:4px 0 0;color:var(--ink-2)}
-footer{margin-top:56px;padding-top:18px;border-top:1px solid var(--rule);display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px 18px;font-size:14px;color:var(--ink-3)}
+dt{font-weight:700;margin-top:18px}dt:first-child{margin-top:0}
+dd{margin:4px 0 0;color:var(--ink-2);max-width:68ch}
+footer{margin-top:64px;padding-top:18px;padding-bottom:40px;border-top:1px solid var(--rule);display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px 18px;font-size:14px;color:var(--ink-3)}
 footer nav{display:flex;flex-wrap:wrap;gap:4px 16px}
 footer a{color:var(--ink-2)}
 </style>
@@ -69,60 +94,60 @@ footer a{color:var(--ink-2)}
 <script src="/account.js" defer></script>
 </head>
 <body>
-<main>
-  <div class="top">
-    <a href="/" aria-label="BGameWorld home"><img src="/logo.webp" alt="BGameWorld" width="602" height="348"></a>
-    <nav aria-label="Site"><a href="/">Games</a><a href="/play/wordezy-ladder/">Wordezy Ladder</a><a href="/shop/">Shop</a><a href="/about/">About</a><a href="/contact/">Contact</a></nav>
-  </div>
+<div class="wrap top">
+  <a href="/" aria-label="BGameWorld home"><img src="/logo.webp" alt="BGameWorld" width="602" height="348"></a>
+  <nav aria-label="Site"><a href="/">Games</a><a href="/play/wordezy-ladder/">Wordezy Ladder</a><a href="/shop/">Shop</a><a href="/about/">About</a></nav>
+</div>
 
-  <div class="mast">
-    <p class="kicker">BGameWorld</p>
-    <h1>Wordezy Ladder Pass</h1>
-    <p class="lede">Unlimited word ladders in Wordezy Ladder. Nearly 600 puzzles, each checked so every step is an everyday word, and new ones every fortnight.</p>
+<div class="band">
+  <div class="wrap hero">
+    <div class="copy">
+      <h1>Climb as many ladders as you like.</h1>
+      <p class="lede">The Wordezy Ladder Pass: nearly 600 word ladders at three levels, each checked so every step is an everyday word, and new ones every fortnight.</p>
+    </div>
+    <div class="climb" role="img" aria-label="A word ladder climbing from COLD to WARM and on, one letter at a time"><div class="lr"><span class="t">c</span><span class="t">o</span><span class="t">l</span><span class="t">d</span></div><div class="lr"><span class="t on">c</span><span class="t on">o</span><span class="t on">r</span><span class="t on">d</span></div><div class="lr"><span class="t on">w</span><span class="t on">o</span><span class="t on">r</span><span class="t on">d</span></div><div class="lr"><span class="t on">w</span><span class="t on">a</span><span class="t on">r</span><span class="t on">d</span></div><div class="lr"><span class="t on">w</span><span class="t on">a</span><span class="t on">r</span><span class="t on">m</span></div><div class="lr"><span class="t on">w</span><span class="t on">o</span><span class="t on">r</span><span class="t on">m</span></div><div class="lr"><span class="t on">w</span><span class="t on">o</span><span class="t on">r</span><span class="t on">e</span></div><div class="lr"><span class="t on">m</span><span class="t on">o</span><span class="t on">r</span><span class="t on">e</span></div><div class="lr"><span class="t on">m</span><span class="t on">o</span><span class="t on">v</span><span class="t on">e</span></div><div class="lr"><span class="t on">l</span><span class="t on">o</span><span class="t on">v</span><span class="t on">e</span></div></div>
   </div>
+</div>
 
-  <div class="buy">
-    <a class="btn btn-primary" id="buyBtn" href="#" aria-disabled="true">Get the Pass · $4.99</a>
-    <p class="fine" id="buyFine">Pay once, keep it. No subscription.</p>
+<main class="wrap">
+  <div class="offer">
+    <div class="price"><b>$4.99</b><span>Pay once, keep it. No subscription.</span></div>
+    <ul><li>Unlimited extra ladders</li><li>Easy, Medium and Hard</li><li>On all your devices</li></ul>
+    <div class="act">
+      <a class="btn" id="buyBtn" href="#" aria-disabled="true">Get the Pass</a>
+      <p class="fine" id="buyFine">Checkout by Gumroad</p>
+    </div>
   </div>
   <p class="note" id="passNote" role="status" aria-live="polite" hidden></p>
 
-  <div class="ladders" aria-label="Example ladders">
-    <div class="lad"><h3>Easy · Around the house</h3>
-      <div class="row"><span>p</span><span>o</span><span>t</span><span>s</span></div>
-      <div class="row dash"><span></span><span></span><span></span><span></span></div>
-      <div class="row dash"><span></span><span></span><span></span><span></span></div>
-      <div class="row end"><span>p</span><span>a</span><span>n</span><span>s</span></div>
-      <p>Pots to pans in 3 moves</p></div>
-    <div class="lad"><h3>Medium · Animals</h3>
-      <div class="row"><span>c</span><span>a</span><span>t</span><span>s</span></div>
-      <div class="row dash"><span></span><span></span><span></span><span></span></div>
-      <div class="row dash"><span></span><span></span><span></span><span></span></div>
-      <div class="row end"><span>d</span><span>o</span><span>g</span><span>s</span></div>
-      <p>Cats to dogs in 5 moves</p></div>
-    <div class="lad"><h3>Hard · Opposites</h3>
-      <div class="row"><span>t</span><span>h</span><span>i</span><span>n</span></div>
-      <div class="row dash"><span></span><span></span><span></span><span></span></div>
-      <div class="row dash"><span></span><span></span><span></span><span></span></div>
-      <div class="row end"><span>f</span><span>u</span><span>l</span><span>l</span></div>
-      <p>Thin to full in 7 moves</p></div>
-  </div>
+  <section aria-labelledby="cmpTitle">
+    <h2 id="cmpTitle">Free or Pass</h2>
+    <div class="tw"><table>
+      <thead><tr><th scope="col"><span hidden>Feature</span></th><th scope="col">Free</th><th scope="col" class="pass">With the Pass</th></tr></thead>
+      <tbody>
+        <tr><td>Today's daily ladder</td><td class="yes">Yes</td><td class="pass yes">Yes</td></tr>
+        <tr><td>Ladders from our Pins</td><td class="yes">Yes</td><td class="pass yes">Yes</td></tr>
+        <tr><td>Extra ladders after the daily</td><td>1 a day</td><td class="pass"><b>Unlimited</b></td></tr>
+        <tr><td>Pick Easy, Medium or Hard</td><td class="yes">Yes</td><td class="pass yes">Yes</td></tr>
+        <tr><td>Price</td><td>$0</td><td class="pass"><b>$4.99 once</b></td></tr>
+      </tbody>
+    </table></div>
+  </section>
 
-  <section aria-labelledby="getsTitle">
-    <h2 id="getsTitle">What you get</h2>
-    <ul class="gets">
-      <li><b>As many ladders as you like</b>, straight after the day's one. Tap "Play another ladder" when you finish.</li>
-      <li><b>Three levels:</b> Easy (3–4 moves), Medium (5) and Hard (6–7).</li>
-      <li><b>Pairs that belong together:</b> animals, food, colours, opposites and more, each checked so every step is an everyday word.</li>
-      <li><b>New ladders every fortnight.</b></li>
-      <li><b>On all your devices</b> once you add your email to your BGameWorld account.</li>
-    </ul>
-    <p class="fine" style="margin-top:14px">Today's daily ladder and every ladder from our Pins stay free for everyone. Without a pass you get one extra ladder a day.</p>
+  <section aria-labelledby="lvTitle">
+    <h2 id="lvTitle">Three levels</h2>
+    <div class="lvls">
+      <div class="lv"><h3>Easy</h3><p>3–4 moves · Around the house</p><div role="img" aria-label="POTS to PANS"><div class="lr"><span class="t">p</span><span class="t">o</span><span class="t">t</span><span class="t">s</span></div><div class="lr" aria-hidden="true"><span class="t q"></span><span class="t q"></span><span class="t q"></span><span class="t q"></span></div><div class="lr" aria-hidden="true"><span class="t q"></span><span class="t q"></span><span class="t q"></span><span class="t q"></span></div><div class="lr"><span class="t on">p</span><span class="t on">a</span><span class="t on">n</span><span class="t on">s</span></div></div><small>Pots to pans in 3 moves</small></div>
+      <div class="lv"><h3>Medium</h3><p>5 moves · Animals</p><div role="img" aria-label="CATS to DOGS"><div class="lr"><span class="t">c</span><span class="t">a</span><span class="t">t</span><span class="t">s</span></div><div class="lr" aria-hidden="true"><span class="t q"></span><span class="t q"></span><span class="t q"></span><span class="t q"></span></div><div class="lr" aria-hidden="true"><span class="t q"></span><span class="t q"></span><span class="t q"></span><span class="t q"></span></div><div class="lr"><span class="t on">d</span><span class="t on">o</span><span class="t on">g</span><span class="t on">s</span></div></div><small>Cats to dogs in 5 moves</small></div>
+      <div class="lv"><h3>Hard</h3><p>6–7 moves · Opposites</p><div role="img" aria-label="THIN to FULL"><div class="lr"><span class="t">t</span><span class="t">h</span><span class="t">i</span><span class="t">n</span></div><div class="lr" aria-hidden="true"><span class="t q"></span><span class="t q"></span><span class="t q"></span><span class="t q"></span></div><div class="lr" aria-hidden="true"><span class="t q"></span><span class="t q"></span><span class="t q"></span><span class="t q"></span></div><div class="lr"><span class="t on">f</span><span class="t on">u</span><span class="t on">l</span><span class="t on">l</span></div></div><small>Thin to full in 7 moves</small></div>
+    </div>
   </section>
 
   <section aria-labelledby="faqTitle">
     <h2 id="faqTitle">Questions</h2>
     <dl>
+      <dt>Is it a subscription?</dt>
+      <dd>No. You pay $4.99 once and keep the Pass.</dd>
       <dt>How do I pay?</dt>
       <dd>Checkout is run by Gumroad, in a window on this page. You can pay by card, PayPal and the other ways Gumroad offers. We never see your card details.</dd>
       <dt>How does the pass reach my game?</dt>
