@@ -465,6 +465,7 @@ img.thumb{width:40px;height:40px;border-radius:9px;object-fit:cover;background:#
 
   /* ---------- the sections ---------- */
   var IC={
+    pass:'<path d="M7 3v18M17 3v18M7 8h10M7 13h10M7 18h10"/>',
     shop:'<path d="M5 8h14l-1.2 11.2a2 2 0 0 1-2 1.8H8.2a2 2 0 0 1-2-1.8z"/><path d="M9 10V6a3 3 0 0 1 6 0v4"/>',
     overview:'<path d="M3 13h8V3H3zM13 21h8V11h-8zM3 21h8v-6H3zM13 3v6h8V3z"/>',
     users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 3-6 6.5-6s6.5 2.4 6.5 6"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18.5 14.4c1.9.8 3 2.8 3 5.6"/>',
@@ -485,6 +486,7 @@ img.thumb{width:40px;height:40px;border-radius:9px;object-fit:cover;background:#
     ["analytics","Game Analytics","Playing statistics",analytics],
     ["engagement","Engagement","Player activity",engagement],
     ["traffic","Traffic","Visitor analytics",traffic],
+    ["pass","Ladder Pass","Ads, taps and sales",passView],
     ["shop","Shop","Sales and Buy taps",shop],
     ["ads","Advertisements","Ad management",ads],
     ["categories","Categories","Game categories",categories],
@@ -779,8 +781,40 @@ img.thumb{width:40px;height:40px;border-radius:9px;object-fit:cover;background:#
     if(current==="games")renderView();
   }
 
+  /* ---------- Wordezy Ladder Pass: which ads work, from free extra to a sale ---------- */
+  var SPOT_NAMES={"finish-ladder":"Finish card after Wordezy Ladder","home-banner":"Home page banner","guide":"Wordezy Ladder guide page",
+    "locked-card":"In game: free extra used up","end-card":"In game: link under Play another ladder","top-bar":"In game: Unlimited in the top bar","shop-card":"Shop page card"};
+  function spotName(s){if(SPOT_NAMES[s])return SPOT_NAMES[s];if(/^finish-/.test(s))return "Finish card after "+gameName(s.slice(7)).replace(/^./,function(c){return c.toUpperCase()});
+    if(/^other: /.test(s))return "Not from an ad ("+s.slice(7)+")";if(/^s0\d\d$/.test(s))return "Shop Pin "+s;return s}
+  function passView(){
+    var P=data.pass;
+    if(!P)return card("Ladder Pass","",'<div class="empty">Couldn\'t load the Pass numbers. Try Refresh.</div>');
+    var h='<div class="kpis" style="margin-top:16px">'+
+      kpi("Passes sold",P.sales||0,fmt(P.active_passes)+" active in all"+(P.refunded?" &middot; "+fmt(P.refunded)+" refunded":""))+
+      kpi("Pass revenue",money(P.revenue_cents),money(P.all_time_revenue_cents)+" all time")+
+      kpi("Pass page visits",P.page_visits||0,fmt(P.page_people)+" people")+
+      kpi("Buy taps",P.taps||0,P.page_people?pct(P.tap_people,P.page_people)+" of visitors":"&nbsp;")+'</div>';
+    // the funnel: free extra played -> Pass page -> checkout opened -> bought
+    var steps=[["Played their free extra ladder",P.free_players],["Visited the Pass page",P.page_people],["Opened the checkout",P.tap_people],["Bought the Pass",P.new_passes]];
+    var top=Math.max(steps[0][1]||0,steps[1][1]||0,1);
+    var fun=table([{t:"Step"},{t:"People",num:1},{t:"From the step before",num:1},{t:""}],steps.map(function(st,i){
+      return '<tr>'+td(st[0])+td(fmt(st[1]),1)+td(i?pct(st[1],steps[i-1][1]):"",1)+td('<div class="bar"><i style="width:'+Math.round((st[1]||0)/top*100)+'%"></i></div>')+'</tr>'}),"");
+    var maxv=Math.max.apply(null,(P.by_spot||[]).map(function(r){return r.visits}).concat([1]));
+    var spots=table([{t:"Where they came from"},{t:"Visits",num:1},{t:"Opened checkout",num:1},{t:"Bought",num:1},{t:""}],(P.by_spot||[]).map(function(r){
+      return '<tr>'+td(esc(spotName(r.spot)))+td(fmt(r.visits),1)+td(fmt(r.tapped),1)+td(r.bought?'<b>'+fmt(r.bought)+'</b>':'0',1)+td('<div class="bar"><i style="width:'+Math.round(r.visits/maxv*100)+'%"></i></div>')+'</tr>'}),"Nobody has opened the Pass page in this period yet.");
+    h+=card("Which ads work","Visits to the Pass page, by the ad they tapped",spots);
+    h+=card("From free player to buyer","Last "+P.days+" days",fun);
+    h+=card("Pass page visits by day","Last "+Math.min(P.days,90)+" days",chart(P.by_day||[],"visits","visits"));
+    h+='<div class="grid2">'+card("Buy taps by day","",chart(P.by_day||[],"taps","taps"))+card("Passes by day","",chart(P.by_day||[],"passes","passes"))+'</div>';
+    h+=card("How to read this","",'<div class="card-body"><p>The finish card ad shows only on the card after a <b>daily</b> puzzle, and only to players without a Pass. '+
+      'A spot with many visits but no checkouts means the page isn\'t convincing them; few visits means the ad isn\'t seen or tapped. '+
+      'Sales show here once Gumroad\'s Ping reports them (see <a href="#shop">Shop</a>). Extra ladders played with a Pass: <b>'+fmt(P.pass_plays)+'</b>. Free extras played: <b>'+fmt(P.free_plays)+'</b>.</p>'+
+      '<p><a href="/pass/" target="_blank" rel="noopener">Open the Pass page</a> &middot; <a href="https://app.gumroad.com/products" target="_blank" rel="noopener">Gumroad products</a></p></div>');
+    return h;
+  }
+
   /* ---------- shop: Gumroad sales (via Ping) and Buy taps ---------- */
-  var SHOP_NAMES={"christmas-bundle":"Christmas Bundle","christmas-word-search-book":"Christmas Word Search Book","christmas-puzzle-pack":"Christmas Puzzle Pack",
+  var SHOP_NAMES={"ladder-pass":"Wordezy Ladder Pass","christmas-bundle":"Christmas Bundle","christmas-word-search-book":"Christmas Word Search Book","christmas-puzzle-pack":"Christmas Puzzle Pack",
     "large-print-christmas-word-search":"Large Print Christmas Word Search","kids-christmas-activity-pack":"Kids Christmas Activity Pack","christmas-word-ladders":"Christmas Word Ladders",
     "christmas-activity-pack-for-kids":"Christmas Activity Pack for Kids","cute-christmas-coloring-book-for-kids":"Cute Christmas Coloring Book","christmas-word-search-for-kids":"Christmas Word Search for Kids",
     "christmas-mazes-for-kids":"Christmas Mazes for Kids","christmas-dot-to-dot-for-kids":"Christmas Dot to Dot for Kids","ocean-activity-pack-for-kids":"Ocean Activity Pack for Kids",
@@ -883,7 +917,7 @@ img.thumb{width:40px;height:40px;border-radius:9px;object-fit:cover;background:#
   async function load(){
     $("aerr").textContent="";
     var days=parseInt($("range").value,10);
-    var all=await Promise.all([sb.rpc("admin_activity_overview",{p_days:days}),sb.rpc("admin_traffic_sources",{p_days:days}),sb.rpc("admin_signup_funnel",{p_days:Math.min(days,30)}),sb.rpc("admin_mail_stats"),sb.rpc("admin_shop_stats",{p_days:days}),sb.rpc("admin_challenge_stats",{p_days:days})]);
+    var all=await Promise.all([sb.rpc("admin_activity_overview",{p_days:days}),sb.rpc("admin_traffic_sources",{p_days:days}),sb.rpc("admin_signup_funnel",{p_days:Math.min(days,30)}),sb.rpc("admin_mail_stats"),sb.rpc("admin_shop_stats",{p_days:days}),sb.rpc("admin_challenge_stats",{p_days:days}),sb.rpc("admin_pass_stats",{p_days:days})]);
     var r=all[0];
     if(r.error){
       $("view").innerHTML="";
@@ -896,6 +930,7 @@ img.thumb{width:40px;height:40px;border-radius:9px;object-fit:cover;background:#
     d.mail=all[3].error?null:all[3].data;
     d.shop=all[4].error?null:all[4].data;
     d.challenges=all[5].error?null:all[5].data;
+    d.pass=all[6].error?null:all[6].data;
     // Never show a silent 0: say which part didn't load and why.
     var failed=[[all[1],"Visits and traffic"],[all[2],"Sign-ups"]].filter(function(x){return x[0].error}).map(function(x){return x[1]+" couldn't load ("+x[0].error.message+")"});
     $("aerr").textContent=failed.length?failed.join(". ")+". Press Refresh to try again.":"";

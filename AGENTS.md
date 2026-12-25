@@ -144,6 +144,8 @@ Called "Wordezy Ladder Pass" everywhere customers see it ("the Pass" on short bu
   (`#passBar`, hidden 3 days after closing and for pass holders), and a box on `/games/wordezy-ladder/`.
   Spots: `finish-ladder`, `finish-<art>`, `home-banner`, `guide`. Every ad can be closed or scrolled past:
   no locked screens (AdSense rules).
+  **Admin:** `/admin/#pass` ("Ladder Pass") reads `admin_pass_stats(p_days)` (migration `admin_pass_stats`):
+  passes, revenue, Pass page visits by ad spot (with who then opened checkout / bought), the free-to-buyer funnel, daily charts.
 
 ## Challenge a friend (Wordezy Ladder, turn by turn)
 
