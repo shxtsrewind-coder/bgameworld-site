@@ -334,7 +334,7 @@ def main():
     for k, v in bad.items(): print("LAYOUT", k, v)
     if bad: raise SystemExit("fix the layout problems above; nothing written")
     path = SITE / "src/pins.json"
-    pins = [x for x in json.loads(path.read_text()) if x.get("board") != "shop"]
+    pins = [x for x in json.loads(path.read_text()) if x.get("board") != "shop" or x.get("game") == "pass"]  # keep pass_pins.py's Pins
     for r in rows:
         pins.append({"id": r["id"], "at": r["at"], "board": "shop", "game": "shop", "title": r["title"], "description": r["desc"],
                      "link": link(r["product"], r["id"]), "image": f"https://bgameworld.com/social/shoppin/{r['id']}.jpg",
