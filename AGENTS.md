@@ -116,15 +116,17 @@ Copy last batch's script for each step, change its dates, ids and word lists, ru
 - **Library:** `tools/ladder/library.py` builds the ladders (related pairs, routes from the game's own word
   web, no blocked words, 3–7 moves). Its output is the paid content: keep it out of this public repo; it
   lives in the database table `ladder_library`. Check every ladder with the game's code before loading.
-- **Database** (migration waiting for the owner's yes): `ladder_library`, `ladder_passes`, `ladder_pass_claims`,
-  `ladder_plays`, `ladder_pass_settings` (set `permalink` to the Gumroad product's permalink), functions
+- **Database** (applied, migration `ladder_pass`): `ladder_library`, `ladder_passes`, `ladder_pass_claims`,
+  `ladder_plays`, `ladder_pass_settings` (`permalink` = `vuouo`, set), functions
   `ladder_pass_status`, `ladder_next`, `ladder_finish`, `ladder_pass_claim`, and a trigger on `shop_sales`
   that turns a pass on from the claim code in the Gumroad link (`url_params[claim]`) or off on refund.
   A pass bought with the same email as a member's account is attached when they're next seen.
 - **Game:** branch `ladder-plus` in wordezy-ladder (tap-to-change moves, moves-to-go line, hints in steps,
   unsuitable words out of the everyday lists, the "Play another ladder" card). The word-list change shifts
   which daily puzzle each date gets, so merge it just after midnight UTC.
-- **Site:** branch `ladder-pass` here: `/pass/` (fill in `PASS.permalink`), and `bgwAccount.rpcAsPlayer` /
+- **Gumroad product:** https://bodeolaoye.gumroad.com/l/vuouo (unpublished until launch), license keys on,
+  product_id `RBYbxnptXod2QgrVWBazqw==` (for `/v2/licenses/verify`; not a secret).
+- **Site:** branch `ladder-pass` here: `/pass/` (`PASS.permalink` = `vuouo`), and `bgwAccount.rpcAsPlayer` /
   `bgwAccount.email` in `account.js`. The pass page has no ads, like the shop.
 
 ## Rules
