@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Ladder Pass: Unlimited Word Ladders | BGameWorld</title>
-<meta name="description" content="Unlimited word ladders on BGameWorld: over 600 ladders at three levels, with new ones every fortnight. $4.99 once, no subscription.">
+<title>Wordezy Ladder Pass: Unlimited Word Ladders | BGameWorld</title>
+<meta name="description" content="Unlimited word ladders on BGameWorld: nearly 600 ladders at three levels, with new ones every fortnight. $4.99 once, no subscription.">
 <link rel="canonical" href="https://bgameworld.com/pass/">
-<meta property="og:title" content="Ladder Pass: unlimited word ladders">
-<meta property="og:description" content="Over 600 word ladders at three levels. $4.99 once.">
+<meta property="og:title" content="Wordezy Ladder Pass: unlimited word ladders">
+<meta property="og:description" content="Nearly 600 word ladders at three levels. $4.99 once.">
 <meta property="og:url" content="https://bgameworld.com/pass/">
 <meta property="og:type" content="website">
 <link rel="icon" href="/favicon.ico" sizes="any">
@@ -72,17 +72,17 @@ footer a{color:var(--ink-2)}
 <main>
   <div class="top">
     <a href="/" aria-label="BGameWorld home"><img src="/logo.webp" alt="BGameWorld" width="602" height="348"></a>
-    <nav aria-label="Site"><a href="/">Games</a><a href="/play/wordezy-ladder/">Word Ladder</a><a href="/shop/">Shop</a><a href="/about/">About</a><a href="/contact/">Contact</a></nav>
+    <nav aria-label="Site"><a href="/">Games</a><a href="/play/wordezy-ladder/">Wordezy Ladder</a><a href="/shop/">Shop</a><a href="/about/">About</a><a href="/contact/">Contact</a></nav>
   </div>
 
   <div class="mast">
-    <p class="kicker">Word Ladder</p>
-    <h1>Ladder Pass</h1>
-    <p class="lede">Unlimited word ladders. Over 600 puzzles, each checked so every step is an everyday word, and new ones every fortnight.</p>
+    <p class="kicker">BGameWorld</p>
+    <h1>Wordezy Ladder Pass</h1>
+    <p class="lede">Unlimited word ladders in Wordezy Ladder. Nearly 600 puzzles, each checked so every step is an everyday word, and new ones every fortnight.</p>
   </div>
 
   <div class="buy">
-    <a class="btn btn-primary" id="buyBtn" href="#" aria-disabled="true">Get the Ladder Pass · $4.99</a>
+    <a class="btn btn-primary" id="buyBtn" href="#" aria-disabled="true">Get the Pass · $4.99</a>
     <p class="fine" id="buyFine">Pay once, keep it. No subscription.</p>
   </div>
   <p class="note" id="passNote" role="status" aria-live="polite" hidden></p>
@@ -126,7 +126,7 @@ footer a{color:var(--ink-2)}
       <dt>How do I pay?</dt>
       <dd>Checkout is run by Gumroad, in a window on this page. You can pay by card, PayPal and the other ways Gumroad offers. We never see your card details.</dd>
       <dt>How does the pass reach my game?</dt>
-      <dd>As soon as the payment goes through, your pass switches on for the player on this device. Open Word Ladder and finish a ladder: "Play another ladder" has no limit.</dd>
+      <dd>As soon as the payment goes through, your pass switches on for the player on this device. Open Wordezy Ladder and finish a ladder: "Play another ladder" has no limit.</dd>
       <dt>I bought it on another device, or the window closed early.</dt>
       <dd>Sign in to BGameWorld with the email you used at checkout, and the pass appears on your account. Still stuck? Write to <a href="mailto:bgameworld01@gmail.com">bgameworld01@gmail.com</a> with your receipt.</dd>
       <dt>Can I get a refund?</dt>
@@ -149,9 +149,9 @@ footer a{color:var(--ink-2)}
   const btn = $("buyBtn"), note = $("passNote"), fine = $("buyFine");
   const say = (html, ok) => { note.innerHTML = html; note.hidden = false; note.classList.toggle("ok", !!ok); };
   const owned = () => {
-    btn.textContent = "Play Word Ladder"; btn.href = "/play/wordezy-ladder/"; btn.removeAttribute("aria-disabled");
+    btn.textContent = "Play Wordezy Ladder"; btn.href = "/play/wordezy-ladder/"; btn.removeAttribute("aria-disabled");
     fine.textContent = "Finish a ladder, then tap \u201cPlay another ladder\u201d.";
-    say("<b>Your Ladder Pass is on.</b> Unlimited ladders are waiting in Word Ladder.", true);
+    say("<b>Your Wordezy Ladder Pass is on.</b> Unlimited ladders are waiting in Wordezy Ladder.", true);
   };
   let polling = null;
   function watchForPass() {

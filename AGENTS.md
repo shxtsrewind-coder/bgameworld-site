@@ -109,7 +109,10 @@ Copy last batch's script for each step, change its dates, ids and word lists, ru
 - **Season.** No "last-minute gift" after Christmas, nothing Christmas after New Year.
 - **Repeats across Pinterest accounts.** The extra accounts' ladders are in `pinaccounts.LADDERS`; don't reuse them.
 
-## Ladder Pass (live since 25 Dec 2026)
+## Wordezy Ladder Pass (live since 25 Dec 2026)
+
+Called "Wordezy Ladder Pass" everywhere customers see it ("the Pass" on short buttons); code and tables say `ladder_pass`.
+
 
 - **What:** $4.99 once, sold through Gumroad, unlocks unlimited extra ladders in Word Ladder. The daily
   ladder and every Pin ladder stay free; without a pass a player gets one extra ladder a day.

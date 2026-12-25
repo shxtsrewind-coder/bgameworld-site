@@ -1,4 +1,4 @@
-"""Pins for the Ladder Pass (bgameworld.com/pass/): a few product Pins on the shop board.
+"""Pins for the Wordezy Ladder Pass (bgameworld.com/pass/): a few product Pins on the shop board.
 
 They go to the "Printable Puzzle Packs" board feed (board "shop", game "pass"), one a day at 15:00 UTC,
 and link to /pass/ tagged utm_campaign=ladder-pass. shop_pins.py keeps them when it rewrites the shop Pins.
@@ -110,13 +110,13 @@ def cta(text): return f'<div class="cta">{LOGO}<span class="pill">{E(text)}</spa
 def felt(label, h1, sub, words, size, gap, sparks):
     sp = "".join(f'<span class="spark" style="left:{x}px;top:{y}px;font-size:{s}px">✦</span>' for x, y, s in sparks)
     return (f'<div class="p felt"><span class="lab">{E(label)}</span><h1>{h1}</h1><p class="sub">{E(sub)}</p>{sp}'
-            f'<div class="table"></div>{ladder(words, size, gap, 96)}{MUG}{cta("Get the Ladder Pass")}</div>')
+            f'<div class="table"></div>{ladder(words, size, gap, 96)}{MUG}{cta("Get the Wordezy Ladder Pass")}</div>')
 
 def checklist():
     items = ["Unlimited extra ladders, any time", "Easy, Medium and Hard", "Nearly 600 ladders to climb", "Hints when you're stuck", "Phone, tablet or computer"]
-    return (f'<div class="p cream"><span class="lab">The Ladder Pass</span><h1 style="max-width:280px">Play as many word ladders as you like</h1>'
+    return (f'<div class="p cream"><span class="lab">Wordezy Ladder Pass</span><h1 style="max-width:280px">Play as many word ladders as you like</h1>'
             f'<div class="badge"><div>$4.99<small>once</small></div></div>'
-            f'<ul>{"".join(f"<li>{E(i)}</li>" for i in items)}</ul>{cta("See the Ladder Pass")}</div>')
+            f'<ul>{"".join(f"<li>{E(i)}</li>" for i in items)}</ul>{cta("See the Wordezy Ladder Pass")}</div>')
 
 def levels():
     rows = [("Easy", "pots", "pans", 3), ("Medium", "cats", "dogs", 5), ("Hard", "thin", "full", 7)]
@@ -125,7 +125,7 @@ def levels():
         out.append(f'<div class="lvl"><div class="hd">{name}<span>{m} moves</span></div><div class="chain">'
                    f'<div class="row">{tiles(a, 40)}</div><div class="dots">{"<i></i>" * (m - 1)}</div>'
                    f'<div class="row">{tiles(b, 40, lambda i: "win")}</div></div></div>')
-    return (f'<div class="p navy"><span class="lab">Ladder Pass · Word Ladder</span><h1>Pick your level</h1>'
+    return (f'<div class="p navy"><span class="lab">Wordezy Ladder Pass</span><h1>Pick your level</h1>'
             f'<p class="sub">Unlimited word ladders, from a quick 3-step climb to a 7-step brain-teaser.</p>{"".join(out)}'
             f'{cta("Unlimited · $4.99 once")}</div>')
 
@@ -136,34 +136,34 @@ def paper():
         ch = changed(words[k - 1], w) if k else -1
         rows.append('<div class="row">' + "".join(
             f'<span class="flat {"win" if k == len(words) - 1 else "ch" if i == ch else ""}">{E(c.upper())}</span>' for i, c in enumerate(w)) + "</div>")
-    return (f'<div class="p paper"><span class="lab">Word Ladder</span><h1>Finished today\'s ladder?</h1>'
+    return (f'<div class="p paper"><span class="lab">Wordezy Ladder Pass</span><h1>Finished today\'s ladder?</h1>'
             f'<p class="sub">Don\'t wait for tomorrow. Keep climbing with unlimited ladders.</p>'
-            f'<div class="board">{"".join(rows)}<p class="solved">✓ Solved in 4 moves</p></div>{cta("Get the Ladder Pass")}</div>')
+            f'<div class="board">{"".join(rows)}<p class="solved">✓ Solved in 4 moves</p></div>{cta("Get the Wordezy Ladder Pass")}</div>')
 
 KEYS = "Word ladder puzzles, word games for adults, brain games, online word game."
 PINS = [
-    (felt("Word Ladder · BGameWorld", "Unlimited<br>Word Ladders", "Easy, Medium and Hard, for $4.99 once.",
+    (felt("Wordezy Ladder Pass", "Unlimited<br>Word Ladders", "Easy, Medium and Hard, for $4.99 once.",
           ["pots", "pets", "pens", "pans"], 56, 22, [(410, 250, 24), (60, 262, 16), (380, 300, 14)]),
      "Unlimited Word Ladder Puzzles: Easy, Medium and Hard",
-     "Love word ladders? Change one letter at a time to climb from the first word to the last. The Ladder Pass unlocks unlimited "
+     "Love word ladders? Change one letter at a time to climb from the first word to the last. The Wordezy Ladder Pass unlocks unlimited "
      "word ladder puzzles on BGameWorld in Easy, Medium and Hard, with hints when you're stuck. Play in your browser on phone, "
      f"tablet or computer. $4.99 one-time, no subscription. {KEYS}"),
     (checklist(),
-     "Ladder Pass: Unlimited Word Ladders for $4.99, One Time",
-     "Play as many word ladders as you like: unlimited extra ladders on BGameWorld in Easy, Medium and Hard, nearly 600 to climb, "
+     "Wordezy Ladder Pass: Unlimited Word Ladders for $4.99, One Time",
+     "Play as many word ladders as you like: the Wordezy Ladder Pass unlocks unlimited extra ladders on BGameWorld in Easy, Medium and Hard, nearly 600 to climb, "
      f"and hints when you're stuck. Works on phone, tablet or computer, nothing to download. $4.99 once, no subscription. {KEYS}"),
     (levels(),
      "Word Ladder Puzzles in 3 Levels: Easy, Medium and Hard",
-     "From a quick 3-move climb like POTS to PANS, to a 7-move brain-teaser like THIN to FULL. The Ladder Pass gives you unlimited "
+     "From a quick 3-move climb like POTS to PANS, to a 7-move brain-teaser like THIN to FULL. The Wordezy Ladder Pass gives you unlimited "
      f"word ladders at every level on BGameWorld. $4.99 one-time, play in your browser. {KEYS}"),
-    (felt("Word Ladder · BGameWorld", "Love word<br>ladders?", "Climb as many as you like with the Ladder Pass.",
+    (felt("Wordezy Ladder Pass", "Love word<br>ladders?", "Climb as many as you like on BGameWorld.",
           ["cold", "cord", "word", "ward", "warm"], 50, 14, [(420, 236, 22), (52, 250, 15)]),
      "Love Word Ladders? Play Unlimited Word Ladder Puzzles Online",
-     "COLD to WARM in four moves: change one letter at a time and every step must be a real word. The Ladder Pass unlocks unlimited "
+     "COLD to WARM in four moves: change one letter at a time and every step must be a real word. The Wordezy Ladder Pass unlocks unlimited "
      f"word ladders on BGameWorld in Easy, Medium and Hard. $4.99 once, no subscription. {KEYS}"),
     (paper(),
      "Finished Today's Word Ladder? Play Unlimited Word Ladders",
-     "Done with today's daily word ladder and want more? The Ladder Pass unlocks unlimited extra word ladders on BGameWorld, "
+     "Done with today's daily word ladder and want more? The Wordezy Ladder Pass unlocks unlimited extra word ladders on BGameWorld, "
      f"from easy to hard, with hints when you need them. $4.99 one-time, play on any device. {KEYS}"),
 ]
 
@@ -210,7 +210,7 @@ def main(dry=False):
     pins.sort(key=lambda p: p["at"])
     path.write_text(json.dumps(pins, indent=1, ensure_ascii=False))
     pins_index.build()
-    print(f"{len(rows)} Ladder Pass Pins, {rows[0]['at']} -> {rows[-1]['at']}")
+    print(f"{len(rows)} Wordezy Ladder Pass Pins, {rows[0]['at']} -> {rows[-1]['at']}")
 
 if __name__ == "__main__":
     main(dry="--dry" in sys.argv)
