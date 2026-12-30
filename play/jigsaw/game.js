@@ -1,4 +1,4 @@
-/* BGameWorld Christmas Jigsaw.
+/* BGameWorld Daily Jigsaw.
 
    The puzzle engine is adapted from swing_puzzles by Wiktoria Parzych
    (https://github.com/wikapar/swing_puzzles, a Java Swing app), used with
@@ -230,7 +230,7 @@
     if (phone) document.body.style.setProperty("--trayh", ($("traycard").offsetHeight + 12) + "px");
     if (!trayOrder.length) {
       var e = document.createElement("p"); e.className = "empty";
-      e.textContent = solved ? "All done. Merry Christmas!" : "Every piece is out. Finish them on the board.";
+      e.textContent = solved ? "All done. Well done!" : "Every piece is out. Finish them on the board.";
       trayEl.appendChild(e);
     }
     $("prev").disabled = page <= 0; $("next").disabled = page >= pages - 1;
@@ -309,12 +309,12 @@
     window.dispatchEvent(new CustomEvent("bgw:finished", { detail: { game: "jigsaw" } }));
   });
   $("share").addEventListener("click", function () {
-    var text = "I finished " + (state.pic === today && !state.custom ? "today's" : "a") + " BGameWorld Christmas Jigsaw (" + state.size + " pieces) in " + fmt(elapsed()) + ".";
+    var text = "I finished " + (state.pic === today && !state.custom ? "today's" : "a") + " BGameWorld Daily Jigsaw (" + state.size + " pieces) in " + fmt(elapsed()) + ".";
     var url = "https://bgameworld.com/play/jigsaw/?ref=share", btn = this;
     function copy() {
       if (navigator.clipboard) navigator.clipboard.writeText(text + " " + url).then(function () { btn.textContent = "Copied!"; }, function () { btn.textContent = "Couldn't copy"; });
     }
-    if (navigator.share) navigator.share({ title: "Christmas Jigsaw", text: text, url: url }).catch(function (e) { if (!e || e.name !== "AbortError") copy(); });
+    if (navigator.share) navigator.share({ title: "Daily Jigsaw", text: text, url: url }).catch(function (e) { if (!e || e.name !== "AbortError") copy(); });
     else copy();
   });
   $("again").addEventListener("click", function () {
@@ -397,5 +397,5 @@
   // Read-only hook for automated tests (positions in board units).
   window.__jigsaw = { pieces: function () { return pieces.map(function (p) { return { id: p.id, bx: p.bx, by: p.by, bw: p.bw, bh: p.bh, state: p.state }; }); }, scale: function () { return scale; } };
 
-  if (OWN.wanted()) useOwn(OWN.get()).catch(function () { choose(today); }); else choose(today);
+  if (OWN.wanted()) useOwn(OWN.get()).catch(function () { choose(today); }); else choose(PIX.fromLink() || today);
 })();

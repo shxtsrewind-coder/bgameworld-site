@@ -1,4 +1,4 @@
-/* BGameWorld Christmas Slider: a sliding-tile picture puzzle.
+/* BGameWorld Picture Slider: a sliding-tile picture puzzle.
 
    The picture is cut into a 3x3, 4x4 or 5x5 grid with one tile missing. Tap a
    tile in the same row or column as the gap to slide it (and any tiles between)
@@ -155,10 +155,10 @@
     window.dispatchEvent(new CustomEvent("bgw:finished", { detail: { game: "slider" } }));
   });
   $("share").addEventListener("click", function () {
-    var text = "I solved " + (state.pic === today && !state.custom ? "today's" : "a") + " BGameWorld Christmas Slider (" + state.n + "×" + state.n + ") in " + fmt(timer.acc) + " and " + moves + " moves.";
+    var text = "I solved " + (state.pic === today && !state.custom ? "today's" : "a") + " BGameWorld Picture Slider (" + state.n + "×" + state.n + ") in " + fmt(timer.acc) + " and " + moves + " moves.";
     var url = "https://bgameworld.com/play/slider/?ref=share", btn = this;
     function copy() { if (navigator.clipboard) navigator.clipboard.writeText(text + " " + url).then(function () { btn.textContent = "Copied!"; }, function () { btn.textContent = "Couldn't copy"; }); }
-    if (navigator.share) navigator.share({ title: "Christmas Slider", text: text, url: url }).catch(function (e) { if (!e || e.name !== "AbortError") copy(); });
+    if (navigator.share) navigator.share({ title: "Picture Slider", text: text, url: url }).catch(function (e) { if (!e || e.name !== "AbortError") copy(); });
     else copy();
   });
   $("again").addEventListener("click", function () {
@@ -241,5 +241,5 @@
   // Read-only hook for automated tests.
   window.__slider = { board: function () { return board.slice(); }, n: function () { return state.n; }, slide: slide };
 
-  if (OWN.wanted()) useOwn(OWN.get()).catch(function () { choose(today); }); else choose(today);
+  if (OWN.wanted()) useOwn(OWN.get()).catch(function () { choose(today); }); else choose(PIX.fromLink() || today);
 })();

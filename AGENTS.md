@@ -111,6 +111,15 @@ Copy last batch's script for each step, change its dates, ids and word lists, ru
 - **Season.** No "last-minute gift" after Christmas, nothing Christmas after New Year.
 - **Repeats across Pinterest accounts.** The extra accounts' ladders are in `pinaccounts.LADDERS`; don't reuse them.
 
+## Daily Jigsaw and Picture Slider (this repo, `play/jigsaw/`, `play/slider/`, `play/make/`)
+
+- Renamed from "Christmas Jigsaw" / "Christmas Slider" on 30 Dec 2026, when everything Christmas came off the website
+  (the homepage's `xm-*` classes are now just its look: hero, poster cards, pill toggles, in the site's purple).
+- Pictures: `play/pictures.js`, the same list for both games, today's picture by date. Until the new all-year set
+  is in, the list is still the 13 Christmas photos. `?pic=<slug>` opens a given picture (for Pins and posts).
+- Art (`art/jigsaw-*`, `art/slider-*`, `play/*/og.jpg`) is drawn in code, no photos: `make.py` kept outside the repo.
+- The seasonal shop packs (Christmas) stay on sale, lower down `/shop/`; Ocean kids packs and the Pass come first.
+
 ## Wordezy Ladder Pass (live since 25 Dec 2026)
 
 Called "Wordezy Ladder Pass" everywhere customers see it ("the Pass" on short buttons); code and tables say `ladder_pass`.

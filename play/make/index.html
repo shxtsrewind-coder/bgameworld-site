@@ -30,12 +30,10 @@ html,body{margin:0;background:var(--bg);color:#fff;font-family:"Libre Franklin",
 a{color:#FFD86B}
 button{font:inherit;color:inherit}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-#snow{position:fixed;inset:0;pointer-events:none;z-index:0}
 header,main,footer{position:relative;z-index:1}
 header{background:var(--deep);border-bottom:1px solid #1C2A55}
 .bar{max-width:1100px;margin:0 auto;padding:10px 24px;display:flex;align-items:center;gap:14px}
 .back{display:flex;align-items:center;gap:6px;color:var(--soft);text-decoration:none;font-weight:600;font-size:15px;padding:10px 0}
-.garland{height:20px;margin-bottom:-10px;position:relative;z-index:2;background-image:radial-gradient(circle at 12px 9px,#FF4D5E 4px,transparent 5px),radial-gradient(circle at 36px 12px,#FFD45C 4px,transparent 5px),radial-gradient(circle at 60px 9px,#4BD68B 4px,transparent 5px),radial-gradient(circle at 84px 12px,#5CB8FF 4px,transparent 5px);background-size:96px 20px;background-repeat:repeat-x}
 main{max-width:1100px;margin:0 auto;padding:34px 24px 32px}
 h1{margin:0;font:700 clamp(34px,6vw,56px)/1.02 "Zilla Slab",serif;text-align:center}
 .lede{max-width:620px;margin:12px auto 0;text-align:center;color:var(--soft);font-size:18px;line-height:1.5}
@@ -93,14 +91,11 @@ footer{max-width:1100px;margin:0 auto;padding:0 24px 32px;color:var(--muted);fon
 footer a{color:var(--soft)}
 body.dropping::after{content:"Drop your picture";position:fixed;inset:12px;z-index:99;display:flex;align-items:center;justify-content:center;border:3px dashed var(--gold);border-radius:22px;background:rgba(8,16,41,.85);color:#fff;font:700 28px "Zilla Slab",serif;pointer-events:none}
 @media (max-width:720px){.bar{padding:6px 12px}main{padding:22px 12px 24px}.pick{padding:24px 14px}.btn{width:100%}}
-@media (prefers-reduced-motion:reduce){#snow{display:none}}
 </style>
 </head>
 <body>
-<canvas id="snow" aria-hidden="true"></canvas>
 <header>
   <div class="bar"><a class="back" href="/"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>BGameWorld</a></div>
-  <div class="garland" aria-hidden="true"></div>
 </header>
 
 <main>
@@ -177,7 +172,7 @@ body.dropping::after{content:"Drop your picture";position:fixed;inset:12px;z-ind
     <div class="card">
       <h2>Questions</h2>
       <h3>Which photos work best?</h3>
-      <p>Bright pictures with lots of different colours and details: faces, pets, decorations. Big areas of plain sky or snow make tiles look alike.</p>
+      <p>Bright pictures with lots of different colours and details: faces, pets, flowers. Big areas of plain sky or sea make tiles look alike.</p>
       <h3>Can I share my puzzle?</h3>
       <p>Your photo isn't uploaded, so a photo puzzle stays on your device. You can share your time with the share button at the end. A Lingoezy quiz is different: it's made to be sent, as a link anyone can open.</p>
       <h3>Is it free? Do I need an account?</h3>
@@ -185,7 +180,7 @@ body.dropping::after{content:"Drop your picture";position:fixed;inset:12px;z-ind
     </div>
   </section>
 </main>
-<footer><a href="/play/lingoezy/">Lingoezy</a><a href="/play/jigsaw/">Christmas Jigsaw</a><a href="/play/slider/">Christmas Slider</a><a href="/">More free games</a><a href="/about/">About</a><a href="/contact/">Contact</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a></footer>
+<footer><a href="/play/lingoezy/">Lingoezy</a><a href="/play/jigsaw/">Daily Jigsaw</a><a href="/play/slider/">Picture Slider</a><a href="/">More free games</a><a href="/about/">About</a><a href="/contact/">Contact</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a></footer>
 
 <script src="/shared-auth.js"></script>
 <script src="/visit.js" defer></script>
@@ -218,16 +213,6 @@ body.dropping::after{content:"Drop your picture";position:fixed;inset:12px;z-ind
     a.addEventListener("click", function (e) { if (!OWN.member()) { e.preventDefault(); OWN.gate(); } });
   });
 
-  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  var c = $("snow"), x = c.getContext("2d"), flakes = [], w, h;
-  function size() { w = c.width = innerWidth; h = c.height = innerHeight; }
-  size(); addEventListener("resize", size);
-  for (var i = 0; i < 70; i++) flakes.push({ x: Math.random() * w, y: Math.random() * h, r: 1 + Math.random() * 2.2, s: .3 + Math.random() * .8, d: Math.random() * 6 });
-  (function draw() {
-    x.clearRect(0, 0, w, h); x.fillStyle = "rgba(255,255,255,.75)";
-    flakes.forEach(function (f) { f.y += f.s; f.d += .01; f.x += Math.sin(f.d) * .3; if (f.y > h) { f.y = -4; f.x = Math.random() * w; } x.beginPath(); x.arc(f.x, f.y, f.r, 0, 6.3); x.fill(); });
-    requestAnimationFrame(draw);
-  })();
 })();
 </script>
 </body>

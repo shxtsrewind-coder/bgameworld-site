@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Christmas Jigsaw: a free jigsaw puzzle every day | BGameWorld</title>
-<meta name="description" content="A new Christmas jigsaw puzzle every day, free in your browser. Pick 24, 48 or 96 pieces, classic or shard cut, or make a jigsaw from your own photo.">
+<title>Daily Jigsaw: a free jigsaw puzzle every day | BGameWorld</title>
+<meta name="description" content="A new jigsaw puzzle every day, free in your browser. Pick 24, 48 or 96 pieces, classic or shard cut, or make a jigsaw from your own photo.">
 <link rel="canonical" href="https://bgameworld.com/play/jigsaw/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="BGameWorld">
-<meta property="og:title" content="Christmas Jigsaw: a new free jigsaw every day">
+<meta property="og:title" content="Daily Jigsaw: a new free jigsaw every day">
 <meta property="og:description" content="Pick your size, drag the pieces home, beat your best time.">
 <meta property="og:url" content="https://bgameworld.com/play/jigsaw/">
 <meta property="og:image" content="https://bgameworld.com/play/jigsaw/og.jpg">
@@ -43,7 +43,6 @@ header{background:var(--deep);border-bottom:1px solid #1C2A55}
 .seg button[aria-pressed="true"]{background:var(--gold);color:#1A1208}
 .ghost-btn{display:flex;align-items:center;gap:8px;border:1px solid #3A4C82;background:transparent;border-radius:999px;padding:9px 15px;font-weight:600;font-size:14px;cursor:pointer;min-height:44px}
 .ghost-btn[aria-pressed="true"]{border-color:var(--gold);color:var(--gold)}
-.garland{height:20px;margin-bottom:-10px;position:relative;z-index:2;background-image:radial-gradient(circle at 12px 9px,#FF4D5E 4px,transparent 5px),radial-gradient(circle at 36px 12px,#FFD45C 4px,transparent 5px),radial-gradient(circle at 60px 9px,#4BD68B 4px,transparent 5px),radial-gradient(circle at 84px 12px,#5CB8FF 4px,transparent 5px),radial-gradient(circle at 12px 9px,rgba(255,77,94,.35) 9px,transparent 10px),radial-gradient(circle at 36px 12px,rgba(255,212,92,.35) 9px,transparent 10px),radial-gradient(circle at 60px 9px,rgba(75,214,139,.35) 9px,transparent 10px),radial-gradient(circle at 84px 12px,rgba(92,184,255,.35) 9px,transparent 10px);background-size:96px 20px;background-repeat:repeat-x}
 main{max-width:1360px;margin:0 auto;padding:28px 24px 40px;display:flex;gap:24px;flex-wrap:wrap;align-items:flex-start}
 .table{flex:999 1 640px;min-width:0;border-radius:22px;padding:22px;background-color:var(--felt);background-image:radial-gradient(rgba(255,255,255,.05) 1px,transparent 1.5px);background-size:6px 6px;display:flex;flex-direction:column;align-items:center;gap:16px}
 .board{position:relative;width:100%;max-width:900px;aspect-ratio:3/2;border-radius:6px;background:rgba(0,0,0,.28);box-shadow:inset 0 0 0 2px rgba(255,255,255,.12);touch-action:none}
@@ -140,7 +139,7 @@ body.dropping::after{content:"Drop your picture to make a puzzle";position:fixed
 <header>
   <div class="bar">
     <a class="back" href="/" aria-label="BGameWorld home"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg><span>BGameWorld</span></a>
-    <div class="title"><h1>Christmas Jigsaw</h1><p id="sub">Today's picture</p></div>
+    <div class="title"><h1>Daily Jigsaw</h1><p id="sub">Today's picture</p></div>
     <div class="timer" role="timer" aria-label="Time"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#F2C14E" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg><span id="time">00:00</span></div>
     <div class="seg" role="group" aria-label="Number of pieces" id="sizes">
       <button type="button" data-size="24" aria-pressed="false">24</button>
@@ -154,7 +153,6 @@ body.dropping::after{content:"Drop your picture to make a puzzle";position:fixed
     <label class="ghost-btn" title="Use your own photo"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/></svg><span>Your photo</span><input type="file" data-own accept="image/*" id="photo2" class="sr"></label>
     <button type="button" class="ghost-btn" id="peek" aria-pressed="false"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span>Show picture</span></button>
   </div>
-  <div class="garland" aria-hidden="true"></div>
 </header>
 
 <main>
@@ -204,12 +202,12 @@ body.dropping::after{content:"Drop your picture to make a puzzle";position:fixed
     </div>
   </aside>
 </main>
-<footer><a href="/">More free games</a><a href="/games/jigsaw/">How to play</a><a href="/play/slider/">Christmas Slider</a><a href="/shop/">Puzzle books</a><a href="/about/">About</a><a href="/contact/">Contact</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a></footer>
+<footer><a href="/">More free games</a><a href="/games/jigsaw/">How to play</a><a href="/play/slider/">Picture Slider</a><a href="/shop/">Puzzle books</a><a href="/about/">About</a><a href="/contact/">Contact</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a></footer>
 
 <div id="drag" aria-hidden="true"></div>
 
 <dialog id="done" aria-labelledby="done-h">
-  <h2 id="done-h">Merry Christmas!</h2>
+  <h2 id="done-h">Well done!</h2>
   <p id="done-p">You finished today's jigsaw.</p>
   <div class="stats"><div><b id="done-time">0:00</b><small>Your time</small></div><div><b id="done-best">0:00</b><small>Best</small></div></div>
   <div class="acts">

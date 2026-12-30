@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Christmas Slider: a free sliding picture puzzle every day | BGameWorld</title>
-<meta name="description" content="A free sliding picture puzzle with a new Christmas photo every day: real photos and cartoon pictures. Pick 3×3, 4×4 or 5×5 and slide the tiles back into place.">
+<title>Picture Slider: a free sliding picture puzzle every day | BGameWorld</title>
+<meta name="description" content="A free sliding picture puzzle with a new picture every day: real photos and cartoon pictures. Pick 3×3, 4×4 or 5×5 and slide the tiles back into place.">
 <link rel="canonical" href="https://bgameworld.com/play/slider/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="BGameWorld">
-<meta property="og:title" content="Christmas Slider: a new sliding picture puzzle every day">
+<meta property="og:title" content="Picture Slider: a new sliding picture puzzle every day">
 <meta property="og:description" content="Slide the tiles, rebuild the picture, beat your best time and moves.">
 <meta property="og:url" content="https://bgameworld.com/play/slider/">
 <meta property="og:image" content="https://bgameworld.com/play/slider/og.jpg">
@@ -23,7 +23,7 @@
 <link rel="preload" href="/fonts/zilla-slab-700.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/libre-franklin.woff2" as="font" type="font/woff2" crossorigin>
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3551074498139485" crossorigin="anonymous"></script>
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoGame","name":"Christmas Slider","url":"https://bgameworld.com/play/slider/","description":"A free sliding picture puzzle with a new Christmas photo every day.","genre":"Puzzle","gamePlatform":"Web browser","isAccessibleForFree":true,"publisher":{"@type":"Organization","name":"BGameWorld","url":"https://bgameworld.com/"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoGame","name":"Picture Slider","url":"https://bgameworld.com/play/slider/","description":"A free sliding picture puzzle with a new picture every day.","genre":"Puzzle","gamePlatform":"Web browser","isAccessibleForFree":true,"publisher":{"@type":"Organization","name":"BGameWorld","url":"https://bgameworld.com/"}}</script>
 <style>
 @font-face{font-family:"Zilla Slab";font-style:normal;font-weight:700;font-display:swap;src:url(/fonts/zilla-slab-700.woff2) format("woff2")}
 @font-face{font-family:"Libre Franklin";font-style:normal;font-weight:100 900;font-display:swap;src:url(/fonts/libre-franklin.woff2) format("woff2")}
@@ -33,7 +33,6 @@ html,body{margin:0;background:var(--bg);color:#fff;font-family:"Libre Franklin",
 a{color:#FFD86B}
 button{font:inherit;color:inherit}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-#snow{position:fixed;inset:0;pointer-events:none;z-index:0}
 header,main,footer,.about{position:relative;z-index:1}
 header{background:var(--deep);border-bottom:1px solid #1C2A55}
 .bar{max-width:1240px;margin:0 auto;padding:10px 24px;display:flex;align-items:center;gap:12px 16px;flex-wrap:wrap}
@@ -46,7 +45,6 @@ header{background:var(--deep);border-bottom:1px solid #1C2A55}
 .seg{display:flex;border:1px solid var(--gold);border-radius:999px;padding:3px}
 .seg button{border:0;background:transparent;color:var(--gold);border-radius:999px;padding:8px 14px;font-weight:700;font-size:14px;cursor:pointer;min-height:38px}
 .seg button[aria-pressed="true"]{background:var(--gold);color:#1A1208}
-.garland{height:20px;margin-bottom:-10px;position:relative;z-index:2;background-image:radial-gradient(circle at 12px 9px,#FF4D5E 4px,transparent 5px),radial-gradient(circle at 36px 12px,#FFD45C 4px,transparent 5px),radial-gradient(circle at 60px 9px,#4BD68B 4px,transparent 5px),radial-gradient(circle at 84px 12px,#5CB8FF 4px,transparent 5px),radial-gradient(circle at 12px 9px,rgba(255,77,94,.35) 9px,transparent 10px),radial-gradient(circle at 36px 12px,rgba(255,212,92,.35) 9px,transparent 10px),radial-gradient(circle at 60px 9px,rgba(75,214,139,.35) 9px,transparent 10px),radial-gradient(circle at 84px 12px,rgba(92,184,255,.35) 9px,transparent 10px);background-size:96px 20px;background-repeat:repeat-x}
 main{max-width:1240px;margin:0 auto;padding:28px 24px 32px;display:flex;gap:24px;flex-wrap:wrap;align-items:flex-start}
 .table{flex:999 1 560px;min-width:0;border-radius:22px;padding:22px;background-color:var(--felt);background-image:radial-gradient(rgba(255,255,255,.05) 1px,transparent 1.5px);background-size:6px 6px;display:flex;flex-direction:column;align-items:center;gap:16px}
 .board{position:relative;width:100%;max-width:min(620px,calc(100vh - 230px));min-width:240px;aspect-ratio:1;border-radius:10px;background:rgba(0,0,0,.35);box-shadow:0 0 0 3px rgba(255,255,255,.14),0 14px 34px rgba(0,0,0,.45);overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
@@ -118,7 +116,7 @@ footer a{color:var(--soft)}
   .board,.progress{max-width:100%}
   .about{padding:4px 8px 24px}
 }
-@media (prefers-reduced-motion:reduce){.tile,.meter i,.tile.gap{transition:none}#snow{display:none}}
+@media (prefers-reduced-motion:reduce){.tile,.meter i,.tile.gap{transition:none}}
 .owncard h2{margin:0}
 .ownbtns{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:12px}
 .ownbtns label{display:flex;align-items:center;justify-content:center;gap:8px;border:1px solid #3A4C82;background:rgba(8,16,41,.35);border-radius:12px;padding:12px;font-weight:700;font-size:15px;cursor:pointer;min-height:50px;text-align:center}
@@ -131,11 +129,10 @@ body.dropping::after{content:"Drop your picture to make a puzzle";position:fixed
 </style>
 </head>
 <body>
-<canvas id="snow" aria-hidden="true"></canvas>
 <header>
   <div class="bar">
     <a class="back" href="/" aria-label="BGameWorld home"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg><span>BGameWorld</span></a>
-    <div class="title"><h1>Christmas Slider</h1><p id="sub">Today's picture</p></div>
+    <div class="title"><h1>Picture Slider</h1><p id="sub">Today's picture</p></div>
     <div class="pill" role="timer" aria-label="Time"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#F2C14E" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg><span id="time">0:00</span></div>
     <div class="pill" aria-live="off"><span id="moves">0</span><small>moves</small></div>
     <div class="seg" role="group" aria-label="Grid size" id="sizes">
@@ -144,7 +141,6 @@ body.dropping::after{content:"Drop your picture to make a puzzle";position:fixed
       <button type="button" data-size="5" aria-pressed="false">5×5</button>
     </div>
   </div>
-  <div class="garland" aria-hidden="true"></div>
 </header>
 
 <main>
@@ -190,12 +186,12 @@ body.dropping::after{content:"Drop your picture to make a puzzle";position:fixed
     </div>
     <div class="card">
       <h2>Also try</h2>
-      <p class="muted" style="margin:6px 0 0">Same pictures, different puzzle: <a href="/play/jigsaw/">Christmas Jigsaw</a>. Or pick from <a href="/">all our free games</a>.</p>
+      <p class="muted" style="margin:6px 0 0">Same pictures, different puzzle: <a href="/play/jigsaw/">Daily Jigsaw</a>. Or pick from <a href="/">all our free games</a>.</p>
     </div>
   </aside>
 </main>
 
-<section class="about" aria-label="About Christmas Slider">
+<section class="about" aria-label="About Picture Slider">
   <div class="card">
     <h2>How to play</h2>
     <ol>
@@ -210,7 +206,7 @@ body.dropping::after{content:"Drop your picture to make a puzzle";position:fixed
     <ul>
       <li>Solve the top row first, then the left column. What's left is a smaller puzzle of the same kind.</li>
       <li>Place the last two tiles of a row together: park one, bring the other beside it, then turn them in.</li>
-      <li>Hold <b>Hold to peek</b> to see the whole picture, and turn on <b>Numbers</b> when two tiles look alike (snow and sky can be tricky).</li>
+      <li>Hold <b>Hold to peek</b> to see the whole picture, and turn on <b>Numbers</b> when two tiles look alike (plain sky can be tricky).</li>
     </ul>
   </div>
   <div class="card">
@@ -223,10 +219,10 @@ body.dropping::after{content:"Drop your picture to make a puzzle";position:fixed
     <p>They are free photos and illustrations from <a href="https://unsplash.com/?utm_source=bgameworld&amp;utm_medium=referral" target="_blank" rel="noopener">Unsplash</a>, and each one credits its photographer or artist.</p>
   </div>
 </section>
-<footer><a href="/">More free games</a><a href="/games/slider/">How to play</a><a href="/play/jigsaw/">Christmas Jigsaw</a><a href="/shop/">Puzzle books</a><a href="/about/">About</a><a href="/contact/">Contact</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a></footer>
+<footer><a href="/">More free games</a><a href="/games/slider/">How to play</a><a href="/play/jigsaw/">Daily Jigsaw</a><a href="/shop/">Puzzle books</a><a href="/about/">About</a><a href="/contact/">Contact</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a></footer>
 
 <dialog id="done" aria-labelledby="done-h">
-  <h2 id="done-h">Merry Christmas!</h2>
+  <h2 id="done-h">Well done!</h2>
   <p id="done-p">You put today's picture back together.</p>
   <div class="stats"><div><b id="done-time">0:00</b><small>Your time</small></div><div><b id="done-moves">0</b><small>Moves</small></div><div><b id="done-best">0:00</b><small>Best time</small></div></div>
   <div class="acts">
@@ -241,20 +237,10 @@ body.dropping::after{content:"Drop your picture to make a puzzle";position:fixed
 <script src="/play/pictures.js"></script>
 <script src="game.js"></script>
 <script>
-// Peek overlay uses the same picture as the tiles; gentle snow like the rest of the site.
+// Peek overlay uses the same picture as the tiles.
 (function () {
   var full = document.getElementById("full"), tiles = document.getElementById("tiles");
   new MutationObserver(function () { var t = tiles.firstElementChild; if (t) full.style.backgroundImage = t.style.backgroundImage; }).observe(tiles, { subtree: true, attributes: true, attributeFilter: ["style"] });
-  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  var c = document.getElementById("snow"), x = c.getContext("2d"), flakes = [], w, h;
-  function size() { w = c.width = innerWidth; h = c.height = innerHeight; }
-  size(); addEventListener("resize", size);
-  for (var i = 0; i < 70; i++) flakes.push({ x: Math.random() * w, y: Math.random() * h, r: 1 + Math.random() * 2.2, s: .3 + Math.random() * .8, d: Math.random() * 6 });
-  (function draw() {
-    x.clearRect(0, 0, w, h); x.fillStyle = "rgba(255,255,255,.75)";
-    flakes.forEach(function (f) { f.y += f.s; f.d += .01; f.x += Math.sin(f.d) * .3; if (f.y > h) { f.y = -4; f.x = Math.random() * w; } x.beginPath(); x.arc(f.x, f.y, f.r, 0, 6.3); x.fill(); });
-    requestAnimationFrame(draw);
-  })();
 })();
 </script>
 </body>
