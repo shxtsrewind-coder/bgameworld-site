@@ -3,8 +3,8 @@
 They go to the "Printable Puzzle Packs" board feed (board "shop", game "pass"), one a day at 15:00 UTC,
 and link to /pass/ tagged utm_campaign=ladder-pass. shop_pins.py keeps them when it rewrites the shop Pins.
 
-    python3 pass_pins.py            # renders social/shoppin/<id>.jpg and adds the Pins to src/pins.json
-    python3 pass_pins.py --dry      # renders only (look at the pictures first)
+    python3 pass_pins.py 2          # renders round 2 to social/shoppin/<id>.jpg and adds its Pins to src/pins.json
+    python3 pass_pins.py 2 --dry    # renders only (look at the pictures first)
 """
 import json, sys, pathlib, tempfile, datetime as dt
 from playwright.sync_api import sync_playwright
@@ -112,33 +112,33 @@ def felt(label, h1, sub, words, size, gap, sparks):
     return (f'<div class="p felt"><span class="lab">{E(label)}</span><h1>{h1}</h1><p class="sub">{E(sub)}</p>{sp}'
             f'<div class="table"></div>{ladder(words, size, gap, 96)}{MUG}{cta("Get the Wordezy Ladder Pass")}</div>')
 
-def checklist():
-    items = ["Unlimited extra ladders, any time", "Easy, Medium and Hard", "Nearly 600 ladders to climb", "Hints when you're stuck", "Phone, tablet or computer"]
-    return (f'<div class="p cream"><span class="lab">Wordezy Ladder Pass</span><h1 style="max-width:280px">Play as many word ladders as you like</h1>'
-            f'<div class="badge"><div>$4.99<small>once</small></div></div>'
+def checklist(h1="Play as many word ladders as you like", items=None, badge_top=150):
+    items = items or ["Unlimited extra ladders, any time", "Easy, Medium and Hard", "Nearly 600 ladders to climb", "Hints when you're stuck", "Phone, tablet or computer"]
+    return (f'<div class="p cream"><span class="lab">Wordezy Ladder Pass</span><h1 style="max-width:280px">{h1}</h1>'
+            f'<div class="badge" style="top:{badge_top}px"><div>$4.99<small>once</small></div></div>'
             f'<ul>{"".join(f"<li>{E(i)}</li>" for i in items)}</ul>{cta("See the Wordezy Ladder Pass")}</div>')
 
-def levels():
-    rows = [("Easy", "pots", "pans", 3), ("Medium", "cats", "dogs", 5), ("Hard", "thin", "full", 7)]
+def levels(h1="Pick your level", sub="Unlimited word ladders, from a quick 3-step climb to a 7-step brain-teaser.", rows=None):
+    rows = rows or [("Easy", "pots", "pans", 3), ("Medium", "cats", "dogs", 5), ("Hard", "thin", "full", 7)]
     out = []
     for name, a, b, m in rows:
         out.append(f'<div class="lvl"><div class="hd">{name}<span>{m} moves</span></div><div class="chain">'
                    f'<div class="row">{tiles(a, 40)}</div><div class="dots">{"<i></i>" * (m - 1)}</div>'
                    f'<div class="row">{tiles(b, 40, lambda i: "win")}</div></div></div>')
-    return (f'<div class="p navy"><span class="lab">Wordezy Ladder Pass</span><h1>Pick your level</h1>'
-            f'<p class="sub">Unlimited word ladders, from a quick 3-step climb to a 7-step brain-teaser.</p>{"".join(out)}'
+    return (f'<div class="p navy"><span class="lab">Wordezy Ladder Pass</span><h1>{h1}</h1>'
+            f'<p class="sub">{E(sub)}</p>{"".join(out)}'
             f'{cta("Unlimited · $4.99 once")}</div>')
 
-def paper():
-    words = ["cold", "cord", "word", "ward", "warm"]
+def paper(h1="Finished today's ladder?", sub="Don't wait for tomorrow. Keep climbing with unlimited ladders.", words=None):
+    words = words or ["cold", "cord", "word", "ward", "warm"]
     rows = []
     for k, w in enumerate(words):
         ch = changed(words[k - 1], w) if k else -1
         rows.append('<div class="row">' + "".join(
             f'<span class="flat {"win" if k == len(words) - 1 else "ch" if i == ch else ""}">{E(c.upper())}</span>' for i, c in enumerate(w)) + "</div>")
-    return (f'<div class="p paper"><span class="lab">Wordezy Ladder Pass</span><h1>Finished today\'s ladder?</h1>'
-            f'<p class="sub">Don\'t wait for tomorrow. Keep climbing with unlimited ladders.</p>'
-            f'<div class="board">{"".join(rows)}<p class="solved">✓ Solved in 4 moves</p></div>{cta("Get the Wordezy Ladder Pass")}</div>')
+    return (f'<div class="p paper"><span class="lab">Wordezy Ladder Pass</span><h1>{E(h1)}</h1>'
+            f'<p class="sub">{E(sub)}</p>'
+            f'<div class="board">{"".join(rows)}<p class="solved">✓ Solved in {len(words) - 1} moves</p></div>{cta("Get the Wordezy Ladder Pass")}</div>')
 
 KEYS = "Word ladder puzzles, word games for adults, brain games, online word game."
 PINS = [
@@ -167,6 +167,43 @@ PINS = [
      f"from easy to hard, with hints when you need them. $4.99 one-time, play on any device. {KEYS}"),
 ]
 
+# Round 2: New Year 2027, one a day 31 Dec - 5 Jan at 15:00 UTC (s066-s071). Every ladder checked with the game's
+# own word lists and routes (getLinkPuzzle): YEAR>NEXT 3, LAST>NEXT 3, HOPE>WISH 5, GOAL>PLAN 7, COLD>HEAT 4, WISH>LUCK 5.
+KEYS2 = "Word ladder puzzles, word games for adults, New Year activities, online word game."
+PINS2 = [
+    (felt("Wordezy Ladder Pass", "New year,<br>new ladders", "Unlimited word ladders for 2027, for $4.99 once.",
+          ["year", "near", "neat", "next"], 56, 22, [(410, 250, 24), (60, 262, 16), (380, 300, 14)]),
+     "New Year, New Word Ladders: Unlimited Word Ladder Puzzles for 2027",
+     "Start 2027 with a new puzzle habit. Change one letter at a time to climb from YEAR to NEXT. The Wordezy Ladder Pass "
+     f"unlocks unlimited word ladder puzzles on BGameWorld in Easy, Medium and Hard, with hints when you're stuck. $4.99 once, no subscription. {KEYS2}"),
+    (checklist("Your 2027 puzzle habit", badge_top=52, items=["Today's daily ladder, free for everyone", "Unlimited extra ladders with the Pass",
+               "Easy, Medium and Hard", "Hints when you're stuck", "Phone, tablet or computer"]),
+     "A Word Ladder a Day in 2027: Wordezy Ladder Pass, $4.99 Once",
+     "Make word ladders your 2027 puzzle habit. The daily ladder on BGameWorld stays free for everyone, and the Wordezy Ladder Pass "
+     f"unlocks unlimited extra ladders in Easy, Medium and Hard. Plays in your browser on phone, tablet or computer. $4.99 one-time. {KEYS2}"),
+    (levels("Easy to hard, all year", "From a quick 3-move climb to a 7-move brain-teaser, as many as you like.",
+            [("Easy", "last", "next", 3), ("Medium", "hope", "wish", 5), ("Hard", "goal", "plan", 7)]),
+     "Word Ladder Puzzles from Easy to Hard: LAST to NEXT, HOPE to WISH, GOAL to PLAN",
+     "Three levels of word ladders: a quick climb like LAST to NEXT, a medium one like HOPE to WISH, or a 7-move brain-teaser like "
+     f"GOAL to PLAN. The Wordezy Ladder Pass gives you unlimited ladders at every level on BGameWorld. $4.99 once. {KEYS2}"),
+    (felt("Wordezy Ladder Pass", "Cozy up with<br>word ladders", "Cold outside? Climb as many as you like.",
+          ["cold", "hold", "held", "head", "heat"], 50, 14, [(420, 236, 22), (52, 250, 15)]),
+     "Cozy Winter Word Ladders: Climb from COLD to HEAT, Unlimited Puzzles",
+     "A cozy winter puzzle: climb from COLD to HEAT, changing one letter at a time, and every step must be a real word. The Wordezy "
+     f"Ladder Pass unlocks unlimited word ladders on BGameWorld in Easy, Medium and Hard. $4.99 once, no subscription. {KEYS2}"),
+    (paper("Can't wait for tomorrow's ladder?", "Keep climbing: unlimited ladders with the Pass.", ["last", "past", "pest", "nest", "next"]),
+     "Can't Wait for Tomorrow's Word Ladder? Play Unlimited Word Ladders",
+     "Finished today's daily word ladder and want more? The Wordezy Ladder Pass unlocks unlimited extra word ladders on BGameWorld, "
+     f"from easy to hard, with hints when you need them. $4.99 one-time, play on any device. {KEYS2}"),
+    (felt("Wordezy Ladder Pass", "Climb into<br>the new year", "Unlimited word ladders, for $4.99 once.",
+          ["wish", "dish", "disk", "dusk", "duck", "luck"], 46, 10, [(420, 236, 22), (52, 250, 15)]),
+     "Climb into the New Year: WISH to LUCK and Unlimited Word Ladders",
+     "From WISH to LUCK in five moves: change one letter at a time and every step is a real word. The Wordezy Ladder Pass unlocks "
+     f"unlimited word ladder puzzles on BGameWorld in Easy, Medium and Hard. $4.99 once, no subscription. {KEYS2}"),
+]
+ROUNDS = {"1": (PINS, 61, dt.datetime(2026, 12, 25, tzinfo=dt.timezone.utc)),
+          "2": (PINS2, 66, dt.datetime(2026, 12, 31, tzinfo=dt.timezone.utc))}
+
 def link(pid):
     return f"https://bgameworld.com/pass/?utm_source=pinterest&utm_medium=social&utm_campaign=ladder-pass&utm_content={pid}"
 
@@ -180,9 +217,12 @@ CHECK = """() => { const c = document.querySelector('.p').getBoundingClientRect(
   if (last && last.getBoundingClientRect().bottom > cta.getBoundingClientRect().top - 8) bad.push('runs into the button');
   const h = document.querySelector('.cream h1'), b = document.querySelector('.badge');
   if (h && b && h.getBoundingClientRect().right > b.getBoundingClientRect().left - 4 && h.getBoundingClientRect().bottom > b.getBoundingClientRect().top) bad.push('title under the badge');
+  const ul = document.querySelector('.cream ul');
+  if (ul && b && b.getBoundingClientRect().bottom > ul.getBoundingClientRect().top - 4) bad.push('badge over the list');
   return bad; }"""
 
-def main(dry=False):
+def main(dry=False, rnd="2"):
+    PINS, FIRST_ID, FIRST_DAY = ROUNDS[rnd]
     import pins_index
     OUT.mkdir(parents=True, exist_ok=True); tmp = pathlib.Path(tempfile.mkdtemp()); bad = {}; rows = []
     with sync_playwright() as pw:
@@ -201,8 +241,10 @@ def main(dry=False):
     if bad: raise SystemExit("fix the layout problems above; nothing written")
     if dry: return print("rendered", [r["id"] for r in rows])
     path = SITE / "src/pins.json"
-    pins = [p for p in json.loads(path.read_text()) if p.get("game") != "pass"]
-    assert not any(p["id"] in {r["id"] for r in rows} for p in pins), "those ids are taken"
+    ids = {r["id"] for r in rows}
+    old = json.loads(path.read_text())
+    assert not any(p["id"] in ids and p.get("game") != "pass" for p in old), "those ids are taken"
+    pins = [p for p in old if p["id"] not in ids]   # re-running a round replaces only that round
     for r in rows:
         pins.append({"id": r["id"], "at": r["at"], "board": "shop", "game": "pass", "title": r["title"], "description": r["desc"],
                      "link": link(r["id"]), "image": f"https://bgameworld.com/social/shoppin/{r['id']}.jpg",
@@ -213,4 +255,5 @@ def main(dry=False):
     print(f"{len(rows)} Wordezy Ladder Pass Pins, {rows[0]['at']} -> {rows[-1]['at']}")
 
 if __name__ == "__main__":
-    main(dry="--dry" in sys.argv)
+    # python3 pass_pins.py [round] [--dry]   (round 1: 25-29 Dec, round 2: New Year, 31 Dec - 5 Jan)
+    main(dry="--dry" in sys.argv, rnd=next((a for a in sys.argv[1:] if a in ROUNDS), "2"))

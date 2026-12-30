@@ -52,7 +52,7 @@ The admin page warns 3 days before any of these run out.
 |---|---|---|---|
 | Facebook puzzle posts (4 a day) + Daily Challenge post | `src/posts.json` | 7 Jan 2027 | p313; challenge `ch0108` |
 | Pinterest, main account (puzzle boards) | `src/pins.json` boards `word`, `logic`, `language` → `/feed/pins/<board>.xml` | 7 Jan 2027 | — |
-| Pinterest, main account, shop board "Printable Puzzle Packs" | `src/pins.json` board `shop` → `/feed/pins/shop.xml` | 4 Jan 2027 | s066 |
+| Pinterest, main account, shop board "Printable Puzzle Packs" | `src/pins.json` board `shop` → `/feed/pins/shop.xml` | 5 Jan 2027 | s072 |
 | Instagram (4 carousels, the challenge, 2 Reels a day) | `src/instagram.json` | 7 Jan 2027 | Reels used videos p173–p200 |
 | Facebook Reels (2 a day) | `src/reels.json` | 5 Jan 2027 10:30 | next slot 5 Jan 20:30, videos p201+ |
 | YouTube Shorts (5 a day) | `src/shorts.json` | 5 Jan 2027 13:00 | next slot 5 Jan 16:00 |
@@ -135,8 +135,9 @@ Called "Wordezy Ladder Pass" everywhere customers see it ("the Pass" on short bu
   `bgwAccount.email` in `account.js`. The pass page has no ads, like the shop.
 - **Promotion:** in the game, a note in the "Play another ladder" card for everyone who finishes ("N ladders
   today!" from 3 on) and an "Unlimited" link in the top bar for players without a pass (left out under 340 px wide);
-  a card at the top of `/shop/`; 5 Pins on the shop board, s061–s065, one a day 25–29 Dec at 15:00 UTC
-  (`tools/social/pass_pins.py`, game `pass`; `shop_pins.py` keeps them). Links are tagged `utm_campaign=ladder-pass`
+  a card at the top of `/shop/`; Pins on the shop board, one a day at 15:00 UTC (`tools/social/pass_pins.py <round>`,
+  game `pass`; `shop_pins.py` keeps them): round 1 s061–s065 (25–29 Dec), round 2 New Year s066–s071 (31 Dec–5 Jan).
+  Check every ladder on a Pin with the game's own `getLinkPuzzle` before using it. Links are tagged `utm_campaign=ladder-pass`
   with `utm_content` = the spot (`end-card`, `locked-card`, `top-bar`, `shop-card`, or the Pin id).
   On the site (Dec 2026): a blue Pass ticket on every game's finish card (`account.js` `passPromo`, first thing
   after "Nice one!" for Word Ladder, after the next-game link elsewhere; it replaces the shop promo, and is left
