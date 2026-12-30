@@ -77,6 +77,22 @@ button.small{padding:4px 10px;font-size:12.5px}
 .card-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:14px 18px;border-bottom:1px solid var(--rule-2)}
 .card-head.sep{border-top:1px solid var(--rule-2)}
 .card-body{padding:14px 18px}
+.bform{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:20px;padding:16px 18px}
+@media (max-width:980px){.bform{grid-template-columns:1fr}}
+.bform label{display:block;font-size:12.5px;font-weight:600;color:var(--ink-3);margin:12px 0 4px}
+.bform label:first-child{margin-top:0}
+.bform input,.bform select,.bform textarea{width:100%;font:inherit;color:inherit;background:var(--card);border:1px solid var(--rule);border-radius:8px;padding:8px 11px}
+.bform textarea{min-height:90px;resize:vertical}
+.bform .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.bform .quick{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 4px}.bform .quick button{padding:3px 10px;font-size:12.5px}
+.bform .count{float:right;font-weight:400}
+.bprev{align-self:start;border-radius:16px;background:#fff;color:#1d1a22;box-shadow:0 12px 34px -14px rgba(0,0,0,.35),0 0 0 1px rgba(0,0,0,.08);overflow:hidden}
+.bprev .ph{display:flex;justify-content:space-between;padding:12px 16px 8px;border-bottom:1px solid #eee8f3;font:700 17px Georgia,serif}
+.bprev .pi{position:relative;padding:12px 16px 14px 32px}.bprev .pi::before{content:"";position:absolute;left:14px;top:19px;width:9px;height:9px;border-radius:50%;background:#A855F7}
+.bprev b{display:block;font-weight:800}.bprev p{margin:3px 0 0;color:#4a4352;white-space:pre-line}.bprev small{display:block;margin-top:6px;font-size:12px;color:#8a8292}
+.bprev .go{display:inline-block;margin-top:8px;padding:6px 14px;border-radius:999px;background:#121212;color:#fff;font-weight:800;font-size:13px}
+.bsend{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:16px}
+
 .card-body p{margin:0 0 8px}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
 .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
@@ -465,6 +481,7 @@ img.thumb{width:40px;height:40px;border-radius:9px;object-fit:cover;background:#
 
   /* ---------- the sections ---------- */
   var IC={
+    messages:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',
     pass:'<path d="M7 3v18M17 3v18M7 8h10M7 13h10M7 18h10"/>',
     shop:'<path d="M5 8h14l-1.2 11.2a2 2 0 0 1-2 1.8H8.2a2 2 0 0 1-2-1.8z"/><path d="M9 10V6a3 3 0 0 1 6 0v4"/>',
     overview:'<path d="M3 13h8V3H3zM13 21h8V11h-8zM3 21h8v-6H3zM13 3v6h8V3z"/>',
@@ -481,6 +498,7 @@ img.thumb{width:40px;height:40px;border-radius:9px;object-fit:cover;background:#
   var SECTIONS=[
     ["overview","Overview","Website performance",overview],
     ["users","Users","Member management",users],
+    ["messages","Messages","Notification bell",messagesView],
     ["registrations","Registrations","Signup analytics",registrations],
     ["games","Games","Game management",games],
     ["analytics","Game Analytics","Playing statistics",analytics],
@@ -785,7 +803,7 @@ img.thumb{width:40px;height:40px;border-radius:9px;object-fit:cover;background:#
   var SPOT_NAMES={"finish-ladder":"Finish card after Wordezy Ladder","home-banner":"Home page banner","guide":"Wordezy Ladder guide page",
     "locked-card":"In game: free extra used up","end-card":"In game: link under Play another ladder","top-bar":"In game: Unlimited in the top bar","shop-card":"Shop page card"};
   function spotName(s){if(SPOT_NAMES[s])return SPOT_NAMES[s];if(/^finish-/.test(s))return "Finish card after "+gameName(s.slice(7)).replace(/^./,function(c){return c.toUpperCase()});
-    if(/^other: /.test(s))return "Not from an ad ("+s.slice(7)+")";if(/^s0\d\d$/.test(s))return "Shop Pin "+s;return s}
+    if(/^other: /.test(s))return "Not from an ad ("+s.slice(7)+")";if(/^s0\d\d$/.test(s))return "Shop Pin "+s;if(/^bell-\d+$/.test(s))return "Notification bell (message "+s.slice(5)+")";return s}
   function passView(){
     var P=data.pass;
     if(!P)return card("Ladder Pass","",'<div class="empty">Couldn\'t load the Pass numbers. Try Refresh.</div>');
@@ -811,6 +829,89 @@ img.thumb{width:40px;height:40px;border-radius:9px;object-fit:cover;background:#
       'Sales show here once Gumroad\'s Ping reports them (see <a href="#shop">Shop</a>). Extra ladders played with a Pass: <b>'+fmt(P.pass_plays)+'</b>. Free extras played: <b>'+fmt(P.free_plays)+'</b>.</p>'+
       '<p><a href="/pass/" target="_blank" rel="noopener">Open the Pass page</a> &middot; <a href="https://app.gumroad.com/products" target="_blank" rel="noopener">Gumroad products</a></p></div>');
     return h;
+  }
+
+  /* ---------- messages: the notification bell (bell_messages); write, schedule, see who opened and tapped ---------- */
+  var bellDraft={audience:"all",player:"",title:"",body:"",label:"",url:"",when:"now",at:"",ends:"7",confirm:false,msg:"",bad:false};
+  var AUD_NAMES={all:"Everyone",guests:"Guests only",members:"Members only",no_pass:"Everyone without the Pass",player:"One member"};
+  function bellQuick(){return [["Pass page","/pass/","Get the Pass"],["Daily Challenge","/#challenge","Play today"],["Daily Jigsaw","/play/jigsaw/","Play now"],["Shop","/shop/","See the shop"],["Join free","/join/","Join free"]]}
+  function messagesView(){
+    var B=data.bell;
+    if(!B)return card("Messages","",'<div class="empty">Couldn\'t load the messages. Try Refresh.</div>');
+    var D=bellDraft,list=B.messages||[],live=list.filter(function(m){return m.status==="live"});
+    var last=list.filter(function(m){return m.status!=="scheduled"})[0];
+    var h='<div class="kpis" style="margin-top:16px">'+kpi("Live now",live.length,list.filter(function(m){return m.status==="scheduled"}).length+" scheduled")+
+      kpi("Players reached this week",B.players_week||0,"Saw at least one message")+
+      kpi("Last message opened",last?pct(last.opened,last.reached):"–",last?fmt(last.opened)+" of "+fmt(last.reached)+" who got it":"&nbsp;")+
+      kpi("Last message tapped",last&&last.link_url?pct(last.tapped,last.reached):"–",last&&last.link_url?fmt(last.tapped)+" tapped its button":"&nbsp;")+'</div>';
+    var mopts="";
+    if(D.audience==="player"){
+      if(!members){loadMembers().then(function(){if(current==="messages")renderView()});mopts='<option value="">Loading members&hellip;</option>'}
+      else if(members.error)mopts='<option value="">Members could not be loaded</option>';
+      else mopts='<option value="">Choose a member&hellip;</option>'+members.list.slice().sort(function(a,b){return String(a.name||a.email).localeCompare(String(b.name||b.email))}).map(function(m){
+        return '<option value="'+esc(m.id)+'"'+(D.player===m.id?" selected":"")+'>'+esc((m.name||"No name")+" · "+m.email)+'</option>'}).join("");
+    }
+    var form='<form class="bform" id="bellForm" autocomplete="off"><div>'+
+      '<label for="bAud">Who gets it</label><select id="bAud">'+Object.keys(AUD_NAMES).map(function(k){return '<option value="'+k+'"'+(D.audience===k?" selected":"")+'>'+AUD_NAMES[k]+'</option>'}).join("")+'</select>'+
+      (D.audience==="player"?'<label for="bPlayer">Member</label><select id="bPlayer">'+mopts+'</select>':"")+
+      '<label for="bTitle">Title <span class="count" id="cTitle"></span></label><input id="bTitle" maxlength="80" value="'+esc(D.title)+'" placeholder="New game: Daily Jigsaw">'+
+      '<label for="bBody">Message <span class="count" id="cBody"></span></label><textarea id="bBody" maxlength="400" placeholder="A new picture every day. 24, 48 or 96 pieces.">'+esc(D.body)+'</textarea>'+
+      '<div class="two"><div><label for="bLabel">Button text (optional)</label><input id="bLabel" maxlength="30" value="'+esc(D.label)+'" placeholder="Play now"></div>'+
+      '<div><label for="bUrl">Button link</label><input id="bUrl" value="'+esc(D.url)+'" placeholder="/play/jigsaw/"></div></div>'+
+      '<div class="quick">'+bellQuick().map(function(q,i){return '<button type="button" data-quick="'+i+'">'+q[0]+'</button>'}).join("")+'</div>'+
+      '<div class="two"><div><label for="bWhen">When</label><select id="bWhen"><option value="now"'+(D.when==="now"?" selected":"")+'>Send now</option><option value="later"'+(D.when==="later"?" selected":"")+'>Schedule</option></select></div>'+
+      '<div><label for="bEnds">Leaves the bell after</label><select id="bEnds">'+[["1","1 day"],["3","3 days"],["7","7 days"],["14","14 days"],["30","30 days"],["0","Never"]].map(function(o){return '<option value="'+o[0]+'"'+(D.ends===o[0]?" selected":"")+'>'+o[1]+'</option>'}).join("")+'</select></div></div>'+
+      (D.when==="later"?'<label for="bAt">Send at (your time)</label><input id="bAt" type="datetime-local" value="'+esc(D.at)+'">':"")+
+      '<div class="bsend"><button type="submit" class="primary" id="bSend">'+(D.confirm?"Yes, send it ("+esc(AUD_NAMES[D.audience])+")":"Send")+'</button>'+
+      (D.confirm?'<button type="button" id="bCancel">Not yet</button>':"")+
+      '<span class="muted" id="bMsg" style="'+(D.bad?"color:var(--bad)":"")+'">'+esc(D.msg)+'</span></div>'+
+      '<p class="muted" style="margin-top:12px">It shows as a red count on the bell at the top of the site&rsquo;s pages, and on the card after a game. Nothing pops up. Keep offers to about one a week so people keep opening it.</p>'+
+      '</div><div><div class="muted" style="margin-bottom:6px">How it looks</div><div class="bprev" id="bPrev"></div></div></form>';
+    h+=card("Write a message","Goes to: "+AUD_NAMES[D.audience],form,"compose");
+    var rows=list.map(function(m){
+      var st={live:'<span class="badge good">Live</span>',scheduled:'<span class="badge warn">Scheduled</span>',ended:'<span class="badge off">Ended</span>',stopped:'<span class="badge off">Stopped</span>'}[m.status];
+      var to=m.audience==="player"?"Just "+esc(m.player_name||"one member"):AUD_NAMES[m.audience];
+      return '<tr>'+td(esc(m.status==="scheduled"?"Sends "+new Date(m.send_at).toLocaleString([],{weekday:"short",month:"short",day:"numeric",hour:"2-digit",minute:"2-digit"}):when(m.send_at))+'<br>'+st)+
+        td('<b>'+esc(m.title)+'</b>'+(m.body?'<br><span class="muted">'+esc(m.body.length>70?m.body.slice(0,68)+"…":m.body)+'</span>':'')+(m.link_url?'<br><span class="muted">Button: '+esc(m.link_label||"Open")+' &rarr; '+esc(m.link_url)+'</span>':''))+
+        td(esc(to))+td(fmt(m.reached)+(m.reached_members?'<br><span class="muted">'+fmt(m.reached_members)+(m.reached_members===1?' member':' members')+'</span>':''),1)+
+        td(fmt(m.opened)+' <span class="muted">('+pct(m.opened,m.reached)+')</span>'+(m.link_url?'<br>'+fmt(m.tapped)+' tapped <span class="muted">('+pct(m.tapped,m.reached)+')</span>':''),1)+
+        td(m.status==="live"||m.status==="scheduled"?'<button type="button" class="small" data-stop="'+m.id+'">Stop</button>':'')+'</tr>'});
+    h+=card("Sent messages","Reached: it was in their bell. Opened: they opened the bell or saw it after a game. Tapped: its button",
+      table([{t:"When"},{t:"Message"},{t:"To"},{t:"Reached",num:1},{t:"Opened / tapped",num:1},{t:""}],rows,"No messages yet. Write the first one above."));
+    return h;
+  }
+  function bellPreview(){
+    var D=bellDraft,el=$("bPrev");if(!el)return;
+    el.innerHTML='<div class="ph"><span>Messages</span><span>&times;</span></div><div class="pi"><b>'+esc(D.title||"Your title")+'</b>'+(D.body?'<p>'+esc(D.body)+'</p>':'')+
+      (D.url?'<span class="go">'+esc(D.label||"Open")+'</span>':'')+'<small>'+(D.audience==="player"?'Just for you &middot; ':'')+'Just now</small></div>';
+    var ct=$("cTitle"),cb=$("cBody");if(ct)ct.textContent=(80-D.title.length)+" left";if(cb)cb.textContent=(400-D.body.length)+" left";
+  }
+  function wireBell(){
+    var f=$("bellForm");if(!f)return;
+    var map={bAud:"audience",bPlayer:"player",bTitle:"title",bBody:"body",bLabel:"label",bUrl:"url",bWhen:"when",bAt:"at",bEnds:"ends"};
+    Object.keys(map).forEach(function(id){var el=$(id);if(!el)return;
+      el.addEventListener("input",function(){bellDraft[map[id]]=el.value;bellDraft.confirm=false;bellDraft.msg="";var b=$("bSend");if(b)b.textContent="Send";bellPreview()});
+      if(id==="bAud"||id==="bWhen")el.addEventListener("change",function(){bellDraft[map[id]]=el.value;bellDraft.confirm=false;renderView()})});
+    f.querySelectorAll("[data-quick]").forEach(function(b){b.onclick=function(){var q=bellQuick()[+b.dataset.quick];bellDraft.url=q[1];if(!bellDraft.label)bellDraft.label=q[2];$("bUrl").value=bellDraft.url;$("bLabel").value=bellDraft.label;bellPreview()}});
+    var c=$("bCancel");if(c)c.onclick=function(){bellDraft.confirm=false;renderView()};
+    f.onsubmit=async function(e){
+      e.preventDefault();var D=bellDraft;
+      var bad=!D.title.trim()?"Give it a title.":D.audience==="player"&&!D.player?"Choose the member.":D.url&&!/^(https:\/\/|\/)/.test(D.url.trim())?"The link must start with / (a page on the site) or https://.":D.when==="later"&&!D.at?"Choose when to send it.":"";
+      if(bad){D.msg=bad;D.bad=true;renderView();return}
+      if(!D.confirm){D.confirm=true;D.msg="";renderView();return}
+      var sendAt=D.when==="later"?new Date(D.at).toISOString():null,start=sendAt?Date.parse(sendAt):Date.now();
+      var ends=D.ends==="0"?null:new Date(start+(+D.ends)*864e5).toISOString();
+      $("bSend").disabled=true;
+      var r=await sb.rpc("admin_bell_send",{p_title:D.title.trim(),p_body:D.body.trim(),p_link_url:D.url.trim()||null,p_link_label:D.label.trim()||null,
+        p_audience:D.audience,p_player:D.audience==="player"?D.player:null,p_send_at:sendAt,p_expires_at:ends});
+      if(r.error){D.confirm=false;D.msg="Couldn't send it: "+r.error.message;D.bad=true;renderView();return}
+      bellDraft={audience:D.audience,player:"",title:"",body:"",label:"",url:"",when:"now",at:"",ends:D.ends,confirm:false,msg:sendAt?"Scheduled.":"Sent. It's in their bells now.",bad:false};
+      var l=await sb.rpc("admin_bell_list",{p_limit:60});if(!l.error)data.bell=l.data;renderView();
+    };
+    $("view").querySelectorAll("[data-stop]").forEach(function(b){b.onclick=async function(){
+      b.disabled=true;var r=await sb.rpc("admin_bell_stop",{p_id:+b.dataset.stop});
+      var l=await sb.rpc("admin_bell_list",{p_limit:60});if(!l.error)data.bell=l.data;bellDraft.msg=r.error?"Couldn't stop it: "+r.error.message:"Stopped. It has left every bell.";bellDraft.bad=!!r.error;renderView()}});
+    bellPreview();
   }
 
   /* ---------- shop: Gumroad sales (via Ping) and Buy taps ---------- */
@@ -877,6 +978,7 @@ img.thumb{width:40px;height:40px;border-radius:9px;object-fit:cover;background:#
     var s=SECTIONS.filter(function(x){return x[0]===current})[0];
     $("view").innerHTML=s[3]();
     wire();
+    if(current==="messages")wireBell();
   }
   function wire(){
     var fq=$("fq"),fg=$("fgame"),fb=$("fbots"),mq=$("mq");
@@ -917,7 +1019,7 @@ img.thumb{width:40px;height:40px;border-radius:9px;object-fit:cover;background:#
   async function load(){
     $("aerr").textContent="";
     var days=parseInt($("range").value,10);
-    var all=await Promise.all([sb.rpc("admin_activity_overview",{p_days:days}),sb.rpc("admin_traffic_sources",{p_days:days}),sb.rpc("admin_signup_funnel",{p_days:Math.min(days,30)}),sb.rpc("admin_mail_stats"),sb.rpc("admin_shop_stats",{p_days:days}),sb.rpc("admin_challenge_stats",{p_days:days}),sb.rpc("admin_pass_stats",{p_days:days})]);
+    var all=await Promise.all([sb.rpc("admin_activity_overview",{p_days:days}),sb.rpc("admin_traffic_sources",{p_days:days}),sb.rpc("admin_signup_funnel",{p_days:Math.min(days,30)}),sb.rpc("admin_mail_stats"),sb.rpc("admin_shop_stats",{p_days:days}),sb.rpc("admin_challenge_stats",{p_days:days}),sb.rpc("admin_pass_stats",{p_days:days}),sb.rpc("admin_bell_list",{p_limit:60})]);
     var r=all[0];
     if(r.error){
       $("view").innerHTML="";
@@ -931,6 +1033,7 @@ img.thumb{width:40px;height:40px;border-radius:9px;object-fit:cover;background:#
     d.shop=all[4].error?null:all[4].data;
     d.challenges=all[5].error?null:all[5].data;
     d.pass=all[6].error?null:all[6].data;
+    d.bell=all[7].error?null:all[7].data;
     // Never show a silent 0: say which part didn't load and why.
     var failed=[[all[1],"Visits and traffic"],[all[2],"Sign-ups"]].filter(function(x){return x[0].error}).map(function(x){return x[1]+" couldn't load ("+x[0].error.message+")"});
     $("aerr").textContent=failed.length?failed.join(". ")+". Press Refresh to try again.":"";

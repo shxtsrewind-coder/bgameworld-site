@@ -49,11 +49,13 @@ header .wrap{display:flex;align-items:center;gap:22px;flex-wrap:wrap;padding-top
 header .logo{display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none}header .logo img{display:block;width:36px;height:36px;border-radius:10px;box-shadow:0 0 18px -4px rgba(56,140,255,.7)}header .logo b{font:700 21px/1 "Zilla Slab",Georgia,serif;letter-spacing:-.01em}
 header nav{display:flex;gap:20px;flex-wrap:nowrap;flex:1;min-width:0;overflow-x:auto;scrollbar-width:none;font-weight:600;font-size:15px}header nav::-webkit-scrollbar{display:none}header nav a{white-space:nowrap}@media (max-width:640px){header nav{flex-basis:100%;gap:18px;font-size:14px}header .wrap{gap:4px 22px}}
 header nav a{color:var(--soft);text-decoration:none;padding:10px 0}
+header nav{order:2}header .bellspot{order:3;color:var(--soft)}@media (max-width:640px){header .bellspot{order:1;margin-left:auto}}
 header nav a[aria-current]{color:#fff;border-bottom:2px solid #FF5A64}
 </style>
 <header>
   <div class="wrap">
     <a class="logo" href="/" aria-label="BGameWorld home"><img src="/icon.webp" alt="" width="128" height="128"><b>BGameWorld</b></a>
+    <span data-bgw-bell class="bellspot"></span>
     <nav aria-label="Site">
       <a href="/#games">Games</a>
       <a href="/play/make/">Make your own</a>

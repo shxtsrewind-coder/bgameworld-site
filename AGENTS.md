@@ -120,6 +120,28 @@ Copy last batch's script for each step, change its dates, ids and word lists, ru
 - Art (`art/jigsaw-*`, `art/slider-*`, `play/*/og.jpg`) is drawn in code, no photos: `make.py` kept outside the repo.
 - The seasonal shop packs (Christmas) stay on sale, lower down `/shop/`; Ocean kids packs and the Pass come first.
 
+## Notification bell (live since 30 Dec 2026)
+
+- **What:** messages from the owner to players. A bell in the top bar of the site's pages shows a red count;
+  a tap opens the inbox (title, text, optional button, date). Nothing pops up. Games (`/play/`) have no bell:
+  the newest unread message shows on the game's finish card instead (`account.js` `msgBlock`), with "N more" linking
+  to `/?bell=1` (opens the inbox).
+- **Where the bell goes:** `<span data-bgw-bell></span>` (homepage `.top-right`, shop header, `/me/`), otherwise
+  `account.js` adds it at the end of `nav[aria-label="Site"]` (guides, tips, question, about, pass...).
+  Not on `/admin/`, `/a/`, `/join/` or `/play/`.
+- **Who gets it:** everyone, guests only, members only, everyone without the Wordezy Ladder Pass
+  (`ladder_has_pass`), or one member. Visitors with no account yet see the everyone/guests messages; what they've
+  read is kept in their browser (`bgw-bell-read`), and no guest account is made just for the bell.
+- **Admin:** `/admin/#messages`: write (title 80, text 400, button text 30, link `/...` or `https://...`), pick who
+  gets it, send now or schedule, how long it stays (default 7 days), preview; the list shows reached (it was in their
+  bell), opened, tapped, and Stop. Suggest at most one offer a week.
+- **Tracking:** buttons that point at bgameworld.com get `utm_source=site&utm_medium=bell&utm_content=bell-<id>`
+  (and `utm_campaign=ladder-pass` for `/pass/`), so Pass sales from the bell show in Ladder Pass as
+  "Notification bell (message N)".
+- **Database (migration `notification_bell`):** `bell_messages`, `bell_reads`; `bell_inbox`, `bell_open`,
+  `bell_click`, `admin_bell_send`, `admin_bell_list`, `admin_bell_stop` (`bell_live_for` is internal).
+- **Next (phase 2):** a bell in each game's own top bar (13 game repos), and replies from players.
+
 ## Wordezy Ladder Pass (live since 25 Dec 2026)
 
 Called "Wordezy Ladder Pass" everywhere customers see it ("the Pass" on short buttons); code and tables say `ladder_pass`.

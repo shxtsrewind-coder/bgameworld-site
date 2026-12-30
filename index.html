@@ -159,7 +159,7 @@ img{max-width:100%;height:auto;display:block}
 .results em{font-style:normal;font-size:12px;color:var(--acc-2)}
 .results .none{padding:12px;color:var(--ink-3);font-size:14px}
 .top-right{display:flex;align-items:center;gap:8px}
-@media (max-width:719px){.brand b{display:none}.lx-top{grid-template-columns:auto auto 1fr;gap:10px}.top-right{display:none}}
+@media (max-width:719px){.brand b{display:none}.lx-top{grid-template-columns:auto auto 1fr auto;gap:10px}}
 
 /* ---------- shell: sidebar + main ---------- */
 .shell{display:grid;grid-template-columns:270px minmax(0,1fr);gap:24px;padding:20px var(--gx) 0;max-width:1520px;margin:0 auto}
@@ -488,7 +488,7 @@ body{background:radial-gradient(1000px 600px at 10% 30%,rgba(168,85,247,.10),tra
     <button class="s-filter" type="button" id="filterBtn" aria-label="Browse by category"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></button>
     <ul class="results" id="searchResults" hidden></ul>
   </div>
-  <div class="top-right"></div>
+  <div class="top-right"><span data-bgw-bell></span></div>
 </header>
 
 <section class="xm-hero" aria-labelledby="xmTitle">

@@ -545,6 +545,21 @@
     "a.promo b{display:block;font:700 16px/1.25 'Zilla Slab',Rockwell,Georgia,serif;color:#1d150c}a.promo small{display:block;font-size:13px;color:#6a5a45}a.promo .arr{margin-left:auto;font-size:20px;color:#17694A}" +
     "a.promo.newg{border-left:5px solid #17694A}";
 
+  // A message from the notification bell, on the finish card (games have no bell of their own).
+  function msgBlock(m, more) {
+    var href = bellLink(m);
+    return "<div class='msg'><span class='bi' aria-hidden='true'>" + BELL_SVG + "</span><div><i>" + (m.personal ? "A message for you" : "Message from BGameWorld") + "</i><b>" + esc(m.title) + "</b>" +
+      (m.body ? "<p>" + esc(m.body) + "</p>" : "") + (href ? "<a class='msgbtn' href='" + esc(href) + "'>" + esc(m.link_label || "Open") + "</a>" : "") +
+      (more > 0 ? "<a class='more' href='" + SITE + "/?bell=1'>" + more + " more message" + (more > 1 ? "s" : "") + " &rarr;</a>" : "") + "</div></div>";
+  }
+  var MSG_CSS = ".msg{display:flex;gap:12px;margin:0 0 12px;padding:12px 14px;border-radius:14px;background:#F4EEFC;border:1.5px solid #DCCBF5;text-align:left;color:#1d1a22}" +
+    ".msg .bi{flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:#7C3AED;color:#fff}.msg .bi svg{width:19px;height:19px}" +
+    ".msg i{display:block;font-style:normal;font-size:12.5px;font-weight:700;color:#7C3AED}.msg b{display:block;font-size:16px;font-weight:800;margin-top:1px}" +
+    ".msg p{margin:2px 0 0;font-size:14px;color:#4a4352;white-space:pre-line}" +
+    ".msg a.msgbtn{display:inline-block;margin-top:8px;padding:7px 15px;border-radius:999px;background:#121212;color:#fff;font-weight:800;font-size:13.5px;text-decoration:none}" +
+    ".msg a.more{display:block;margin-top:6px;font-size:13px;font-weight:700;color:#7C3AED;text-decoration:none}" +
+    "@media (prefers-color-scheme:dark){.msg{background:#241a38;border-color:#3d2d5e;color:#f5f0fc}.msg p{color:#cdc1e2}.msg i,.msg a.more{color:#C4A5FA}.msg a.msgbtn{background:#f5f0fc;color:#121212}}";
+
   var lastFinish = 0;
   var MINUTES = { wordezy: 3, wordsearch: 5, scramble: 3, ladder: 2, warmezy: 4, letterezy: 4, lingoezy: 2, sortezy: 3, linkezy: 2, mergezy: 5, timeguess: 3, jigsaw: 6, slider: 4 };
   var NEXT_CSS =
@@ -627,8 +642,12 @@
     lastFinish = Date.now();
     var guest = !registered();
     Promise.all([status(), boards(), guest ? Promise.resolve(null) : rpc("bgw_daily_email_status"), rpc("bgw_profile"),
-        playerToken().then(function (t) { return t ? rpc("ladder_pass_status", {}, t) : null; }).catch(function () { return null; })]).then(function (res) {
-      var st = res[0], lb = res[1], mail = res[2], prof = res[3], pass = res[4];
+        playerToken().then(function (t) { return t ? rpc("ladder_pass_status", {}, t) : null; }).catch(function () { return null; }),
+        playerToken().then(function (t) { return t ? rpc("bell_inbox", {}, t) : null; }).catch(function () { return null; })]).then(function (res) {
+      var st = res[0], lb = res[1], mail = res[2], prof = res[3], pass = res[4], inbox = res[5];
+      // The newest message they haven't read yet (from the notification bell) goes near the top of the card.
+      var msg = inbox && inbox.items ? inbox.items.filter(function (m) { return !m.read; })[0] : null;
+      var moreMsgs = msg ? inbox.unread - 1 : 0;
       // The Pass ad: for everyone without a pass (left out if the check failed, so buyers are never pestered).
       var isLadder = !!(current && current.art === "ladder");
       var showPass = !!(pass && !pass.has_pass);
@@ -649,6 +668,7 @@
         open(
           "<div class='done'><span class='em' aria-hidden='true'>&#127881;</span><div><h2>Nice one!</h2><p>" +
             (current ? "Today's " + esc(current.name) + " is done." : "Puzzle done.") + " Keep going?</p></div></div>" +
+          (msg ? msgBlock(msg, moreMsgs) : "") +
           (showPass && isLadder ? passPromo("finish-ladder") : "") +
           (next ? "<a class='next' href='" + next.url + "'><img src='" + SITE + "/art/" + next.guide + "-poster.webp' alt=''>" +
             "<span><b>Play " + esc(next.name) + "</b><small>" + (MINUTES[next.art] || 3) + " min" + (inSeven ? " &middot; Daily Challenge" : "") + "</small></span><span class='arr' aria-hidden='true'>&rarr;</span></a>" : "") +
@@ -674,7 +694,12 @@
           (picks.length > 1 ? "<p class='also'>Or try " + picks.slice(1).map(function (g) { return "<a href='" + g.url + "'>" + esc(g.name) + "</a>"; }).join(" or ") + "</p>" : ""),
           { label: "Play next", onClose: function () { if (pitch && pitch.open && !joined) logStep("dismissed", pitch.place); } },
           function (r, dismiss) {
-            r.querySelector(".card").insertAdjacentHTML("afterbegin", "<style>" + NEXT_CSS + PROMO_CSS + PASS_CSS + TOP_CSS + "</style>");
+            r.querySelector(".card").insertAdjacentHTML("afterbegin", "<style>" + NEXT_CSS + PROMO_CSS + PASS_CSS + TOP_CSS + MSG_CSS + "</style>");
+            if (msg) {
+              rpc("bell_open", { p_ids: [msg.id] });
+              var mg = r.querySelector("a.msgbtn");
+              if (mg) mg.onclick = function () { var t = token(); if (t) authFetch("/rest/v1/rpc/bell_click", "POST", { p_id: msg.id }, t, true); };
+            }
             var jb = r.querySelector("[data-join]");
             if (jb && pitch) {
               logStep("asked", pitch.place);
@@ -977,6 +1002,159 @@
   })();
 
   // ---------- for pages ----------
+  // ---------- notification bell: messages from BGameWorld to guests and members (bell_inbox) ----------
+  // A bell in the page's top bar with a red count; a tap opens the inbox. Never a pop-up. Pages place it with
+  // <span data-bgw-bell></span>, or it goes at the end of nav[aria-label="Site"]. Game pages show a new message on the
+  // finish card instead (playNext). Messages are written on /admin/#messages. Visitors without an account see the
+  // everyone/guests messages, with what they've read kept in this browser.
+  var bell = { items: [], unread: 0, spots: [], panel: null, loaded: null };
+  var BELL_SVG = "<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'>" +
+    "<path d='M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9'/><path d='M10.3 21a1.94 1.94 0 0 0 3.4 0'/></svg>";
+  function bellLocal() { try { return JSON.parse(store("bgw-bell-read") || "[]") || []; } catch (e) { return []; } }
+  function bellLoad() {
+    if (bell.loaded) return bell.loaded;
+    var s = session();
+    var ask = token() || (s && s.refresh_token) ? playerToken().then(function (t) { return t ? rpc("bell_inbox", {}, t) : null; })
+      : authFetch("/rest/v1/rpc/bell_inbox", "POST", {}, null).then(function (r) { return r.ok ? r.j : null; });
+    bell.loaded = ask.then(function (r) {
+      if (!r) return null;
+      bell.anon = !token();
+      bell.items = r.items || [];
+      var local = bellLocal();
+      bell.unread = bell.anon ? bell.items.filter(function (m) { return local.indexOf(m.id) < 0; }).length : (r.unread || 0);
+      bellPaint();
+      return r;
+    }).catch(function () { return null; });
+    return bell.loaded;
+  }
+  function bellLink(m) {
+    if (!m.link_url) return "";
+    try {
+      var u = new URL(m.link_url, ON_SITE ? location.origin : SITE);
+      if (/(^|\.)bgameworld\.com$/.test(u.hostname) || u.origin === location.origin) {
+        if (!u.searchParams.has("utm_source")) { u.searchParams.set("utm_source", "site"); u.searchParams.set("utm_medium", "bell"); }
+        if (!u.searchParams.has("utm_content")) u.searchParams.set("utm_content", "bell-" + m.id);
+        if (/^\/pass\//.test(u.pathname) && !u.searchParams.has("utm_campaign")) u.searchParams.set("utm_campaign", "ladder-pass");
+      }
+      return u.toString();
+    } catch (e) { return ""; }
+  }
+  function bellAgo(t) {
+    var s = (Date.now() - new Date(t)) / 1000;
+    if (s < 3600) return s < 120 ? "Just now" : Math.round(s / 60) + " min ago";
+    if (s < 86400) return Math.round(s / 3600) + " h ago";
+    if (s < 7 * 86400) return Math.round(s / 86400) + (s < 2 * 86400 ? " day ago" : " days ago");
+    return new Date(t).toLocaleDateString([], { month: "short", day: "numeric" });
+  }
+  var BELL_CSS = ":host{display:inline-flex;align-items:center;vertical-align:middle}" +
+    "button.b{position:relative;display:grid;place-items:center;width:40px;height:40px;margin:-6px 0;padding:0;border:0;border-radius:12px;background:transparent;color:inherit;cursor:pointer}" +
+    "button.b:hover{background:rgba(128,128,128,.16)}button.b:focus-visible{outline:3px solid #A855F7;outline-offset:2px}" +
+    "button.b svg{width:24px;height:24px}" +
+    ".n{position:absolute;top:3px;right:1px;box-sizing:border-box;min-width:17px;height:17px;padding:0 4px;border-radius:999px;background:#E5484D;color:#fff;font:800 10.5px/17px system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;text-align:center;box-shadow:0 0 0 2px var(--bgw-bell-ring,#fff)}" +
+    "@media (prefers-reduced-motion:no-preference){.n.pop{animation:p .5s ease-out}@keyframes p{0%{transform:scale(.4)}60%{transform:scale(1.15)}}}";
+  function bellPaint() {
+    bell.spots.forEach(function (sp) {
+      var b = sp.root.querySelector("button.b"), n = sp.root.querySelector(".n");
+      b.setAttribute("aria-label", bell.unread ? "Messages, " + bell.unread + " new" : "Messages");
+      b.setAttribute("aria-expanded", String(!!bell.panel));
+      if (bell.unread) {
+        if (!n) { b.insertAdjacentHTML("beforeend", "<span class='n pop' aria-hidden='true'></span>"); n = sp.root.querySelector(".n"); }
+        n.textContent = bell.unread > 9 ? "9+" : String(bell.unread);
+      } else if (n) n.remove();
+    });
+  }
+  function bellMount(spot) {
+    var root = spot.attachShadow ? spot.attachShadow({ mode: "open" }) : spot;
+    root.innerHTML = "<style>" + BELL_CSS + "</style><button type='button' class='b' aria-haspopup='dialog' aria-expanded='false' aria-label='Messages'>" + BELL_SVG + "</button>";
+    var sp = { el: spot, root: root };
+    root.querySelector("button.b").onclick = function (e) { e.stopPropagation(); if (bell.panel) bellClose(); else bellOpen(spot); };
+    bell.spots.push(sp);
+  }
+  var PANEL_CSS = ":host{all:initial}" +
+    ".pn{position:fixed;z-index:950;width:min(380px,calc(100vw - 16px));max-height:min(72vh,560px);display:flex;flex-direction:column;border-radius:16px;background:#fff;color:#1d1a22;" +
+    "box-shadow:0 22px 60px -14px rgba(0,0,0,.55),0 0 0 1px rgba(0,0,0,.08);font:15px/1.45 'Libre Franklin',system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;overflow:hidden;animation:in .18s ease-out}" +
+    "@keyframes in{from{transform:translateY(-6px);opacity:0}}@media (prefers-reduced-motion:reduce){.pn{animation:none}}" +
+    ".hd{display:flex;align-items:center;justify-content:space-between;padding:14px 10px 10px 18px;border-bottom:1px solid #eee8f3}" +
+    ".hd b{font:700 19px/1.1 'Zilla Slab',Rockwell,Georgia,serif}" +
+    ".pn:focus{outline:none}.x{width:40px;height:40px;border:0;border-radius:50%;background:transparent;font-size:24px;line-height:1;color:#5b5363;cursor:pointer}.x:hover{background:#f3eef8}" +
+    ".x:focus-visible,a.go:focus-visible{outline:3px solid #A855F7;outline-offset:2px}" +
+    "ul{list-style:none;margin:0;padding:6px 0;overflow-y:auto}" +
+    "li{position:relative;padding:12px 18px 14px 34px}li+li{border-top:1px solid #f1ecf5}" +
+    "li.new::before{content:'';position:absolute;left:15px;top:19px;width:9px;height:9px;border-radius:50%;background:#A855F7}" +
+    "li b{display:block;font-weight:800;font-size:15.5px}li p{margin:3px 0 0;color:#4a4352;white-space:pre-line}" +
+    "li small{display:block;margin-top:6px;font-size:12.5px;color:#8a8292}li .you{color:#7C3AED;font-weight:700}" +
+    "a.go{display:inline-block;margin-top:9px;padding:8px 16px;border-radius:999px;background:#121212;color:#fff;font-weight:800;font-size:14px;text-decoration:none}a.go:hover{background:#333}" +
+    ".em{margin:0;padding:22px 18px 24px;color:#5b5363}.em b{display:block;color:#1d1a22;margin-bottom:4px}" +
+    ".ft{margin:0;padding:10px 18px 14px;border-top:1px solid #eee8f3;font-size:13.5px;color:#5b5363}.ft a{color:#7C3AED;font-weight:700}";
+  function bellOpen(anchor) {
+    bellClose();
+    var host = document.createElement("div");
+    host.setAttribute("data-bgw", "bell-panel");
+    var root = host.attachShadow ? host.attachShadow({ mode: "open" }) : host;
+    var items = bell.items, local = bellLocal();
+    var isNew = function (m) { return bell.anon ? local.indexOf(m.id) < 0 : !m.read; };
+    root.innerHTML = "<style>" + PANEL_CSS + "</style><div class='pn' role='dialog' aria-label='Messages from BGameWorld'>" +
+      "<div class='hd'><b>Messages</b><button type='button' class='x' aria-label='Close'>&times;</button></div>" +
+      (items.length ? "<ul>" + items.map(function (m) {
+        var href = bellLink(m);
+        return "<li class='" + (isNew(m) ? "new" : "") + "'><b>" + esc(m.title) + "</b>" + (m.body ? "<p>" + esc(m.body) + "</p>" : "") +
+          (href ? "<a class='go' data-id='" + m.id + "' href='" + esc(href) + "'>" + esc(m.link_label || "Open") + "</a>" : "") +
+          "<small>" + (m.personal ? "<span class='you'>Just for you</span> &middot; " : "") + esc(bellAgo(m.at)) + "</small></li>";
+      }).join("") + "</ul>"
+        : "<p class='em'><b>No messages right now</b>News about new games and offers from BGameWorld will show up here.</p>") +
+      (registered() ? "" : "<p class='ft'>Messages for guests stay on this device. <a href='" + esc(joinUrl()) + "'>Join free</a> to get them everywhere.</p>") +
+      "</div>";
+    document.body.appendChild(host);
+    var pn = root.querySelector(".pn");
+    // Under the bell, kept on screen
+    var r = anchor ? anchor.getBoundingClientRect() : { bottom: 12, right: innerWidth - 8 };
+    var w = pn.offsetWidth, left = Math.min(Math.max(8, r.right - w), innerWidth - w - 8);
+    pn.style.top = Math.max(8, Math.round(r.bottom + 8)) + "px";
+    pn.style.left = Math.round(left) + "px";
+    bell.panel = host;
+    root.querySelector(".x").onclick = bellClose;
+    root.querySelectorAll("a.go").forEach(function (a) {
+      a.onclick = function () {
+        var id = +a.getAttribute("data-id"), t = token();
+        if (t) authFetch("/rest/v1/rpc/bell_click", "POST", { p_id: id }, t, true);
+      };
+    });
+    pn.setAttribute("tabindex", "-1"); pn.focus({ preventScroll: true });
+    // read now
+    if (items.length) {
+      var ids = items.map(function (m) { return m.id; });
+      store("bgw-bell-read", JSON.stringify(ids.concat(local.filter(function (i) { return ids.indexOf(i) < 0; })).slice(0, 60)));
+      if (!bell.anon) rpc("bell_open", { p_ids: null });
+      items.forEach(function (m) { m.read = true; });
+    }
+    bell.unread = 0;
+    bellPaint();
+  }
+  function bellClose() {
+    if (!bell.panel) return;
+    bell.panel.remove(); bell.panel = null; bellPaint();
+  }
+  document.addEventListener("click", function (e) {
+    if (bell.panel && !bell.panel.contains(e.target) && !bell.spots.some(function (s) { return s.el.contains(e.target); })) bellClose();
+  });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && bell.panel) bellClose(); });
+  addEventListener("resize", function () { if (bell.panel) bellClose(); });
+  (function bellStart() {
+    if (/^\/(admin|a|join|play)\//.test(location.pathname) || !/(^|\.)bgameworld\.com$|^127\.0\.0\.1$|^localhost$/.test(location.hostname)) return;
+    if (current) return; // a game: its finish card shows new messages
+    var spots = [].slice.call(document.querySelectorAll("[data-bgw-bell]"));
+    if (!spots.length) {
+      var nav = document.querySelector('nav[aria-label="Site"]');
+      if (!nav) return;
+      var sp = document.createElement("span");
+      sp.setAttribute("data-bgw-bell", "");
+      nav.appendChild(sp);
+      spots = [sp];
+    }
+    spots.forEach(bellMount);
+    bellLoad().then(function () { if (/[?&]bell=1\b/.test(location.search)) bellOpen(spots[0]); });
+  })();
+
   window.bgwAccount = {
     join: mountJoin, member: registered, status: status, rpc: rpc, logStep: logStep, games: GAMES,
     // For pages that need the player even on a first visit (the Ladder Pass page): makes a guest if needed.
