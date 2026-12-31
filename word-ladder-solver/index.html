@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Word Ladder Solver: find the shortest ladder between two words | BGameWorld</title>
+<meta name="description" content="Free word ladder solver. Type two words with the same number of letters and get the shortest ladder between them, one letter at a time, using everyday words. 3 to 6 letters.">
+<link rel="canonical" href="https://bgameworld.com/word-ladder-solver/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="BGameWorld">
+<meta property="og:title" content="Word Ladder Solver: the shortest ladder between any two words">
+<meta property="og:description" content="Type two words, get the shortest ladder between them, one letter at a time. Free, 3 to 6 letters.">
+<meta property="og:url" content="https://bgameworld.com/word-ladder-solver/">
+<meta property="og:image" content="https://bgameworld.com/word-ladder-solver/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.ico">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preload" href="/fonts/zilla-slab-700.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/libre-franklin.woff2" as="font" type="font/woff2" crossorigin>
+<meta name="theme-color" content="#FFFFFF">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3551074498139485" crossorigin="anonymous"></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebApplication", "name": "Word Ladder Solver", "url": "https://bgameworld.com/word-ladder-solver/", "applicationCategory": "GameApplication", "operatingSystem": "Any", "isAccessibleForFree": true, "description": "Find the shortest word ladder between two words of 3 to 6 letters, one letter at a time.", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "publisher": {"@type": "Organization", "name": "BGameWorld", "url": "https://bgameworld.com/"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Is the word ladder solver free?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. It's free, there's nothing to sign up for, and it works on phones as well as computers."}}, {"@type": "Question", "name": "Why can't it find a ladder between my two words?", "acceptedAnswer": {"@type": "Answer", "text": "Some words have no neighbours at all: no real word is one letter away from them, so a ladder can't start or finish there. Other pairs sit in separate parts of the word web. It happens more with longer words: only about a quarter of six-letter words can be reached from the rest."}}, {"@type": "Question", "name": "Which words does it use?", "acceptedAnswer": {"@type": "Answer", "text": "You can start or finish on any of 576 three-letter, 1,755 four-letter, 2,825 five-letter and 3,813 six-letter words. The steps in between come from a shorter list of everyday words, so a ladder doesn't rely on a word most people have never seen. Rude words and names are left out."}}, {"@type": "Question", "name": "Does it count plurals and past tenses?", "acceptedAnswer": {"@type": "Answer", "text": "Yes, when they're everyday words: BEARS and STARED are both in. That's also why many five- and six-letter ladders run through plurals and -ED words."}}, {"@type": "Question", "name": "Who invented word ladders?", "acceptedAnswer": {"@type": "Answer", "text": "Lewis Carroll, the author of Alice's Adventures in Wonderland, published them as Doublets in 1879. His own example turned HEAD into TAIL in five moves: HEAD, HEAL, TEAL, TELL, TALL, TAIL. That's one of the shortest ladders the solver finds too."}}, {"@type": "Question", "name": "Can I play word ladders here?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Wordezy Ladder on BGameWorld has a free daily word ladder, plus extra ladders at three levels."}}]}]}</script>
+<style>
+@font-face{font-family:"Zilla Slab";font-style:normal;font-weight:700;font-display:swap;src:url(/fonts/zilla-slab-700.woff2) format("woff2")}
+@font-face{font-family:"Libre Franklin";font-style:normal;font-weight:100 900;font-display:swap;src:url(/fonts/libre-franklin.woff2) format("woff2")}
+:root{--ink:#121212;--ink-2:#4A4A4A;--ink-3:#6B6B6B;--paper:#FFFFFF;--paper-2:#F4F4F1;--rule:#DCDCD7;--focus:#2860D8;
+  --slab:"Zilla Slab",Rockwell,"Roboto Slab",Georgia,serif;--sans:"Libre Franklin","Franklin Gothic Medium","Helvetica Neue",Arial,sans-serif}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 17px/1.65 var(--sans);-webkit-font-smoothing:antialiased}
+::selection{background:#F5C54A;color:var(--ink)}
+:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+main{max-width:760px;margin:0 auto;padding:28px 20px 72px}
+.top{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px 16px;margin-bottom:36px;padding-bottom:16px;border-bottom:1px solid var(--rule)}
+.top img{width:120px;height:auto;display:block}
+.top nav{display:flex;flex-wrap:wrap;gap:4px 18px}
+.top nav a{color:var(--ink);font-size:15px;font-weight:600;text-decoration:none}
+.top nav a:hover,.top nav a[aria-current]{text-decoration:underline;text-underline-offset:4px}
+.crumb{font-size:14px;color:var(--ink-3);margin:0 0 10px}
+.crumb a{color:var(--ink-3)}
+h1{font:700 clamp(38px,8.5vw,58px)/1.02 var(--slab);letter-spacing:-.02em;margin:0 0 14px}
+.lede{font-size:19px;line-height:1.55;color:var(--ink-2);margin:0 0 24px}
+.rule{border:0;border-top:3px solid var(--ink);margin:0 0 8px}
+h2{font:700 25px/1.2 var(--slab);color:var(--ink);margin:40px 0 12px}
+h3{font:700 19px/1.25 var(--slab);margin:0 0 4px}
+p,li,dd{color:var(--ink-2)}
+p{margin:0 0 14px}
+ul,ol{margin:0 0 14px;padding-left:22px}
+li{margin-bottom:8px}
+strong{color:var(--ink);font-weight:600}
+a{color:var(--ink);text-underline-offset:3px}
+.hero{display:grid;grid-template-columns:auto 1fr;gap:20px;align-items:center;margin:0 0 22px}
+.tile{display:grid;place-items:center;width:112px;height:112px;border-radius:16px;background:var(--tile)}
+.tile svg{width:64px;height:64px}
+.tile text{dominant-baseline:auto}
+.meta{font-size:14px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3);margin:0 0 6px}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 22px;border-radius:999px;background:var(--ink);color:#fff;font:600 16px/1 var(--sans);text-decoration:none}
+.btn:hover{background:#333}
+.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--ink)}
+.btn.ghost:hover{background:var(--paper-2)}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin:4px 0 6px}
+dl.rules{margin:0}
+dl.rules div{padding:14px 0;border-top:1px solid var(--rule)}
+dl.rules div:last-child{border-bottom:1px solid var(--rule)}
+dt{font-weight:700;color:var(--ink);margin:0 0 2px}
+dd{margin:0}
+.faq h3{margin-top:18px}
+.box{border:1px solid var(--rule);border-radius:12px;padding:18px 20px;background:var(--paper-2);margin:0 0 14px}
+.box p:last-child{margin-bottom:0}
+.grid{list-style:none;padding:0;margin:14px 0 0;display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}
+.grid li{margin:0}
+.grid a{display:flex;gap:14px;align-items:center;padding:12px;border:1px solid var(--rule);border-radius:14px;text-decoration:none;color:var(--ink);height:100%;transition:border-color .2s,transform .2s}
+.grid a:hover{border-color:var(--ink);transform:translateY(-2px)}
+.grid .tile{width:56px;height:56px;border-radius:10px;flex:none}
+.grid .tile svg{width:34px;height:34px}
+.grid b{display:block;font:700 18px/1.2 var(--slab)}
+.grid small{display:block;font-size:14px;color:var(--ink-3);line-height:1.35}
+footer{border-top:1px solid var(--rule);margin-top:56px;padding-top:20px;color:var(--ink-3);font-size:15px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 20px}
+footer nav{display:flex;flex-wrap:wrap;gap:4px 16px}
+footer a{color:var(--ink-3)}
+@media (max-width:520px){.hero{grid-template-columns:1fr}.tile{width:88px;height:88px}.tile svg{width:52px;height:52px}}
+@media (prefers-reduced-motion:reduce){.grid a{transition:none}.grid a:hover{transform:none}}
+</style>
+<style>
+.article p, .article li { line-height: 1.65; }
+.article ul { padding-left: 1.2em; }
+.article li { margin: .35em 0; }
+.read { color: #5a5a5a; font-size: 14px; }
+.tips { list-style: none; padding: 0; display: grid; gap: 14px; }
+.tips a { display: block; padding: 16px 18px; border: 1px solid #e2e2e2; border-radius: 12px; text-decoration: none; color: inherit; background: #fff; }
+.tips a:hover { border-color: #121212; }
+.tips b { display: block; font-size: 18px; margin-bottom: 4px; }
+.tips small { color: #5a5a5a; font-size: 15px; line-height: 1.5; }
+table{width:100%;border-collapse:collapse;margin:0 0 18px;font-size:16px}th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--rule);vertical-align:top}th{color:var(--ink);font-weight:700}td{color:var(--ink-2)}
+</style>
+<style>
+.solver{border:1.5px solid var(--ink);border-radius:16px;padding:20px;background:var(--paper-2);margin:6px 0 10px}
+.pair{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:end}
+.pair label{display:block;font-size:14px;font-weight:700;color:var(--ink);margin-bottom:6px}
+.pair input{width:100%;height:58px;padding:0 14px;border:1.5px solid var(--ink);border-radius:12px;background:#fff;color:var(--ink);font:700 26px/1 var(--slab);letter-spacing:.12em;text-transform:uppercase}
+.pair input::placeholder{color:#B5B5AE}
+.swap{width:48px;height:58px;border:1.5px solid var(--rule);border-radius:12px;background:#fff;font-size:22px;cursor:pointer;color:var(--ink)}
+.swap:hover{border-color:var(--ink)}
+.go{margin-top:14px;width:100%;justify-content:center;min-height:52px;font-size:17px;border:0;cursor:pointer}
+.try{font-size:15px;margin:12px 0 0;color:var(--ink-3)}
+.try button,.mini{border:1px solid var(--rule);background:#fff;border-radius:999px;padding:5px 12px;margin:3px 2px;font:600 14px var(--sans);color:var(--ink);cursor:pointer}
+.try button:hover,.mini:hover{border-color:var(--ink)}
+.out{margin:16px 0 0}
+.out:empty{display:none}
+.out.bad{border-left:4px solid #E0A82E;padding:6px 0 6px 14px;color:var(--ink-2)}
+.res{font-size:17px;margin:0 0 10px;color:var(--ink-2)}
+.res b{color:var(--ink);font:700 22px/1.2 var(--slab)}
+.note{font-size:15px}
+.ladder{list-style:none;padding:0;margin:0 0 6px;display:grid;gap:6px}
+.ladder li{display:flex;align-items:center;gap:12px;margin:0}
+.ladder .n{width:44px;flex:none;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--ink-3);text-align:right}
+.ladder .w{display:flex;gap:4px}
+.ladder .t{display:grid;place-items:center;width:38px;height:42px;border-radius:8px;border:1.5px solid var(--ink);background:#fff;font:700 21px/1 var(--slab);text-transform:uppercase}
+.ladder .t.ch{background:#F5C54A}
+.ladder li:first-child .t,.ladder li:last-child .t{background:var(--ink);color:#fff}
+.ladder li:last-child .t.ch{background:var(--ink)}
+.ladder .rare .t{border-style:dashed}
+.ladder .tag{font-size:12px;color:var(--ink-3)}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 0}
+.acts .btn{cursor:pointer}
+button.btn{border:0}
+button.btn.ghost{border:1.5px solid var(--ink)}
+td.lad{font:600 14px/1.5 var(--sans);letter-spacing:.03em;color:var(--ink-2)}
+@media (max-width:520px){.pair{grid-template-columns:1fr auto 1fr;gap:6px}.pair input{font-size:21px;letter-spacing:.06em;padding:0 8px;height:54px}.swap{width:40px;height:54px}
+  .ladder .t{width:32px;height:38px;font-size:18px}.ladder .n{width:36px}.solver{padding:14px}
+  table.ex td:nth-child(3),table.ex th:nth-child(3){display:none}}
+</style>
+<script src="/visit.js" defer></script>
+</head>
+<body>
+<main>
+  <div class="top">
+    <a href="/" aria-label="BGameWorld home"><img src="/logo.webp" alt="BGameWorld" width="602" height="348"></a>
+    <nav aria-label="Site"><a href="/">Games</a><a href="/games/">Guides</a><a href="/tips/">Tips</a><a href="/about/">About</a><a href="/contact/">Contact</a></nav>
+  </div>
+  <p class="crumb"><a href="/">BGameWorld</a> / Word ladder solver</p>
+  <h1>Word Ladder Solver</h1>
+  <p class="lede">Type two words with the same number of letters. The solver finds the shortest ladder between them: change one letter at a time, and every step has to be a real word.</p>
+
+  <form class="solver" id="solver" autocomplete="off">
+    <div class="pair">
+      <div><label for="from">From</label><input id="from" name="from" maxlength="6" placeholder="cold" spellcheck="false" autocapitalize="characters" enterkeyhint="next"></div>
+      <button type="button" class="swap" id="swap" aria-label="Swap the two words">&#8644;</button>
+      <div><label for="to">To</label><input id="to" name="to" maxlength="6" placeholder="warm" spellcheck="false" autocapitalize="characters" enterkeyhint="go"></div>
+    </div>
+    <button type="submit" class="btn go">Find the shortest ladder</button>
+    <p class="try">Try: <button type="button" data-pair="cat dog">CAT &rarr; DOG</button><button type="button" data-pair="cold warm">COLD &rarr; WARM</button><button type="button" data-pair="head tail">HEAD &rarr; TAIL</button><button type="button" data-pair="black white">BLACK &rarr; WHITE</button><button type="button" data-pair="winter summer">WINTER &rarr; SUMMER</button></p>
+    <div class="out" id="out" aria-live="polite"></div>
+  </form>
+
+  <hr class="rule">
+  <div class="article">
+<h2>How the word ladder solver works</h2>
+<p>A word ladder joins two words by changing one letter at a time, and every step on the way must be a real word. COLD becomes WARM like this: COLD, CORD, WORD, WARD, WARM. That's four moves.</p>
+<p>The solver tries every possible first step, then every second step, and so on, one move further each time. So the first ladder it reaches is always one of the shortest. When several ladders share that length, it tells you how many there are and lets you flick through them.</p>
+<p>You can start or finish on any of 576 three-letter, 1,755 four-letter, 2,825 five-letter and 3,813 six-letter words. The steps in between come from a shorter list of everyday words (360, 1,095, 927 and 609), like the list our game <a href="/play/wordezy-ladder/">Wordezy Ladder</a> uses for its par. That way a ladder never depends on a word most people have never heard of. If two words can only be joined through rarer words, the solver says so and marks them with a dashed outline.</p>
+
+<h2>Popular word ladders</h2>
+<p>Tap Show to see any of these in the solver, with the other shortest routes.</p>
+<table class="ex"><thead><tr><th>Ladder</th><th>Moves</th><th>Shortest route</th><th></th></tr></thead><tbody><tr><td><b>CAT &rarr; DOG</b></td><td>4</td><td class="lad">CAT HAT HOT DOT DOG</td><td><button type="button" class="mini" data-pair="cat dog" aria-label="Show CAT to DOG in the solver">Show</button></td></tr><tr><td><b>WET &rarr; DRY</b></td><td>5</td><td class="lad">WET BET BAT BAY DAY DRY</td><td><button type="button" class="mini" data-pair="wet dry" aria-label="Show WET to DRY in the solver">Show</button></td></tr><tr><td><b>ONE &rarr; TWO</b></td><td>8</td><td class="lad">ONE OWE AWE AYE DYE DOE TOE TOO TWO</td><td><button type="button" class="mini" data-pair="one two" aria-label="Show ONE to TWO in the solver">Show</button></td></tr><tr><td><b>COLD &rarr; WARM</b></td><td>4</td><td class="lad">COLD CORD WORD WARD WARM</td><td><button type="button" class="mini" data-pair="cold warm" aria-label="Show COLD to WARM in the solver">Show</button></td></tr><tr><td><b>HEAD &rarr; TAIL</b></td><td>5</td><td class="lad">HEAD HEAL TEAL TELL TALL TAIL</td><td><button type="button" class="mini" data-pair="head tail" aria-label="Show HEAD to TAIL in the solver">Show</button></td></tr><tr><td><b>LOVE &rarr; HATE</b></td><td>4</td><td class="lad">LOVE COVE CAVE HAVE HATE</td><td><button type="button" class="mini" data-pair="love hate" aria-label="Show LOVE to HATE in the solver">Show</button></td></tr><tr><td><b>LEAD &rarr; GOLD</b></td><td>4</td><td class="lad">LEAD HEAD HELD HOLD GOLD</td><td><button type="button" class="mini" data-pair="lead gold" aria-label="Show LEAD to GOLD in the solver">Show</button></td></tr><tr><td><b>DUSK &rarr; DAWN</b></td><td>5</td><td class="lad">DUSK DISK DIRK DARK DARN DAWN</td><td><button type="button" class="mini" data-pair="dusk dawn" aria-label="Show DUSK to DAWN in the solver">Show</button></td></tr><tr><td><b>FOUR &rarr; FIVE</b></td><td>7</td><td class="lad">FOUR FOUL FOOL FOOD FOND FIND FINE FIVE</td><td><button type="button" class="mini" data-pair="four five" aria-label="Show FOUR to FIVE in the solver">Show</button></td></tr><tr><td><b>POOR &rarr; RICH</b></td><td>8</td><td class="lad">POOR POOL POLL ROLL ROLE RODE RIDE RICE RICH</td><td><button type="button" class="mini" data-pair="poor rich" aria-label="Show POOR to RICH in the solver">Show</button></td></tr><tr><td><b>BLACK &rarr; WHITE</b></td><td>8</td><td class="lad">BLACK SLACK SLICK SLICE SPICE SPINE SHINE WHINE WHITE</td><td><button type="button" class="mini" data-pair="black white" aria-label="Show BLACK to WHITE in the solver">Show</button></td></tr><tr><td><b>SLEEP &rarr; DREAM</b></td><td>10</td><td class="lad">SLEEP SHEEP SHEER CHEER CHEEK CREEK CREED BREED BREAD DREAD DREAM</td><td><button type="button" class="mini" data-pair="sleep dream" aria-label="Show SLEEP to DREAM in the solver">Show</button></td></tr><tr><td><b>WHEAT &rarr; BREAD</b></td><td>21</td><td class="lad">WHEAT CHEAT CHEST CREST CRUST CRUSH CRASH CLASH FLASH FLASK FLANK BLANK BLINK CLINK CLICK CHICK CHECK CHEEK CREEK CREED BREED BREAD</td><td><button type="button" class="mini" data-pair="wheat bread" aria-label="Show WHEAT to BREAD in the solver">Show</button></td></tr><tr><td><b>STONE &rarr; WATER</b></td><td>16</td><td class="lad">STONE STOLE STALE STATE STATS SEATS BEATS BOATS COATS COSTS POSTS POSES LOSES LOSER LASER LATER WATER</td><td><button type="button" class="mini" data-pair="stone water" aria-label="Show STONE to WATER in the solver">Show</button></td></tr><tr><td><b>WINTER &rarr; SUMMER</b></td><td>20</td><td class="lad">WINTER WINGER RINGER RANGER MANGER MANNER BANNER BANNED BANGED BARGED BARRED BARREN WARREN WARDEN HARDEN HARDER HARPER HAMPER HAMMER HUMMER SUMMER</td><td><button type="button" class="mini" data-pair="winter summer" aria-label="Show WINTER to SUMMER in the solver">Show</button></td></tr></tbody></table>
+
+<h2>What we found in the word web</h2>
+<p>Picture every word as a stop on a map, with a line to each word one letter away. A ladder is a route across that map. Measuring it explains why some ladders are easy and others impossible.</p>
+<ul>
+<li><strong>Short words are the best connected.</strong> SAY, BAY and PET are each one letter away from 19 other everyday words. Among four-letter words, CARE leads with 19, then CAME with 17.</li>
+<li><strong>Longer words get lonely.</strong> The busiest five-letter words, SHARE, BEARS and STARE, have only 11 neighbours each. About 4 in 10 six-letter words have none at all.</li>
+<li><strong>So longer ladders often can't be done.</strong> From the main web you can reach 98% of three-letter words, 92% of four-letter words, 63% of five-letter words, but only 24% of six-letter words.</li>
+<li><strong>The longest climbs.</strong> Using everyday words, the hardest pairs we found need 12 moves for three letters (EGG to FLU), 16 for four (ODDS to KNEE), 33 for five (TRIBE to BOOST) and 42 for six (PHASES to SIMMER).</li>
+</ul>
+<p>For more on the four-letter web, see <a href="/tips/we-mapped-every-four-letter-word-ladder/">We mapped every four-letter word ladder</a>.</p>
+
+<h2>Tips for solving word ladders yourself</h2>
+<ul>
+<li><strong>Look at the target first.</strong> Spot the letters you already share and keep them for as long as you can.</li>
+<li><strong>Change the vowel early.</strong> Swapping A, E, I, O or U opens up far more words than changing a consonant.</li>
+<li><strong>Use busy words as stepping stones.</strong> Words like CARE, LINE and SHARE have lots of neighbours, so they're good places to turn.</li>
+<li><strong>Work backwards when you're stuck.</strong> The last few steps into the target are often easier to see from the end.</li>
+</ul>
+<p>More in <a href="/tips/word-ladder-puzzles-history-and-strategy/">Word ladders: where they came from and how to solve them</a>.</p>
+
+<div class="box"><p><strong>Try one without the solver.</strong> <a href="/play/wordezy-ladder/?ref=solver-box">Wordezy Ladder</a> has a free word ladder every day: get from the first word to the last in as few moves as you can.</p>
+<div class="actions"><a class="btn" href="/play/wordezy-ladder/?ref=solver-box">Play today&rsquo;s Word Ladder</a><a class="btn ghost" href="/games/wordezy-ladder/">How to play</a></div></div>
+
+<section class="faq" aria-labelledby="faqTitle">
+<h2 id="faqTitle">Questions</h2>
+<h3>Is the word ladder solver free?</h3><p>Yes. It&#x27;s free, there&#x27;s nothing to sign up for, and it works on phones as well as computers.</p><h3>Why can&#x27;t it find a ladder between my two words?</h3><p>Some words have no neighbours at all: no real word is one letter away from them, so a ladder can&#x27;t start or finish there. Other pairs sit in separate parts of the word web. It happens more with longer words: only about a quarter of six-letter words can be reached from the rest.</p><h3>Which words does it use?</h3><p>You can start or finish on any of 576 three-letter, 1,755 four-letter, 2,825 five-letter and 3,813 six-letter words. The steps in between come from a shorter list of everyday words, so a ladder doesn&#x27;t rely on a word most people have never seen. Rude words and names are left out.</p><h3>Does it count plurals and past tenses?</h3><p>Yes, when they&#x27;re everyday words: BEARS and STARED are both in. That&#x27;s also why many five- and six-letter ladders run through plurals and -ED words.</p><h3>Who invented word ladders?</h3><p>Lewis Carroll, the author of Alice&#x27;s Adventures in Wonderland, published them as Doublets in 1879. His own example turned HEAD into TAIL in five moves: HEAD, HEAL, TEAL, TELL, TALL, TAIL. That's one of the shortest ladders the solver finds too.</p><h3>Can I play word ladders here?</h3><p>Yes. Wordezy Ladder on BGameWorld has a free daily word ladder, plus extra ladders at three levels.</p>
+</section>
+  </div>
+
+  <h2>More from BGameWorld</h2>
+  <ul class="tips">
+    <li><a href="/play/wordezy-ladder/"><b>Wordezy Ladder: a free daily word ladder</b><small>Get from one word to another, one letter at a time.</small></a></li>
+    <li><a href="/tips/word-ladder-puzzles-history-and-strategy/"><b>Word ladders: where they came from and how to solve them</b></a></li>
+    <li><a href="/tips/we-mapped-every-four-letter-word-ladder/"><b>We mapped every four-letter word ladder: the hubs, the dead ends and the longest climb</b></a></li>
+  </ul>
+
+  <footer>
+    <span>&copy; 2026 BGameWorld</span>
+    <nav aria-label="Footer"><a href="/games/">Game guides</a><a href="/tips/">Puzzle tips</a><a href="/word-ladder-solver/">Word ladder solver</a><a href="/about/">About</a><a href="/contact/">Contact</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a></nav>
+  </footer>
+</main>
+<script src="/word-ladder-solver/solver.js" defer></script>
+</body>
+</html>

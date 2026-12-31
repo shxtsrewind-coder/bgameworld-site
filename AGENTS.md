@@ -142,6 +142,21 @@ Copy last batch's script for each step, change its dates, ids and word lists, ru
   `bell_click`, `admin_bell_send`, `admin_bell_list`, `admin_bell_stop` (`bell_live_for` is internal).
 - **Next (phase 2):** a bell in each game's own top bar (13 game repos), and replies from players.
 
+## Word Ladder Solver (live since 31 Dec 2026, a trial for Google search)
+
+- **What:** `/word-ladder-solver/`: type two words of 3 to 6 letters, get the shortest ladder, how many shortest ladders
+  there are ("Show another"), copy, and a shareable `?from=&to=` address. Below it: popular ladders, how it works, what
+  the word web looks like, tips, FAQ. AdSense Auto ads in the head like the tips pages.
+- **Why:** a first test of pages that answer searches people make ("word ladder solver"); Pinterest brings almost all
+  visitors and Google almost none. Judge it in Search Console after about 8 weeks before making more tools.
+- **Words:** `word-ladder-solver/words-N.json` = `valid` (any start or end word) and `core` (everyday words that steps
+  may use, most common first, the biggest connected web only). Built by `tools/solver/build_lists.py` from
+  dolph/dictionary `popular.txt` and hermitdave FrequencyWords `en_50k.txt`, with the game's blocklists plus a stricter
+  one. Steps go through `core`; if that can't join the words, rarer `valid` words are allowed and shown dashed.
+  These lists are separate from the game's, so changing them doesn't move the daily puzzles.
+- **Links in:** homepage footer, the Wordezy Ladder guide FAQ, both ladder tips articles. Links out tagged `?ref=solver`
+  / `?ref=solver-box`.
+
 ## Wordezy Ladder Pass (live since 25 Dec 2026)
 
 Called "Wordezy Ladder Pass" everywhere customers see it ("the Pass" on short buttons); code and tables say `ladder_pass`.
