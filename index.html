@@ -416,7 +416,7 @@ body{background:radial-gradient(1000px 600px at 10% 30%,rgba(168,85,247,.10),tra
 .xm-cta:hover{background:rgba(26,14,41,.85)}
 .xm-cta.main{background:var(--xm-grad);box-shadow:none;padding:0 26px}
 .xm-cta.main:hover{filter:brightness(1.08);background:var(--xm-grad)}
-@media (max-width:560px){.xm-hero{min-height:0;padding:36px var(--gx) 40px}.xm-sub{margin-bottom:18px}.xm-ctas{gap:8px}.xm-cta{min-height:42px;padding:0 14px;font-size:14px}.xm-cta.main{flex-basis:100%;justify-content:center}}
+@media (max-width:560px){.xm-hero{min-height:0;padding:36px var(--gx) 40px}.xm-sub{margin-bottom:18px}.xm-ctas{gap:8px}.xm-cta{min-height:44px;padding:0 14px;font-size:14px}.xm-cta.main{flex-basis:100%;justify-content:center}}
 .xm-shoptab{color:#F5D0FE!important;font-weight:700}
 /* ===== New Year 2027 (html.ny): fireworks, gold 2027 tiles, confetti rule ===== */
 html:not(.ny) .ny-only{display:none!important}.ny .std-only{display:none!important}
@@ -425,12 +425,14 @@ html:not(.ny) .ny-only{display:none!important}.ny .std-only{display:none!importa
 .ny-fw{position:absolute;inset:0;z-index:-1;width:100%;height:100%;pointer-events:none}
 .ny .xm-kick{background:#FCD34D;color:#1a0e29}
 .ny .xm-kick a{color:inherit}
+.ny .xm-kick a:focus-visible{outline:3px solid #1a0e29;outline-offset:2px;border-radius:999px}
+.sr-only-ny{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .ny-title{display:block;font:700 clamp(36px,5.6vw,72px)/1 var(--slab);letter-spacing:-.02em}
 .ny-year{display:flex;justify-content:center;gap:clamp(8px,1.4vw,16px);margin:clamp(10px,1.6vw,18px) 0 4px;perspective:600px}
 .ny-year span{display:grid;place-items:center;width:clamp(64px,9vw,112px);height:clamp(72px,10.2vw,126px);border-radius:clamp(10px,1.4vw,16px);
   background:linear-gradient(180deg,#FDE68A,#F59E0B);color:#1a0e29;font:700 clamp(46px,7vw,92px)/1 var(--slab);text-shadow:none;
   box-shadow:inset 0 -6px 0 rgba(120,53,15,.35),inset 0 2px 0 rgba(255,255,255,.6),0 14px 30px -12px rgba(245,158,11,.75)}
-.ny-year span:last-child{background:linear-gradient(180deg,#F9A8D4,#EC4899);color:#fff;box-shadow:inset 0 -6px 0 rgba(131,24,67,.35),inset 0 2px 0 rgba(255,255,255,.5),0 14px 30px -12px rgba(236,72,153,.8)}
+.ny-year span:last-child{background:linear-gradient(180deg,#EC4899,#BE185D);color:#fff;box-shadow:inset 0 -6px 0 rgba(131,24,67,.35),inset 0 2px 0 rgba(255,255,255,.5),0 14px 30px -12px rgba(236,72,153,.8)}
 @media (prefers-reduced-motion:no-preference){.ny-year span{animation:nyflip .7s cubic-bezier(.2,.8,.2,1.2) both}.ny-year span:nth-child(2){animation-delay:.12s}.ny-year span:nth-child(3){animation-delay:.24s}.ny-year span:nth-child(4){animation-delay:.5s}
   @keyframes nyflip{from{transform:rotateX(-90deg) translateY(-10px);opacity:0}}}
 .ny .xm-shoptab{color:#FDE68A!important}
@@ -517,7 +519,7 @@ html:not(.ny) .ny-only{display:none!important}.ny .std-only{display:none!importa
     if (!document.documentElement.classList.contains("ny")) return;
     var cv = document.getElementById("nyFw"), ctx = cv.getContext("2d"), hero = cv.parentNode;
     var COLS = ["#FCD34D", "#FDE68A", "#EC4899", "#F9A8D4", "#22D3EE", "#A855F7", "#ffffff"];
-    var parts = [], rockets = [], W = 0, H = 0, dpr = Math.min(window.devicePixelRatio || 1, 2), on = true, raf = 0, last = 0, next = 0;
+    var parts = [], rockets = [], W = 0, H = 0, dpr = Math.min(window.devicePixelRatio || 1, 2), on = true, raf = 0, last = 0, next = 0, start = 0, wasOn = true;
     var still = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
     function size() { W = hero.clientWidth; H = hero.clientHeight; cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); if (still) sky(); }
     function burst(x, y) {
@@ -525,13 +527,15 @@ html:not(.ny) .ny-only{display:none!important}.ny .std-only{display:none!importa
       for (var i = 0; i < n; i++) { var a = (i / n) * Math.PI * 2, v = 1.6 + Math.random() * 2.4;
         parts.push({ x: x, y: y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 1, fade: .011 + Math.random() * .01, c: i % 3 ? c : c2, r: 1.4 + Math.random() * 1.4 }); }
     }
-    function launch() { var x = W * (.1 + Math.random() * .8); rockets.push({ x: x, y: H, vy: -(6 + Math.random() * 3), ty: H * (.12 + Math.random() * .38), c: "#FDE68A" }); }
+    function launch() { var side = Math.random() < .5, x = W * (side ? .04 + Math.random() * .22 : .74 + Math.random() * .22); burst(x, H * (.08 + Math.random() * .22)); }
     function sky() { ctx.clearRect(0, 0, W, H); for (var i = 0; i < 70; i++) { ctx.globalAlpha = .25 + Math.random() * .6; ctx.fillStyle = COLS[i % COLS.length];
       ctx.beginPath(); ctx.arc(Math.random() * W, Math.random() * H * .7, Math.random() * 1.8 + .4, 0, 7); ctx.fill(); } ctx.globalAlpha = 1; }
     function frame(t) {
       raf = 0; if (!on) return;
+      if (!start) start = t; var done = t - start > 25000; // fade out after 25 s
+      if (done && !parts.length) { ctx.clearRect(0, 0, W, H); return; }
       var dt = Math.min(2, (t - last) / 16.7 || 1); last = t;
-      if (t > next) { launch(); next = t + 700 + Math.random() * 900; }
+      if (!done && t > next) { launch(); next = t + 700 + Math.random() * 900; }
       ctx.globalCompositeOperation = "destination-out"; ctx.fillStyle = "rgba(0,0,0,.22)"; ctx.fillRect(0, 0, W, H); ctx.globalCompositeOperation = "lighter";
       for (var i = rockets.length - 1; i >= 0; i--) { var r = rockets[i]; r.y += r.vy * dt;
         ctx.fillStyle = r.c; ctx.fillRect(r.x - 1, r.y, 2, 8); if (r.y <= r.ty) { burst(r.x, r.y); rockets.splice(i, 1); } }
@@ -543,7 +547,7 @@ html:not(.ny) .ny-only{display:none!important}.ny .std-only{display:none!importa
     function go() { if (!still && on && !raf) raf = requestAnimationFrame(frame); }
     size(); if ("ResizeObserver" in window) new ResizeObserver(size).observe(hero); else window.addEventListener("resize", size);
     if (still) return;
-    if ("IntersectionObserver" in window) new IntersectionObserver(function (e) { on = e[0].isIntersecting && !document.hidden; go(); }).observe(hero);
+    if ("IntersectionObserver" in window) new IntersectionObserver(function (e) { var vis = e[0].isIntersecting; if (vis && !wasOn) start = 0; wasOn = vis; on = vis && !document.hidden; go(); }).observe(hero);
     document.addEventListener("visibilitychange", function () { on = !document.hidden; go(); });
     burst(W * .25, H * .3); burst(W * .75, H * .25); go();
   })();
@@ -551,7 +555,7 @@ html:not(.ny) .ny-only{display:none!important}.ny .std-only{display:none!importa
   <div class="xm-copy">
     <p class="xm-kick ny-only"><a href="#games"><span aria-hidden="true">&#10022;</span> A new puzzle every day of 2027</a></p>
     <p class="xm-kick std-only"><a href="/play/jigsaw/?ref=home-hero"><span aria-hidden="true">&#10022;</span> New: Daily Jigsaw and Picture Slider</a></p>
-    <h1 id="xmTitle"><span class="std-only">Free puzzles, new every day</span><span class="ny-only"><span class="ny-title">Happy New Year</span><span class="ny-year" role="img" aria-label="2027"><span>2</span><span>0</span><span>2</span><span>7</span></span></span></h1>
+    <h1 id="xmTitle"><span class="std-only">Free puzzles, new every day</span><span class="ny-only"><span class="ny-title">Happy New Year</span><span class="sr-only-ny"> 2027</span><span class="ny-year" aria-hidden="true"><span>2</span><span>0</span><span>2</span><span>7</span></span></span></h1>
     <p class="xm-sub ny-only">Thirteen word, logic and picture games, with a fresh puzzle in each one every day of the year. Start 2027 with today&rsquo;s.</p>
     <p class="xm-sub std-only">Thirteen word, logic and picture games. A fresh puzzle in each one at midnight, nothing to download and no sign-up.</p>
     <form class="xm-search" role="search" id="xmForm">
